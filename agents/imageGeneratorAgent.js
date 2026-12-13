@@ -314,6 +314,15 @@ class ImageGeneratorAgent {
         .replace(/\{\{SERVICE_\d+_IMAGE_PLACEHOLDER\}\}/g, byType.services || fallbackUrl)
         .replace(/\{\{[A-Z_0-9]+_IMAGE_PLACEHOLDER\}\}/g, fallbackUrl);
 
+      // Stock photo libraries (Unsplash, Pexels) ask for photographer credit on the page
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const credits = [...new Set(generatedImages.map(i => i.credit || i.metadata?.credit).filter(Boolean))];
+      updatedHTML = updatedHTML.replace(/<p class="photo-credits"[\s\S]*?<\/p>/, '');
+      if (credits.length) {
+        const line = `<p class="photo-credits" style="text-align:center;font-size:12px;opacity:.65;margin:12px 0 18px">${credits.map(esc).join(' · ')}</p>`;
+        updatedHTML = updatedHTML.includes('</body>') ? updatedHTML.replace('</body>', `${line}\n</body>`) : updatedHTML + line;
+      }
+
       // Update website content
       website.content.html = updatedHTML;
       website.content.images = generatedImages;

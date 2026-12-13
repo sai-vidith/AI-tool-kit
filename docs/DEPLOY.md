@@ -1,4 +1,4 @@
-# Deploying the backend (free tier, about 15 minutes)
+# Deploying (free tier, no card, about 15 minutes)
 
 You need: a GitHub account (repo), a MongoDB Atlas account and a Render account. All free.
 
@@ -9,12 +9,18 @@ You need: a GitHub account (repo), a MongoDB Atlas account and a Render account.
 4. Connect → Drivers → copy the connection string and put the database name in it:
    `mongodb+srv://USER:PASS@cluster0.xxxx.mongodb.net/ai-business-toolkit?retryWrites=true&w=majority`
 
-## 2. Backend: Render
-1. render.com → New → **Web Service** → connect the GitHub repo, branch `msd-upgrade` (or `main` after merging).
-2. Runtime **Node**, Build command `npm install`, Start command `node server.js`, Instance type **Free**.
-3. Environment variables (from `.env.example`): `MONGODB_URI`, `JWT_SECRET` (long random string),
-   `GROQ_API_KEY`, `NODE_ENV=production`, optionally `PEXELS_API_KEY`.
-4. Deploy. Check `https://<your-app>.onrender.com/api/health` and `/api/metrics`.
+## 2. App (API + React dashboard): Render
+**Easiest: Blueprint.** render.com → sign in with GitHub → New → **Blueprint** → pick this repo. `render.yaml` sets
+everything (free plan, branch `msd-upgrade`, build `npm install && npm run build`, start `node server.js`, health check,
+a generated `JWT_SECRET`). It asks you for three values:
+- `MONGODB_URI`: the Atlas string from step 1
+- `GROQ_API_KEY`: your Groq key
+- `UNSPLASH_ACCESS_KEY` (optional): unsplash.com/developers → New Application → Access Key (Pexels has paused new keys)
+
+Manual alternative: New → **Web Service**, same build/start commands, Instance type **Free**, and the same variables plus
+`NODE_ENV=production`, `GROQ_MODEL=qwen/qwen3.8-27b`, `JWT_SECRET` (long random string).
+
+Then open `https://<your-app>.onrender.com` (landing page and dashboard), `/api/health` and `/api/metrics`.
 
 ## 3. Show a generated website
 ```

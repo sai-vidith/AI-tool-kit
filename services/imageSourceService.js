@@ -14,14 +14,14 @@ const CATEGORY_HINTS = {
 /**
  * Picks one image per website section, in this order of preference:
  *   1. an image the owner uploaded for that section (most authentic)
- *   2. a stock photo search on Pexels for the business's industry (needs PEXELS_API_KEY)
+ *   2. a stock photo search for the business's industry: Pexels (PEXELS_API_KEY) or Unsplash (UNSPLASH_ACCESS_KEY)
  *   3. an AI-generated image (needs STABILITY_API_KEY)
  *   4. the built-in curated stock set (always available)
  * Every image records its `source`, so the metrics and the UI can say where it came from.
  */
 class ImageSourceService {
   constructor() {
-    this.stats = { 'user-upload': 0, pexels: 0, 'ai-generated': 0, 'curated-stock': 0, failed: 0 };
+    this.stats = { 'user-upload': 0, pexels: 0, unsplash: 0, 'ai-generated': 0, 'curated-stock': 0, failed: 0 };
   }
 
   async fromUserUploads(userId, websiteId, category) {
@@ -56,6 +56,30 @@ class ImageSourceService {
     };
   }
 
+  // Unsplash: free key (unsplash.com/developers). Its guidelines require hotlinking its URLs,
+  // crediting the photographer, and pinging download_location when a photo is used.
+  async fromUnsplash(businessContext, category) {
+    const key = process.env.UNSPLASH_ACCESS_KEY;
+    if (!key) return null;
+    const query = `${businessContext.industry || businessContext.name || 'small business'} ${CATEGORY_HINTS[category] || ''}`.trim();
+    const headers = { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' };
+    const res = await axios.get('https://api.unsplash.com/search/photos', {
+      params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'squarish', content_filter: 'high' },
+      headers, timeout: 8000
+    });
+    const photo = res.data?.results?.[0];
+    if (!photo) return null;
+    if (photo.links?.download_location) axios.get(photo.links.download_location, { headers, timeout: 5000 }).catch(() => {});
+    return {
+      url: `${photo.urls.raw}&w=${category === 'hero' ? 1600 : 900}&q=80&fit=max&auto=format`,
+      filename: `unsplash-${photo.id}.jpg`,
+      title: photo.alt_description || query,
+      credit: `Photo by ${photo.user?.name} on Unsplash`,
+      source: 'unsplash',
+      query
+    };
+  }
+
   async fromAIGeneration(businessContext, category) {
     if (!process.env.STABILITY_API_KEY || !stabilityImageService) return null;
     const prompt = `Professional ${category} photo for a ${businessContext.industry} business called ${businessContext.name}. ${businessContext.description || ''}`.slice(0, 500);
@@ -75,10 +99,11 @@ class ImageSourceService {
     let curated = null;
     for (const category of categories) {
       let picked = null;
-      for (const step of ['user', 'pexels', 'ai']) {
+      for (const step of ['user', 'pexels', 'unsplash', 'ai']) {
         try {
           if (step === 'user') picked = await this.fromUserUploads(userId, websiteId, category);
           if (step === 'pexels') picked = await this.fromPexels(businessContext, category);
+          if (step === 'unsplash') picked = await this.fromUnsplash(businessContext, category);
           if (step === 'ai') picked = await this.fromAIGeneration(businessContext, category);
         } catch (err) {
           console.warn(`[image-source] ${step} failed for ${category}: ${err.message}`);

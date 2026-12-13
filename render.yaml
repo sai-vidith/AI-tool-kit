@@ -1,0 +1,28 @@
+# Render Blueprint: Render dashboard -> New -> Blueprint -> pick this repo.
+# Free web service; no card needed. Secrets marked sync:false are asked for at creation time.
+services:
+  - type: web
+    name: ai-business-toolkit
+    runtime: node
+    plan: free
+    region: singapore
+    branch: msd-upgrade
+    buildCommand: npm install && npm run build
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false   # Atlas connection string, with /aitk as the database name
+      - key: GROQ_API_KEY
+        sync: false
+      - key: UNSPLASH_ACCESS_KEY
+        sync: false   # optional: matching stock photos
