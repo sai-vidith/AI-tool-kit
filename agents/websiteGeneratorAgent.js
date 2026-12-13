@@ -767,6 +767,57 @@ router.post('/generate', auth, [
   }
 });
 
+// Update a website's business context and rebuild it with all four agents.
+// The context document stays the single source of truth: its version goes up,
+// the workflow is reset and the coordinator reruns every stage on the new facts.
+const EDITABLE = ['name', 'industry', 'description', 'targetAudience', 'keyServices', 'tone', 'style', 'keywords'];
+router.put('/context/:websiteId', auth, async (req, res) => {
+  try {
+    const WebsiteContext = require('../models/WebsiteContext');
+    const { websiteId } = req.params;
+    if (!/^[a-f0-9]{24}$/i.test(websiteId)) return res.status(404).json({ message: 'Website not found' });
+    const ctx = await WebsiteContext.findOne({ websiteId, userId: req.user.id });
+    if (!ctx) return res.status(404).json({ message: 'Website not found' });
+    if (require('../services/agentCoordinator').isRunning(websiteId)) return res.status(409).json({ message: 'The agents are still working on this website' });
+
+    const changes = req.body?.businessContext || {};
+    const set = {};
+    for (const k of EDITABLE) {
+      if (changes[k] === undefined) continue;
+      let v = changes[k];
+      if (['keyServices', 'keywords'].includes(k)) v = (Array.isArray(v) ? v : String(v).split(',')).map(s => String(s).trim()).filter(Boolean).slice(0, 12);
+      else v = String(v).trim().slice(0, 1500);
+      set[`businessContext.${k}`] = v;
+    }
+    if (!Object.keys(set).length) return res.status(400).json({ message: 'Nothing to update' });
+    if (set['businessContext.name'] === '') return res.status(400).json({ message: 'Business name is required' });
+
+    const updated = await WebsiteContext.findOneAndUpdate({ _id: ctx._id }, {
+      $set: {
+        ...set,
+        'workflow.status': 'pending', 'workflow.currentStage': 'website-generation', 'workflow.completedStages': [],
+        'workflow.failureReason': null, 'workflow.completedAt': null, 'workflow.runStartedAt': new Date(),
+        'websiteAgent.status': 'pending', 'imageAgent.status': 'pending',
+        'marketingAgent.status': 'pending', 'analyticsAgent.status': 'pending',
+        isLocked: false, updatedAt: new Date()
+      },
+      $inc: { version: 1 }
+    }, { new: true });
+
+    const bc = updated.businessContext;
+    await Website.updateOne({ _id: websiteId }, { $set: {
+      'businessInfo.name': bc.name, 'businessInfo.industry': bc.industry, 'businessInfo.description': bc.description
+    } });
+
+    require('../services/agentCoordinator').runWorkflow(websiteId)
+      .catch(err => console.error('[context-update] rebuild crashed:', err));
+    res.json({ message: 'Context updated; rebuilding', websiteId, version: updated.version, businessContext: bc });
+  } catch (error) {
+    console.error('Error updating context:', error);
+    res.status(500).json({ message: 'Failed to update context', error: error.message });
+  }
+});
+
 router.get('/status/:websiteId', auth, async (req, res) => {
   try {
     const { websiteId } = req.params;
@@ -797,6 +848,8 @@ router.get('/details/:websiteId', auth, async (req, res) => {
     if (!c) return res.status(404).json({ message: 'Website not found' });
     res.json({
       businessContext: c.businessContext,
+      version: c.version,
+      updatedAt: c.updatedAt,
       workflow: {
         status: c.workflow?.status, currentStage: c.workflow?.currentStage,
         completedStages: c.workflow?.completedStages || [], failureReason: c.workflow?.failureReason,

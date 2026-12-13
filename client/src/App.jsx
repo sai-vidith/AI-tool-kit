@@ -6,11 +6,12 @@ import Dashboard from './pages/Dashboard';
 import NewSite from './pages/NewSite';
 import SiteView from './pages/SiteView';
 import Metrics from './pages/Metrics';
+import { LogoMark } from './components/Icons';
 
 export function Brand() {
   return (
     <Link to="/" className="brand">
-      <span className="brand-mark">A</span>
+      <LogoMark />
       <span>AI Business Toolkit</span>
     </Link>
   );

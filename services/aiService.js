@@ -65,7 +65,7 @@ Generate a complete website structure in JSON format with the following sections
 
 Make the content professional, engaging, and tailored to the specific business and industry.
 Do NOT invent customer testimonials, reviews, ratings, prices, awards, years in business or statistics: only use facts given above.
-Give 3 to 5 services based on the key services listed.
+Give one service for each key service listed, in the same order and using the owner's names (at most 6). If none are listed, give 3 that fit the business.
 Return only valid JSON without markdown formatting or code blocks.`;
 
     const result = await llm.generateJSON({

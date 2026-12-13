@@ -196,6 +196,7 @@ const websiteContextSchema = new mongoose.Schema({
       default: 'pending'
     },
     completedStages: [String],
+    runStartedAt: Date, // stageRuns before this belong to an earlier build
     stageRuns: [{
       stage: String, agentId: String, attempt: Number, ok: Boolean,
       ms: Number, error: String, at: Date

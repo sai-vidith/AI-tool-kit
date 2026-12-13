@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Brand } from '../App';
+import { WebsiteIcon, ImageIcon, MarketingIcon, AnalyticsIcon } from '../components/Icons';
 import { auth } from '../api';
 import { EVAL } from '../evalResults';
 import Pipeline from '../components/Pipeline';
@@ -73,10 +74,10 @@ function ScrollLink({ to, className, children }) {
 }
 
 const AGENTS = [
-  ['🧱', 'Website agent', 'Writes the headline, about section, services and SEO tags for your business, then builds a fast, responsive site.'],
-  ['🖼️', 'Image agent', 'Uses your own photos first. If you have none, it finds matching stock photos or generates images.'],
-  ['📣', 'Marketing agent', 'Who to target, which 3 channels to use, five post ideas, local keywords and a 5-day plan to start.'],
-  ['📊', 'Analytics agent', 'Audits SEO, accessibility and best practices, and tracks visits once the site is live.']
+  [WebsiteIcon, 'Website agent', 'Writes the headline, about section, services and SEO tags for your business, then builds a fast, responsive site.'],
+  [ImageIcon, 'Image agent', 'Uses your own photos first. If you have none, it finds matching stock photos or generates images.'],
+  [MarketingIcon, 'Marketing agent', 'Who to target, which 3 channels to use, five post ideas, local keywords and a 5-day plan to start.'],
+  [AnalyticsIcon, 'Analytics agent', 'Audits SEO, accessibility and best practices, and tracks visits once the site is live.']
 ];
 
 export default function Landing() {
@@ -120,8 +121,8 @@ export default function Landing() {
             <p>Each agent does one job and hands its work to the next through a shared context. If a step fails, the orchestrator retries it, and if the AI is unavailable the agent says so instead of hiding it.</p>
           </div>
           <div className="grid-4">
-            {AGENTS.map(([ic, t, d]) => (
-              <div className="card" key={t}><div className="ic">{ic}</div><h3>{t}</h3><p>{d}</p></div>
+            {AGENTS.map(([Ic, t, d]) => (
+              <div className="card" key={t}><div className="ic"><Ic /></div><h3>{t}</h3><p>{d}</p></div>
             ))}
           </div>
         </div>

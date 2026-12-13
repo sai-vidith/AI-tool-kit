@@ -63,6 +63,11 @@ class AgentCoordinator {
       this.runWorkflow(e.websiteId).catch(err => console.error('[coordinator] workflow crashed:', err));
     });
     contextManager.startCleanupScheduler();
+    // A restart (deploy, free-tier sleep) can cut a workflow off mid-stage. Resume those:
+    // completed stages are skipped, so only the unfinished work runs again.
+    const mongoose = require('mongoose');
+    const resume = () => this.resumeInterrupted().catch(err => console.error('[coordinator] resume failed:', err.message));
+    if (mongoose.connection.readyState === 1) resume(); else mongoose.connection.once('connected', resume);
     console.log('✅ All agents registered; coordinator owns the pipeline');
   }
 
@@ -76,7 +81,7 @@ class AgentCoordinator {
     const workflowStart = Date.now();
     metrics.inc('workflows_started');
     try {
-      await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.status': 'in-progress' } });
+      await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.status': 'in-progress', 'workflow.runStartedAt': new Date() } });
 
       for (const s of STAGES) {
         const ctx = await contextManager.getContextDoc(websiteId);
@@ -138,6 +143,16 @@ class AgentCoordinator {
       this.running.delete(key);
     }
   }
+
+  async resumeInterrupted() {
+    const stuck = await WebsiteContext.find({ 'workflow.status': { $in: ['in-progress', 'pending'] } }, { websiteId: 1 }).lean();
+    for (const c of stuck) {
+      console.log(`[coordinator] resuming interrupted workflow ${c.websiteId}`);
+      this.runWorkflow(c.websiteId).catch(err => console.error('[coordinator] resume crashed:', err));
+    }
+  }
+
+  isRunning(websiteId) { return this.running.has(String(websiteId)); }
 
   async recordRun(websiteId, run) {
     await WebsiteContext.updateOne({ websiteId }, { $push: { 'workflow.stageRuns': { ...run, at: new Date() } } });

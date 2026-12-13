@@ -334,7 +334,9 @@ class ContextManager extends EventEmitter {
         userId: String(context.userId),
         workflowStatus: context.workflow.status,
         failureReason: context.workflow.failureReason,
-        stageRuns: (context.workflow.stageRuns || []).map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error })),
+        stageRuns: (context.workflow.stageRuns || [])
+          .filter(r => !context.workflow.runStartedAt || !r.at || new Date(r.at) >= new Date(context.workflow.runStartedAt))
+          .map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error })),
         contentSource: context.websiteAgent?.generatedContent?.structure?._meta || null,
         marketingSource: context.marketingAgent?.marketingStrategy?.source || null,
         imageSources: (context.imageAgent?.generatedImages || []).map(i => ({ type: i.type, source: i.source })),

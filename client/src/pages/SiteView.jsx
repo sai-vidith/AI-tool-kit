@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, siteDocument } from '../api';
 import Pipeline from '../components/Pipeline';
+import { BackIcon, ExternalIcon } from '../components/Icons';
 
 function useToast() {
   const [msg, setMsg] = useState('');
@@ -78,6 +79,62 @@ function Audit({ a }) {
   );
 }
 
+
+const FIELDS = [
+  ['name', 'Business name', 'input'], ['industry', 'Industry', 'input'],
+  ['description', 'What the business does', 'textarea'], ['targetAudience', 'Customers', 'input'],
+  ['keyServices', 'Services or products (comma separated)', 'input'], ['tone', 'Tone', 'input']
+];
+function ContextPanel({ d, onSave }) {
+  const bc = d?.businessContext || {};
+  const initial = () => Object.fromEntries(FIELDS.map(([k]) => [k, Array.isArray(bc[k]) ? bc[k].join(', ') : (bc[k] || '')]));
+  const [editing, setEditing] = useState(false);
+  const [f, setF] = useState(initial);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { if (!editing) setF(initial()); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function save(e) {
+    e.preventDefault(); setSaving(true); setErr('');
+    try { await onSave(f); setEditing(false); } catch (x) { setErr(x.message); } finally { setSaving(false); }
+  }
+  return (
+    <div className="card">
+      <div className="spread" style={{ marginBottom: 14 }}>
+        <div>
+          <div className="h-sm">Shared context</div>
+          <p className="dim" style={{ fontSize: 13, margin: '4px 0 0' }}>
+            Stored once in MongoDB and read by all four agents. Version {d?.version ?? 1}{d?.updatedAt ? `, updated ${new Date(d.updatedAt).toLocaleString()}` : ''}.
+          </p>
+        </div>
+        {!editing && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>Edit details</button>}
+      </div>
+      {err && <div className="error">{err}</div>}
+      {editing ? (
+        <form onSubmit={save}>
+          {FIELDS.map(([k, label, type]) => (
+            <div key={k} className="field"><label htmlFor={`c-${k}`}>{label}</label>
+              {type === 'textarea'
+                ? <textarea id={`c-${k}`} className="input textarea" rows={4} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} />
+                : <input id={`c-${k}`} className="input" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} required={k === 'name'} />}
+            </div>
+          ))}
+          <p className="dim" style={{ fontSize: 13, margin: "16px 0" }}>Saving updates the context and reruns all four agents on the new details. The share link stays the same.</p>
+          <div className="row">
+            <button className="btn btn-grad btn-sm" disabled={saving}>{saving ? 'Saving' : 'Save and rebuild'}</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setEditing(false); setF(initial()); }}>Cancel</button>
+          </div>
+        </form>
+      ) : (
+        <dl className="ctx-list">
+          {FIELDS.map(([k, label]) => (
+            <div key={k}><dt>{label.replace(' (comma separated)', '')}</dt><dd>{(Array.isArray(bc[k]) ? bc[k].join(', ') : bc[k]) || <span className="dim">Not set</span>}</dd></div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 export default function SiteView() {
   const { id } = useParams();
   const location = useLocation();
@@ -89,6 +146,7 @@ export default function SiteView() {
   const [toast, showToast] = useToast();
   const started = useRef(Date.now());
   const [elapsed, setElapsed] = useState(0);
+  const [run, setRun] = useState(0);
 
   const done = ['completed', 'failed'].includes(status?.workflowStatus);
 
@@ -109,7 +167,7 @@ export default function SiteView() {
     };
     poll();
     return () => { stop = true; clearTimeout(timer); };
-  }, [id]);
+  }, [id, run]);
 
   useEffect(() => {
     if (done) return;
@@ -125,6 +183,12 @@ export default function SiteView() {
       showToast('Published. Your link is live.');
     } catch (e) { setError(e.message); }
   }
+  async function saveContext(f) {
+    await api(`/api/agents/website-generator/context/${id}`, { method: 'PUT', body: { businessContext: f } });
+    started.current = Date.now(); setElapsed(0);
+    setStatus(null); setTab('preview'); setRun(r => r + 1);
+    showToast('Context updated. The agents are rebuilding the site.');
+  }
   async function copy() {
     try { await navigator.clipboard.writeText(publicUrl); showToast('Link copied'); } catch { showToast(publicUrl); }
   }
@@ -136,14 +200,14 @@ export default function SiteView() {
     <>
       <div className="page-head">
         <div>
-          <Link to="/app" className="dim" style={{ fontSize: 14 }}>← My websites</Link>
+          <Link to="/app" className="dim back-link" style={{ fontSize: 14 }}><BackIcon /> My websites</Link>
           <h1 style={{ marginTop: 6 }}>{name}</h1>
           <p>{done ? (status.workflowStatus === 'completed' ? 'All four agents finished.' : `Stopped: ${status.failureReason || 'a stage failed'}`) : `The agents are working… ${elapsed}s`}</p>
         </div>
         {status?.workflowStatus === 'completed' && (
           <div className="row">
             {published
-              ? <><a className="btn btn-ghost btn-sm" href={publicUrl} target="_blank" rel="noreferrer">Open live site ↗</a><button className="btn btn-primary btn-sm" onClick={copy}>Copy share link</button></>
+              ? <><a className="btn btn-ghost btn-sm" href={publicUrl} target="_blank" rel="noreferrer">Open live site <ExternalIcon /></a><button className="btn btn-primary btn-sm" onClick={copy}>Copy share link</button></>
               : <button className="btn btn-grad btn-sm" onClick={publish}>Publish and get link</button>}
           </div>
         )}
@@ -174,7 +238,7 @@ export default function SiteView() {
           {done && (
             <>
               <div className="tabs" style={{ marginBottom: 16 }}>
-                {[['preview', 'Website'], ['marketing', 'Marketing plan'], ['audit', 'Audit']].map(([k, l]) => (
+                {[['preview', 'Website'], ['marketing', 'Marketing plan'], ['audit', 'Audit'], ['context', 'Business details']].map(([k, l]) => (
                   <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>
                 ))}
               </div>
@@ -188,6 +252,7 @@ export default function SiteView() {
               )}
               {tab === 'marketing' && <MarketingPlan m={details?.marketing} />}
               {tab === 'audit' && <Audit a={details?.audit} />}
+              {tab === 'context' && <ContextPanel d={details} onSave={saveContext} />}
             </>
           )}
         </div>

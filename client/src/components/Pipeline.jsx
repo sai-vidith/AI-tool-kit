@@ -1,6 +1,6 @@
 import { STAGES } from '../api';
 
-const ICONS = { 'website-generation': '🧱', 'image-generation': '🖼️', 'marketing-optimization': '📣', 'analytics-setup': '📊' };
+import { STAGE_ICONS, CheckIcon } from './Icons';
 
 // Works out each agent's state from the workflow status the API returns.
 export function stageStates(status) {
@@ -37,14 +37,14 @@ export default function Pipeline({ status, compact = false }) {
     <div className="pipeline">
       {stages.map(s => (
         <div key={s.key} className={`stage ${s.state}`}>
-          <div className="icon">{ICONS[s.key]}</div>
+          <div className="icon">{(() => { const I = STAGE_ICONS[s.key]; return I ? <I /> : null; })()}</div>
           <div>
             <div className="name">{s.agent}</div>
             {!compact && <div className="sub">{s.desc}</div>}
           </div>
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             {s.state === 'done' && sourceBadge(s.key, status)}
-            {s.state === 'done' && <span className="badge ok">✓ {s.ms != null ? `${(s.ms / 1000).toFixed(1)}s` : 'Done'}</span>}
+            {s.state === 'done' && <span className="badge ok"><CheckIcon /> {s.ms != null ? `${(s.ms / 1000).toFixed(1)}s` : 'Done'}</span>}
             {s.state === 'running' && <span className="badge run"><i className="spinner" /> Working{s.attempts > 1 ? ` · try ${s.attempts}` : ''}</span>}
             {s.state === 'failed' && <span className="badge bad" title={s.error}>Failed</span>}
             {s.state === 'pending' && <span className="badge">Waiting</span>}
