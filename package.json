@@ -9,7 +9,7 @@
     "dev": "nodemon server.js",
     "eval": "node eval/run-eval.js",
     "eval:mock": "node eval/run-eval.js --mock",
-    "build": "npm --prefix client install --include=dev && npm --prefix client run build",
+    "build": "cd client && npm install --include=dev && npm run build",
     "dev:client": "npm --prefix client run dev"
   },
   "engines": {
