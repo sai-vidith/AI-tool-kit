@@ -52,7 +52,10 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-busine
   const stockImageService = require('./services/stockImageService');
   await stockImageService.initializeDefaultImages();
 })
-.catch(err => console.error('❌ MongoDB connection error:', err));
+.catch(err => console.error('❌ MongoDB connection error:', err.message,
+  /bad auth|authentication failed/i.test(err.message) ? '-> check the username/password in MONGODB_URI' :
+  /ENOTFOUND|querySrv/i.test(err.message) ? '-> check the cluster host in MONGODB_URI' :
+  /whitelist|IP/i.test(err.message) ? '-> add 0.0.0.0/0 in Atlas Network Access' : ''));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -105,6 +108,7 @@ app.get('/api/health', async (req, res) => {
       status: 'OK',
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'development',
+      database: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown',
       agents: health
     });
   } catch (error) {
