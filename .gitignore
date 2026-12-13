@@ -5,3 +5,4 @@ uploads/*
 eval/results/
 
 eval/server-*.log
+scripts/demo-video/tmp/

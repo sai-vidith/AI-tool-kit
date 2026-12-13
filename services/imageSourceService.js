@@ -87,7 +87,8 @@ class ImageSourceService {
       }
       if (!picked) {
         curated = curated || await this.fromCuratedStock(businessContext);
-        const c = curated[category];
+        // The curated set has few photos per industry: reuse one from the same industry rather than leave a gap
+        const c = curated[category] || curated.hero || Object.values(curated)[0];
         if (c) picked = { url: c.url, filename: c.filename, title: c.title, source: 'curated-stock', stockImageId: c._id };
       }
       if (picked) {

@@ -44,7 +44,7 @@ export default function NewSite() {
         method: 'POST',
         body: { prompt: `Website for ${f.name}: ${description}`, businessContext }
       });
-      nav(`/app/sites/${data.websiteId}`);
+      nav(`/app/sites/${data.websiteId}`, { state: { name: f.name } });
     } catch (err) {
       setError(err.message); setBusy('');
     }

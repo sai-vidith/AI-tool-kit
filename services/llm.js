@@ -12,8 +12,18 @@ const metrics = require('./metrics');
  */
 const BASE = () => (process.env.GROQ_BASE_URL || 'https://api.groq.com') + '/openai/v1';
 const MODEL = () => process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
-const MAX_ATTEMPTS = parseInt(process.env.LLM_MAX_ATTEMPTS || '3', 10);
+const MAX_ATTEMPTS = parseInt(process.env.LLM_MAX_ATTEMPTS || '4', 10);
 const MAX_429_WAIT_MS = parseInt(process.env.LLM_MAX_429_WAIT_MS || '30000', 10);
+
+// "1m2.5s" / "7.66s" / "450ms" -> milliseconds (Groq's x-ratelimit-reset-* format)
+function parseDuration(v) {
+  if (!v) return 0;
+  let ms = 0;
+  for (const [, n, unit] of String(v).matchAll(/([\d.]+)(ms|h|m|s)/g)) {
+    ms += parseFloat(n) * ({ ms: 1, s: 1000, m: 60000, h: 3600000 })[unit];
+  }
+  return ms;
+}
 
 function extractJSON(text) {
   const cleaned = (text || '').replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
@@ -66,8 +76,12 @@ async function generateJSON({ task, system, prompt, requiredKeys = [], temperatu
       if (status && status < 500 && status !== 429) break; // 400/401/404: retrying won't help
       if (status === 429) {
         // Free-tier limits are per minute: honour the server's retry-after (capped) instead of a short backoff
-        const ra = parseFloat(err.response?.headers?.['retry-after']);
-        waitMs = Number.isFinite(ra) ? Math.min(ra * 1000 + 250, MAX_429_WAIT_MS) : 0;
+        // retry-after can be shorter than the token window, so also read x-ratelimit-reset-tokens ("7.5s", "1m2.3s")
+        const h = err.response?.headers || {};
+        const ra = parseFloat(h['retry-after']) * 1000;
+        const reset = parseDuration(h['x-ratelimit-reset-tokens']);
+        const wait = Math.max(Number.isFinite(ra) ? ra : 0, reset || 0);
+        waitMs = wait ? Math.min(wait + 250, MAX_429_WAIT_MS) : 0;
       }
     }
     if (attempt < MAX_ATTEMPTS) {
@@ -80,4 +94,4 @@ async function generateJSON({ task, system, prompt, requiredKeys = [], temperatu
   return { data: null, ok: false, attempts: MAX_ATTEMPTS, ms: Date.now() - t0, reason: lastReason };
 }
 
-module.exports = { generateJSON, extractJSON, MODEL };
+module.exports = { generateJSON, extractJSON, parseDuration, MODEL };

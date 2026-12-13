@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, siteDocument } from '../api';
 import Pipeline from '../components/Pipeline';
 
@@ -80,6 +80,7 @@ function Audit({ a }) {
 
 export default function SiteView() {
   const { id } = useParams();
+  const location = useLocation();
   const [status, setStatus] = useState(null);
   const [site, setSite] = useState(null);
   const [details, setDetails] = useState(null);
@@ -128,7 +129,7 @@ export default function SiteView() {
     try { await navigator.clipboard.writeText(publicUrl); showToast('Link copied'); } catch { showToast(publicUrl); }
   }
 
-  const name = site?.businessInfo?.name || details?.businessContext?.name || 'Your website';
+  const name = site?.businessInfo?.name || details?.businessContext?.name || location.state?.name || 'Your website';
   const published = site?.status === 'published';
 
   return (
