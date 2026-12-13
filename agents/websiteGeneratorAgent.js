@@ -688,6 +688,8 @@ window.addEventListener('scroll', function() {
 
       let website = await Website.findById(websiteId);
       if (website) {
+        // A rebuild (edited context) must not unpublish the site or drop its share link
+        if (['published', 'archived'].includes(website.status)) delete fields.status;
         website.set(fields);
       } else {
         website = new Website({ _id: websiteId, ...fields });

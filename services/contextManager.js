@@ -114,8 +114,9 @@ class ContextManager extends EventEmitter {
         }
       });
 
-      // Update workflow if needed
-      await this.updateWorkflow(context, agentId);
+      // v2: no stage bookkeeping here. The coordinator alone advances the workflow;
+      // the old updateWorkflow() call moved stages on every agent write and could mark
+      // a stage completed before it ran (seen: marketing skipped).
 
       // Save and unlock
       await context.save();
