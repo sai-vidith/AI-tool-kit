@@ -5,7 +5,9 @@
 > [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works and what changed from v1,
 > [docs/DEPLOY.md](docs/DEPLOY.md) to deploy it, and run `npm run eval` to measure it.
 >
-> Quick start: `cp .env.example .env` (add `GROQ_API_KEY`), start MongoDB, `npm install`, `npm start`.
+> Quick start: `cp .env.example .env` (add `GROQ_API_KEY`), start MongoDB, `npm install`, `npm run build`
+> (builds the React dashboard in `client/`), `npm start`, then open http://localhost:5001.
+> For frontend work run `npm run dev:client` (Vite on :5173, proxies the API to :5001).
 > The container/Redis section below describes the planned distributed version; it is not what runs today.
 
 ---

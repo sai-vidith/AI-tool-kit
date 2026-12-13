@@ -788,6 +788,30 @@ router.get('/status/:websiteId', auth, async (req, res) => {
   }
 });
 
+// Everything the dashboard shows for one website: workflow, marketing plan, audit, images.
+router.get('/details/:websiteId', auth, async (req, res) => {
+  try {
+    const WebsiteContext = require('../models/WebsiteContext');
+    if (!/^[a-f0-9]{24}$/i.test(req.params.websiteId)) return res.status(404).json({ message: 'Website not found' });
+    const c = await WebsiteContext.findOne({ websiteId: req.params.websiteId, userId: req.user.id }).lean();
+    if (!c) return res.status(404).json({ message: 'Website not found' });
+    res.json({
+      businessContext: c.businessContext,
+      workflow: {
+        status: c.workflow?.status, currentStage: c.workflow?.currentStage,
+        completedStages: c.workflow?.completedStages || [], failureReason: c.workflow?.failureReason,
+        stageRuns: (c.workflow?.stageRuns || []).map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error }))
+      },
+      contentSource: c.websiteAgent?.generatedContent?.structure?._meta || null,
+      marketing: c.marketingAgent?.marketingStrategy || null,
+      audit: c.analyticsAgent?.performanceMetrics || null,
+      images: (c.imageAgent?.generatedImages || []).map(i => ({ type: i.type, source: i.source, url: i.url }))
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to load website details' });
+  }
+});
+
 router.get('/health', (req, res) => {
   res.json(websiteGeneratorAgent.getStatus());
 });

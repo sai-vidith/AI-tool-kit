@@ -15,7 +15,12 @@ const app = express();
 const server = http.createServer(app);
 
 // Security middleware
-app.use(helmet());
+// Generated sites use stock photos from https image hosts, which the dashboard previews
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { imgSrc: ["'self'", 'data:', 'https:'], mediaSrc: ["'self'"] }
+  }
+}));
 
 // Rate limiting
 const limiter = rateLimit({
@@ -110,6 +115,15 @@ app.get('/api/health', async (req, res) => {
     });
   }
 });
+
+// Dashboard and landing page (React app in client/, built to client/dist; hash routing,
+// so only "/" and the static assets are served from here)
+const clientDist = path.join(__dirname, 'client', 'dist');
+app.use(express.static(clientDist, {
+  index: 'index.html',
+  maxAge: '7d', // assets have content hashes in their names
+  setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); }
+}));
 
 // Public website routes (must be last to avoid conflicts with API routes)
 app.use('/', require('./routes/public'));

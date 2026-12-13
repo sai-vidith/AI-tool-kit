@@ -2,6 +2,22 @@ const StockImage = require('../models/StockImage');
 const path = require('path');
 const fs = require('fs').promises;
 
+
+// The curated set is keyed by a few broad industries; map free-text industries
+// ("Bakery", "Dental Clinic", "Yoga Studio") onto them so a bakery doesn't get tech photos.
+const INDUSTRY_BUCKETS = [
+  ['food', /bak|cake|caf|restaurant|biryani|food|chai|tea|coffee|sweet|seafood|catering|kitchen|dhaba|juice|grocer|organic/i],
+  ['healthcare', /health|clinic|dental|doctor|hospital|physio|pharma|medic|diagnos|ayur/i],
+  ['fitness', /gym|fitness|yoga|sport|dance|martial|zumba/i],
+  ['finance', /financ|account|tax|insur|bank|loan|invest|ca firm/i],
+  ['retail', /shop|store|retail|boutique|tailor|handloom|textile|hardware|jewel|fashion|apparel|salon|beauty|laundry|print|furnit|interior|agro|supplies|export/i],
+  ['technology', /tech|software|it\b|digital|app|web|computer|mobile|repair|solar|electr|code|coding/i]
+];
+function normalizeIndustry(industry = '') {
+  const hit = INDUSTRY_BUCKETS.find(([, re]) => re.test(industry));
+  return hit ? hit[0] : 'technology';
+}
+
 class StockImageService {
   constructor() {
     this.defaultImages = this.getDefaultImageSet();
@@ -168,6 +184,7 @@ class StockImageService {
 
   // Get recommended images for a business
   async getRecommendedImages(businessInfo) {
+    businessInfo = { ...businessInfo, industry: normalizeIndustry(`${businessInfo.industry || ''} ${businessInfo.name || ''}`) };
     try {
       const recommendations = await StockImage.getRecommendedImages(businessInfo);
       

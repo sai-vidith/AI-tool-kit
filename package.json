@@ -8,9 +8,13 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "eval": "node eval/run-eval.js",
-    "eval:mock": "node eval/run-eval.js --mock"
+    "eval:mock": "node eval/run-eval.js --mock",
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "dev:client": "npm --prefix client run dev"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "axios": "^1.7.7",
     "bcryptjs": "^2.4.3",
@@ -33,5 +37,7 @@
     "uuid": "^9.0.1",
     "ws": "^8.18.0"
   },
-  "devDependencies": { "nodemon": "^3.1.7" }
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
 }
