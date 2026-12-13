@@ -284,8 +284,9 @@ class ImageGeneratorAgent {
           _id: savedImage._id
         });
       } catch (error) {
-        console.error(`[${this.agentId}] Error saving image to database:`, error);
-        // Continue with other images
+        // The image library record is optional; still use the picked image on the website.
+        console.error(`[${this.agentId}] Could not save image record (${imageData.source}): ${error.message}`);
+        savedImages.push({ ...imageData });
       }
     }
     

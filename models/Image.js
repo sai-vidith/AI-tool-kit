@@ -86,7 +86,7 @@ const imageSchema = new mongoose.Schema({
     ],
     default: 'natural'
   },
-  source: { type: String, enum: ['user-upload', 'pexels', 'ai-generated', 'curated-stock', null], default: null },
+  source: { type: String, enum: ['user-upload', 'pexels', 'unsplash', 'ai-generated', 'curated-stock', null], default: null },
   status: {
     type: String,
     enum: ['prompt_generated', 'generating', 'generated', 'failed', 'archived'],
