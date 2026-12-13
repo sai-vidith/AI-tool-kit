@@ -3,6 +3,7 @@ const { body, validationResult } = require('express-validator');
 const { auth } = require('../middleware/auth');
 const contextManager = require('../services/contextManager');
 const stockImageService = require('../services/stockImageService');
+const imageSourceService = require('../services/imageSourceService');
 const Image = require('../models/Image');
 const Website = require('../models/Website');
 const NotificationService = require('../services/notificationService');
@@ -23,10 +24,12 @@ class ImageGeneratorAgent {
     ];
     
     // Listen for context events
-    contextManager.on('context-updated', this.handleContextUpdated.bind(this));
+    // v2: triggered by the coordinator instead.
+    // contextManager.on('context-updated', this.handleContextUpdated.bind(this));
     
     // Start polling for notifications
-    this.startNotificationPolling();
+    // v2: the coordinator calls this agent directly; no self-polling.
+    // this.startNotificationPolling();
   }
 
   // Handle context updates from other agents
@@ -214,41 +217,38 @@ class ImageGeneratorAgent {
   // Select curated images based on business context
   async generateImages(requirements, context) {
     const selectedImages = [];
-
     try {
-      console.log(`[${this.agentId}] Selecting curated images for business...`);
-
-      // Use stock image service to select appropriate images
-      const result = await stockImageService.selectImagesForWebsite(context.businessContext);
-
-      if (result.success) {
-        // Convert stock images to the expected format
-        for (const [type, imageData] of Object.entries(result.images)) {
-          selectedImages.push({
-            type,
-            url: imageData.url,
-            filename: imageData.filename,
-            title: imageData.title,
-            description: imageData.description,
-            metadata: {
-              style: context.businessContext.style || 'professional',
-              dimensions: type === 'hero' ? '16:9' : '4:3',
-              priority: type === 'hero' ? 1 : 2,
-              generatedAt: new Date(),
-              service: 'stock-images',
-              stockImageId: imageData._id
-            }
-          });
-        }
-
-        console.log(`[${this.agentId}] Selected ${selectedImages.length} curated images`);
-      } else {
-        console.error(`[${this.agentId}] Error selecting images:`, result.error);
+      console.log(`[${this.agentId}] Choosing images (user upload > Pexels > AI > curated stock)...`);
+      const images = await imageSourceService.getImagesForWebsite({
+        userId: context.userId,
+        websiteId: context.websiteId,
+        businessContext: context.businessContext
+      });
+      for (const [type, imageData] of Object.entries(images)) {
+        selectedImages.push({
+          type,
+          url: imageData.url,
+          filename: imageData.filename,
+          title: imageData.title,
+          description: imageData.credit || imageData.title || `${type} image`,
+          prompt: imageData.prompt || imageData.query || `${type} image for ${context.businessContext.name}`,
+          source: imageData.source,
+          metadata: {
+            style: 'professional',
+            dimensions: type === 'hero' ? '16:9' : '4:3',
+            priority: type === 'hero' ? 1 : 2,
+            generatedAt: new Date(),
+            service: imageData.source,
+            credit: imageData.credit,
+            stockImageId: imageData.stockImageId
+          }
+        });
       }
+      console.log(`[${this.agentId}] Selected ${selectedImages.length} images: ` +
+        selectedImages.map(i => `${i.type}=${i.source}`).join(', '));
     } catch (error) {
       console.error(`[${this.agentId}] Error in image selection:`, error);
     }
-
     return selectedImages;
   }
 
@@ -261,7 +261,7 @@ class ImageGeneratorAgent {
         const image = new Image({
           userId,
           title: `${imageData.type.charAt(0).toUpperCase() + imageData.type.slice(1)} Image`,
-          description: `AI-generated ${imageData.type} image`,
+          description: imageData.description || `${imageData.type} image`,
           prompt: imageData.prompt,
           style: imageData.metadata.style,
           filename: imageData.filename,
@@ -270,12 +270,11 @@ class ImageGeneratorAgent {
           mimeType: 'image/jpeg',
           aspectRatio: imageData.metadata.dimensions,
           quality: 'high',
-          generationModel: 'stability-core',
-          generationService: 'stability-ai',
+          source: imageData.source,
           userId,
           category: imageData.type,
-          isGenerated: true,
-          status: 'completed',
+          isGenerated: imageData.source === 'ai-generated',
+          status: 'generated',
           metadata: imageData.metadata
         });
 
@@ -301,15 +300,19 @@ class ImageGeneratorAgent {
         throw new Error('Website not found');
       }
 
-      let updatedHTML = website.content.html;
+      let updatedHTML = website.content?.html || '';
 
-      // Replace image placeholders with actual image URLs
-      for (const image of generatedImages) {
-        const placeholder = this.getPlaceholderForImageType(image.type);
-        if (placeholder && image.url) {
-          updatedHTML = updatedHTML.replace(placeholder, image.url);
-        }
-      }
+      // Replace image placeholders with actual image URLs.
+      // v2: every service card gets the services image (v1 only replaced the
+      // first one, so cards 2..n kept a broken {{SERVICE_n_IMAGE_PLACEHOLDER}}),
+      // and anything left over falls back to the hero image.
+      const byType = Object.fromEntries(generatedImages.filter(i => i.url).map(i => [i.type, i.url]));
+      const fallbackUrl = byType.hero || byType.about || byType.services || '';
+      updatedHTML = updatedHTML
+        .replace(/\{\{HERO_IMAGE_PLACEHOLDER\}\}/g, byType.hero || fallbackUrl)
+        .replace(/\{\{ABOUT_IMAGE_PLACEHOLDER\}\}/g, byType.about || fallbackUrl)
+        .replace(/\{\{SERVICE_\d+_IMAGE_PLACEHOLDER\}\}/g, byType.services || fallbackUrl)
+        .replace(/\{\{[A-Z_0-9]+_IMAGE_PLACEHOLDER\}\}/g, fallbackUrl);
 
       // Update website content
       website.content.html = updatedHTML;

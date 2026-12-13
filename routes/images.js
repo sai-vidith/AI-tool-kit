@@ -936,4 +936,48 @@ router.post('/generate-website-images-gemini', auth, [
   }
 });
 
+// @route   POST /api/images/website-upload
+// @desc    Owner uploads their own photo (logo, shop, product) for a website section.
+//          The image agent always prefers these over stock or AI images.
+// @access  Private   form-data: image=<file>, category=hero|about|services|gallery|logo, websiteId?, altText?
+router.post('/website-upload', auth, upload.single('image'), async (req, res) => {
+  try {
+    const UserAsset = require('../models/UserAsset');
+    const fsp = require('fs').promises;
+    const pathMod = require('path');
+    const crypto = require('crypto');
+    if (!req.file) return res.status(400).json({ message: 'No image file uploaded (field name: image)' });
+    const allowed = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    const ext = allowed[req.file.mimetype];
+    if (!ext) return res.status(400).json({ message: 'Only JPG, PNG or WEBP images are allowed' });
+    const category = ['hero', 'about', 'services', 'gallery', 'logo'].includes(req.body.category) ? req.body.category : 'gallery';
+    const dir = pathMod.join(__dirname, '..', 'uploads', 'user-images');
+    await fsp.mkdir(dir, { recursive: true });
+    const filename = `${crypto.randomUUID()}.${ext}`; // never trust the client's file name
+    await fsp.writeFile(pathMod.join(dir, filename), req.file.buffer);
+    const asset = await UserAsset.create({
+      userId: req.user.id,
+      websiteId: req.body.websiteId || null,
+      category,
+      url: `/uploads/user-images/${filename}`,
+      filename,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+      altText: (req.body.altText || '').slice(0, 200)
+    });
+    res.status(201).json({ message: 'Image uploaded', asset });
+  } catch (error) {
+    console.error('Website image upload error:', error);
+    res.status(500).json({ message: 'Upload failed' });
+  }
+});
+
+// @route   GET /api/images/website-uploads
+// @desc    List the owner's uploaded images
+router.get('/website-uploads', auth, async (req, res) => {
+  const UserAsset = require('../models/UserAsset');
+  const assets = await UserAsset.find({ userId: req.user.id }).sort({ createdAt: -1 }).limit(100).lean();
+  res.json({ assets });
+});
+
 module.exports = router;

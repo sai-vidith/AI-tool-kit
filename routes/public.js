@@ -25,6 +25,27 @@ const sanitizeUsername = (username) => {
 // @route   GET /:username/:businessname
 // @desc    Serve published website publicly
 // @access  Public
+// v2: simple, reliable public URL for a published site: /site/<websiteId>
+// (the /:username/:businessname lookup below depends on a username field and
+// was unreliable; this route is what the demo and deploy use).
+router.get('/site/:id', async (req, res) => {
+  try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).send('Not found');
+    const website = await Website.findById(req.params.id).lean();
+    if (!website || website.status !== 'published' || !website.content?.html) {
+      return res.status(404).send('This website is not published yet.');
+    }
+    const css = website.content.css ? `<style>${website.content.css}</style>` : '';
+    const html = website.content.html
+      .replace('<link rel="stylesheet" href="styles.css">', css)
+      .replace('</body>', `<script>${website.content.javascript || ''}</script></body>`);
+    res.set('Content-Security-Policy', "default-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'unsafe-inline'");
+    res.type('html').send(html);
+  } catch (e) {
+    res.status(500).send('Error loading website');
+  }
+});
+
 router.get('/:username/:businessname', async (req, res) => {
   try {
     const { username, businessname } = req.params;

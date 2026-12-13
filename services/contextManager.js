@@ -67,6 +67,15 @@ class ContextManager extends EventEmitter {
     }
   }
 
+  // Same as getContext but returns a full Mongoose document (with .save() and
+  // schema methods). getContext returns a plain .lean() object, which is faster
+  // for reads but cannot be saved: using it in write paths crashed the pipeline.
+  async getContextDoc(websiteId) {
+    const context = await WebsiteContext.findOne({ websiteId });
+    if (!context) throw new Error(`Context not found for website: ${websiteId}`);
+    return context;
+  }
+
   // Update context with conflict resolution
   async updateContext(websiteId, agentId, updateData, retryCount = 0) {
     try {
@@ -194,67 +203,19 @@ class ContextManager extends EventEmitter {
   }
 
   // Handle workflow errors and retries
+  // v2: record the error on the shared context. Retries and failing the
+  // workflow are decided by the coordinator, not here (v1 scheduled its own
+  // retries with setTimeout, which raced with the other triggers).
   async handleWorkflowError(websiteId, agentId, error, stage) {
     try {
-      const context = await this.getContext(websiteId);
-      if (!context) return;
-
-      // Initialize errors array if not exists
-      context.workflow.errors = context.workflow.errors || [];
-
-      // Find existing error for this stage
-      let existingError = context.workflow.errors.find(e => e.stage === stage && e.agentId === agentId);
-
-      if (existingError) {
-        existingError.retryCount += 1;
-        existingError.lastError = error.message;
-        existingError.lastAttempt = new Date();
-      } else {
-        existingError = {
-          stage,
-          agentId,
-          error: error.message,
-          retryCount: 1,
-          maxRetries: 3,
-          firstOccurred: new Date(),
-          lastAttempt: new Date(),
-          lastError: error.message
-        };
-        context.workflow.errors.push(existingError);
-      }
-
-      // Check if we should retry
-      if (existingError.retryCount < existingError.maxRetries) {
-        console.log(`[ContextManager] Retrying ${agentId} for ${stage} (attempt ${existingError.retryCount + 1}/${existingError.maxRetries})`);
-
-        // Schedule retry with exponential backoff
-        const retryDelay = Math.pow(2, existingError.retryCount) * 5000; // 5s, 10s, 20s
-        setTimeout(() => {
-          this.triggerNextAgent(websiteId, agentId);
-        }, retryDelay);
-      } else {
-        console.error(`[ContextManager] Max retries exceeded for ${agentId} in ${stage}`);
-
-        // Mark workflow as failed
-        context.workflow.status = 'failed';
-        context.workflow.failedAt = new Date();
-        context.workflow.failureReason = `Agent ${agentId} failed in stage ${stage} after ${existingError.maxRetries} attempts`;
-
-        // Notify user of workflow failure
-        try {
-          await NotificationService.notifyWorkflowFailed(context.userId, {
-            websiteId,
-            failedStage: stage,
-            error: error.message
-          });
-        } catch (notificationError) {
-          console.error('Failed to send workflow failure notification:', notificationError);
-        }
-      }
-
-      await context.save();
+      await WebsiteContext.updateOne({ websiteId }, {
+        $push: { 'workflow.errors': {
+          stage, agentId, error: error.message, lastError: error.message,
+          firstOccurred: new Date(), lastAttempt: new Date()
+        } }
+      });
     } catch (contextError) {
-      console.error('[ContextManager] Error handling workflow error:', contextError);
+      console.error('[ContextManager] Error recording workflow error:', contextError);
     }
   }
 
@@ -287,34 +248,12 @@ class ContextManager extends EventEmitter {
   }
 
   // Complete a stage and trigger next stage
+  // v2: the coordinator (services/agentCoordinator.js) owns stage transitions.
+  // Agents still call this when they finish; it is now only a log line, so an
+  // agent can never move the workflow on by itself or trigger a stage twice.
   async completeStage(websiteId, completedAgentId) {
-    try {
-      const context = await this.getContext(websiteId);
-      if (!context) {
-        throw new Error('Context not found');
-      }
-
-      // Update workflow
-      await this.updateWorkflow(context, completedAgentId);
-
-      // Save context
-      await context.save();
-
-      // Emit event for other agents
-      this.emit('stage-completed', {
-        websiteId,
-        completedStage: context.workflow.currentStage,
-        completedAgent: completedAgentId,
-        nextStage: context.workflow.currentStage
-      });
-
-      console.log(`[ContextManager] Stage completed by ${completedAgentId}, next stage: ${context.workflow.currentStage}`);
-
-      return { success: true, nextStage: context.workflow.currentStage };
-    } catch (error) {
-      console.error(`[ContextManager] Error completing stage:`, error);
-      throw error;
-    }
+    console.log(`[ContextManager] ${completedAgentId} reported its stage done for ${websiteId}`);
+    return { success: true };
   }
 
   // Get pending notifications for an agent
@@ -390,7 +329,16 @@ class ContextManager extends EventEmitter {
         isLocked: context.isLocked,
         lockedBy: context.lockedBy,
         version: context.version,
-        lastActivity: context.lastAgentActivity
+        lastActivity: context.lastAgentActivity,
+        // v2 report fields
+        userId: String(context.userId),
+        workflowStatus: context.workflow.status,
+        failureReason: context.workflow.failureReason,
+        stageRuns: (context.workflow.stageRuns || []).map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error })),
+        contentSource: context.websiteAgent?.generatedContent?.structure?._meta || null,
+        marketingSource: context.marketingAgent?.marketingStrategy?.source || null,
+        imageSources: (context.imageAgent?.generatedImages || []).map(i => ({ type: i.type, source: i.source })),
+        audit: context.analyticsAgent?.performanceMetrics || null
       };
     } catch (error) {
       console.error('Error getting context status:', error);

@@ -44,6 +44,11 @@ const websiteSchema = new mongoose.Schema({
     }
   },
   content: {
+    // Rendered site produced by the website agent (served by routes/public.js)
+    html: String,
+    css: String,
+    javascript: String,
+    images: mongoose.Schema.Types.Mixed,
     hero: {
       headline: String,
       subheadline: String,

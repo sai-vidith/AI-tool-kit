@@ -1,14 +1,15 @@
+const llm = require('./llm');
 const axios = require('axios');
 
 class AIService {
   constructor() {
     this.groqApiKey = process.env.GROQ_API_KEY;
-    this.groqBaseUrl = 'https://api.groq.com/openai/v1';
+    this.groqBaseUrl = (process.env.GROQ_BASE_URL || 'https://api.groq.com') + '/openai/v1';
     this.chatbotAPI = process.env.CHATBOT_API_KEY;
   }
 
   // Initialize Groq API client
-  getModel(modelName = 'llama3-8b-8192') {
+  getModel(modelName = (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b')) {
     return {
       model: modelName,
       apiKey: this.groqApiKey,
@@ -18,16 +19,8 @@ class AIService {
 
   // Generate website content based on business information
   async generateWebsiteContent(businessInfo) {
-    try {
-      console.log('🤖 Generating website content for:', businessInfo.name);
-
-      // Check if GROQ API key is available
-      if (!this.groqApiKey) {
-        console.log('⚠️ GROQ API key not available, using fallback content');
-        return this.getFallbackContent(businessInfo);
-      }
-
-      const prompt = `Create comprehensive website content for a business with the following information:
+    console.log('🤖 Generating website content for:', businessInfo.name);
+    const prompt = `Create comprehensive website content for a business with the following information:
 
 Business Name: ${businessInfo.name}
 Industry: ${businessInfo.industry}
@@ -59,14 +52,6 @@ Generate a complete website structure in JSON format with the following sections
       "description": "Feature description"
     }
   ],
-  "testimonials": [
-    {
-      "name": "Customer name",
-      "company": "Customer company",
-      "content": "Testimonial content",
-      "rating": 5
-    }
-  ],
   "contact": {
     "title": "Contact section title",
     "description": "Contact description"
@@ -79,57 +64,21 @@ Generate a complete website structure in JSON format with the following sections
 }
 
 Make the content professional, engaging, and tailored to the specific business and industry.
+Do NOT invent customer testimonials, reviews, ratings, prices, awards, years in business or statistics: only use facts given above.
+Give 3 to 5 services based on the key services listed.
 Return only valid JSON without markdown formatting or code blocks.`;
 
-      console.log('📡 Making API call to GROQ...');
-
-      const response = await axios.post(`${this.groqBaseUrl}/chat/completions`, {
-        messages: [
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        model: "llama3-8b-8192",
-        temperature: 0.7,
-        max_tokens: 2048,
-      }, {
-        headers: {
-          'Authorization': `Bearer ${this.groqApiKey}`,
-          'Content-Type': 'application/json'
-        },
-        timeout: 30000 // 30 second timeout
-      });
-
-      console.log('✅ GROQ API response received');
-
-      let text = response.data.choices[0]?.message?.content || '';
-
-      // Clean the response text
-      text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-
-      try {
-        const content = JSON.parse(text);
-        console.log('✅ Content parsed successfully');
-        return content;
-      } catch (parseError) {
-        console.log('⚠️ Failed to parse AI response, trying to extract JSON...');
-        // Try to extract JSON from the response
-        const jsonMatch = text.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          const content = JSON.parse(jsonMatch[0]);
-          console.log('✅ JSON extracted and parsed successfully');
-          return content;
-        }
-        console.error('❌ Failed to parse AI response:', text.substring(0, 200));
-        console.log('🔄 Using fallback content...');
-        return this.getFallbackContent(businessInfo);
-      }
-    } catch (error) {
-      console.error('❌ Error generating website content:', error.message);
-      console.log('🔄 Using fallback content...');
-      return this.getFallbackContent(businessInfo);
+    const result = await llm.generateJSON({
+      task: 'website-content',
+      system: 'You write website copy for small businesses in India. Reply with one JSON object only.',
+      prompt,
+      requiredKeys: ['hero', 'about', 'services', 'seo']
+    });
+    if (result.ok) {
+      return { ...result.data, _meta: { source: 'llm', model: llm.MODEL(), attempts: result.attempts, ms: result.ms } };
     }
+    console.log(`🔄 Using fallback website content (${result.reason})`);
+    return { ...this.getFallbackContent(businessInfo), _meta: { source: 'fallback', reason: result.reason } };
   }
 
   // Fallback content when AI service fails
@@ -165,14 +114,7 @@ Return only valid JSON without markdown formatting or code blocks.`;
           description: "Ongoing support and maintenance to keep your business running smoothly"
         }
       ],
-      testimonials: [
-        {
-          name: "John Smith",
-          company: "ABC Corporation",
-          content: `${businessInfo.name} provided excellent service and exceeded our expectations. Highly recommended!`,
-          rating: 5
-        }
-      ],
+      testimonials: [], // never fabricate reviews
       contact: {
         title: "Contact Us",
         description: "Get in touch with us today to learn more about our services"

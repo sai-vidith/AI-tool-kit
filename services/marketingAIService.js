@@ -69,7 +69,7 @@ Format your response as JSON:
     try {
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 2000
       });
@@ -132,7 +132,7 @@ Format as JSON:
     try {
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.8,
         max_tokens: 1500
       });
@@ -191,7 +191,7 @@ Format as JSON:
     try {
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 2500
       });
@@ -254,7 +254,7 @@ Format as JSON:
     try {
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 3000
       });
@@ -316,7 +316,7 @@ Format as JSON:
     try {
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.6,
         max_tokens: 1500
       });
@@ -380,7 +380,7 @@ Format as JSON:
     try {
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 2000
       });

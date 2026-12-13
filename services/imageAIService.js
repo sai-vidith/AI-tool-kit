@@ -47,7 +47,7 @@ Return only the prompt text, no explanations.`;
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 500
       });
@@ -60,7 +60,7 @@ Return only the prompt text, no explanations.`;
         originalRequirements: requirements,
         enhancedPrompt: this.enhancePrompt(generatedPrompt, requirements.style),
         metadata: {
-          model: 'llama3-8b-8192',
+          model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
           generatedAt: new Date(),
           requirements
         }
@@ -104,7 +104,7 @@ Provide a JSON response with:
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.8,
         max_tokens: 800
       });
@@ -195,7 +195,7 @@ Return only the optimized prompt, no explanations.`;
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: optimizationPrompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.6,
         max_tokens: 400
       });
@@ -316,7 +316,7 @@ Generate a detailed, specific prompt for AI image generation.`;
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 400
       });
@@ -362,7 +362,7 @@ Make it more specific, add technical details, and improve clarity.`;
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: enhancementPrompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.6,
         max_tokens: 300
       });
@@ -425,7 +425,7 @@ Provide analysis of style, composition, and technical recommendations.`;
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: analysisPrompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.7,
         max_tokens: 400
       });

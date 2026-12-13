@@ -1,3 +1,15 @@
+# AI Business Toolkit (v2)
+
+> **v2, Dec 2026.** The working system is the Node server (`server.js`) with a central coordinator and four agents
+> (website, images, marketing, analytics) sharing one MongoDB record per website. Read
+> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works and what changed from v1,
+> [docs/DEPLOY.md](docs/DEPLOY.md) to deploy it, and run `npm run eval` to measure it.
+>
+> Quick start: `cp .env.example .env` (add `GROQ_API_KEY`), start MongoDB, `npm install`, `npm start`.
+> The container/Redis section below describes the planned distributed version; it is not what runs today.
+
+---
+
 <div align="center">
   <h1>AI Business Tool Kit</h1>
   <p><b>A Complete Containerized AI Agentic System using Model Context Protocol (MCP)</b></p>

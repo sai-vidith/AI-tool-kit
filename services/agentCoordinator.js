@@ -1,362 +1,179 @@
 const contextManager = require('./contextManager');
+const metrics = require('./metrics');
+const WebsiteContext = require('../models/WebsiteContext');
 const { agent: websiteGeneratorAgent } = require('../agents/websiteGeneratorAgent');
 const { agent: imageGeneratorAgent } = require('../agents/imageGeneratorAgent');
 const { agent: marketingAgent } = require('../agents/marketingAgent');
 const { agent: analyticsAgent } = require('../agents/analyticsAgent');
 
+/**
+ * Orchestrator for the website workflow.
+ *
+ * The workflow is a fixed pipeline of four stages. Each stage is owned by one
+ * specialised agent, and every agent reads and writes the same shared record
+ * (WebsiteContext in MongoDB) — the "blackboard" all agents work from.
+ *
+ *   website-generation -> image-generation -> marketing-optimization -> analytics-setup
+ *
+ * Design rules (v2, Dec 2026):
+ *  - ONE component decides what runs next: this coordinator. Agents only do
+ *    their own stage and return (or throw). They no longer trigger each other.
+ *    (v1 had three overlapping triggers — events, notification polling and
+ *    double setTimeouts — which made stages run twice or skip.)
+ *  - One workflow per website runs at a time (in-memory guard + DB status).
+ *  - Each stage has a timeout and up to MAX_ATTEMPTS retries with exponential
+ *    backoff. A stage that still fails marks the workflow failed, with the reason.
+ *  - Already-completed stages are skipped, so a workflow can be resumed.
+ *  - Every stage run is timed and recorded (workflow.stageRuns + /api/metrics).
+ */
+const STAGES = [
+  { stage: 'website-generation', agentId: 'website-generator', statusKey: 'websiteAgent',
+    run: ctx => websiteGeneratorAgent.processWebsiteGeneration(ctx.websiteId, ctx.userId) },
+  { stage: 'image-generation', agentId: 'image-generator', statusKey: 'imageAgent',
+    run: ctx => imageGeneratorAgent.processImageGeneration(ctx.websiteId) },
+  { stage: 'marketing-optimization', agentId: 'marketing-agent', statusKey: 'marketingAgent',
+    run: ctx => marketingAgent.processMarketingOptimization(ctx.websiteId) },
+  { stage: 'analytics-setup', agentId: 'analytics-agent', statusKey: 'analyticsAgent',
+    run: ctx => analyticsAgent.processAnalyticsSetup(ctx.websiteId) }
+];
+
+const MAX_ATTEMPTS = parseInt(process.env.STAGE_MAX_ATTEMPTS || '3', 10);
+const STAGE_TIMEOUT_MS = parseInt(process.env.STAGE_TIMEOUT_MS || '120000', 10);
+const BACKOFF_BASE_MS = parseInt(process.env.STAGE_BACKOFF_MS || '2000', 10);
+
+const delay = ms => new Promise(r => setTimeout(r, ms));
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 class AgentCoordinator {
   constructor() {
-    this.agents = new Map();
-    this.registerAgents();
-    this.setupEventHandlers();
-    
-    // Start context manager cleanup scheduler
+    this.agents = new Map([
+      ['website-generator', websiteGeneratorAgent],
+      ['image-generator', imageGeneratorAgent],
+      ['marketing-agent', marketingAgent],
+      ['analytics-agent', analyticsAgent]
+    ]);
+    this.running = new Set();
+    contextManager.on('context-created', e => {
+      this.runWorkflow(e.websiteId).catch(err => console.error('[coordinator] workflow crashed:', err));
+    });
     contextManager.startCleanupScheduler();
+    console.log('✅ All agents registered; coordinator owns the pipeline');
   }
 
-  // Register all agents
-  registerAgents() {
-    this.agents.set('website-generator', websiteGeneratorAgent);
-    this.agents.set('image-generator', imageGeneratorAgent);
-    this.agents.set('marketing-agent', marketingAgent);
-    this.agents.set('analytics-agent', analyticsAgent);
-    
-    console.log('✅ All agents registered successfully');
-  }
-
-  // Setup event handlers for agent coordination
-  setupEventHandlers() {
-    // Listen for context events
-    contextManager.on('context-created', this.handleContextCreated.bind(this));
-    contextManager.on('context-updated', this.handleContextUpdated.bind(this));
-    
-    // Listen for agent-specific events
-    this.setupAgentEventHandlers();
-  }
-
-  // Setup individual agent event handlers
-  setupAgentEventHandlers() {
-    // Website generator events
-    contextManager.on('website-generated', (event) => {
-      console.log('🌐 Website generation completed, triggering image generation');
-      this.triggerNextStage(event.websiteId, 'image-generation');
-    });
-
-    // Image generator events
-    contextManager.on('images-generated', (event) => {
-      console.log('🖼️ Image generation completed, triggering marketing optimization');
-      this.triggerNextStage(event.websiteId, 'marketing-optimization');
-    });
-
-    // Marketing agent events
-    contextManager.on('marketing-optimized', (event) => {
-      console.log('📈 Marketing optimization completed, triggering analytics setup');
-      this.triggerNextStage(event.websiteId, 'analytics-setup');
-    });
-
-    // Analytics agent events
-    contextManager.on('analytics-setup', (event) => {
-      console.log('📊 Analytics setup completed, workflow finished');
-      this.completeWorkflow(event.websiteId);
-    });
-  }
-
-  // Handle new context creation
-  async handleContextCreated(event) {
-    try {
-      console.log(`🚀 New website generation workflow started: ${event.websiteId}`);
-      
-      // Log the workflow initiation
-      await contextManager.logActivity(
-        event.websiteId,
-        'coordinator',
-        'workflow-started',
-        'completed',
-        { stage: 'website-generation', targetAgent: event.targetAgent }
-      );
-      
-      // The website generator agent will automatically start processing
-      // due to its event listener
-    } catch (error) {
-      console.error('Error handling context creation:', error);
+  async runWorkflow(websiteId) {
+    const key = String(websiteId);
+    if (this.running.has(key)) {
+      console.log(`[coordinator] workflow ${key} already running, ignoring duplicate start`);
+      return;
     }
-  }
-
-  // Handle context updates
-  async handleContextUpdated(event) {
+    this.running.add(key);
+    const workflowStart = Date.now();
+    metrics.inc('workflows_started');
     try {
-      const { websiteId, agentId, updateData } = event;
-      
-      // Check if an agent completed its stage
-      if (this.isStageCompleted(updateData, agentId)) {
-        console.log(`✅ Agent ${agentId} completed processing for ${websiteId}`);
-        
-        // Trigger next stage
-        await this.progressWorkflow(websiteId, agentId);
+      await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.status': 'in-progress' } });
+
+      for (const s of STAGES) {
+        const ctx = await contextManager.getContextDoc(websiteId);
+        if ((ctx.workflow.completedStages || []).includes(s.stage)) continue; // resume support
+
+        await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.currentStage': s.stage } });
+        contextManager.emit('stage-started', { websiteId, stage: s.stage, agentId: s.agentId });
+
+        let ok = false;
+        let lastError = null;
+        for (let attempt = 1; attempt <= MAX_ATTEMPTS && !ok; attempt++) {
+          const t0 = Date.now();
+          try {
+            await withTimeout(s.run(ctx.toObject()), STAGE_TIMEOUT_MS, s.stage);
+            ok = true;
+            const ms = Date.now() - t0;
+            metrics.observe(`stage_ms.${s.stage}`, ms);
+            metrics.inc(`stage_success.${s.stage}`);
+            await this.recordRun(websiteId, { stage: s.stage, agentId: s.agentId, attempt, ok: true, ms });
+          } catch (err) {
+            lastError = err;
+            const ms = Date.now() - t0;
+            metrics.inc(`stage_failure.${s.stage}`);
+            await this.recordRun(websiteId, { stage: s.stage, agentId: s.agentId, attempt, ok: false, ms, error: err.message });
+            console.warn(`[coordinator] ${s.stage} attempt ${attempt}/${MAX_ATTEMPTS} failed: ${err.message}`);
+            if (attempt < MAX_ATTEMPTS) await delay(BACKOFF_BASE_MS * 2 ** (attempt - 1));
+          }
+        }
+
+        if (!ok) {
+          await WebsiteContext.updateOne({ websiteId }, { $set: {
+            'workflow.status': 'failed',
+            'workflow.currentStage': 'failed',
+            'workflow.failedAt': new Date(),
+            'workflow.failureReason': `${s.agentId} failed in ${s.stage} after ${MAX_ATTEMPTS} attempts: ${lastError?.message}`
+          } });
+          metrics.inc('workflows_failed');
+          contextManager.emit('workflow-failed', { websiteId, stage: s.stage, error: lastError?.message });
+          return { success: false, failedStage: s.stage };
+        }
+
+        await WebsiteContext.updateOne({ websiteId }, {
+          $addToSet: { 'workflow.completedStages': s.stage },
+          $set: { [`${s.statusKey}.status`]: 'completed' }
+        });
+        contextManager.emit('stage-completed', { websiteId, stage: s.stage, agentId: s.agentId });
       }
-    } catch (error) {
-      console.error('Error handling context update:', error);
+
+      await WebsiteContext.updateOne({ websiteId }, { $set: {
+        'workflow.status': 'completed', 'workflow.currentStage': 'completed', 'workflow.completedAt': new Date()
+      } });
+      const total = Date.now() - workflowStart;
+      metrics.inc('workflows_completed');
+      metrics.observe('workflow_ms', total);
+      contextManager.emit('workflow-completed', { websiteId, ms: total });
+      console.log(`🎉 Workflow completed for ${key} in ${total} ms`);
+      return { success: true, ms: total };
+    } finally {
+      this.running.delete(key);
     }
   }
 
-  // Check if an agent completed its stage
-  isStageCompleted(updateData, agentId) {
-    const agentStatusMap = {
-      'website-generator': 'websiteAgent.status',
-      'image-generator': 'imageAgent.status',
-      'marketing-agent': 'marketingAgent.status',
-      'analytics-agent': 'analyticsAgent.status'
-    };
-
-    const statusKey = agentStatusMap[agentId];
-    return statusKey && updateData[statusKey] === 'completed';
+  async recordRun(websiteId, run) {
+    await WebsiteContext.updateOne({ websiteId }, { $push: { 'workflow.stageRuns': { ...run, at: new Date() } } });
   }
 
-  // Progress the workflow to the next stage
-  async progressWorkflow(websiteId, completedAgentId) {
-    try {
-      const workflowMap = {
-        'website-generator': 'image-generation',
-        'image-generator': 'marketing-optimization',
-        'marketing-agent': 'analytics-setup',
-        'analytics-agent': 'completed'
-      };
-
-      const nextStage = workflowMap[completedAgentId];
-      
-      if (nextStage && nextStage !== 'completed') {
-        await this.triggerNextStage(websiteId, nextStage);
-      } else if (nextStage === 'completed') {
-        await this.completeWorkflow(websiteId);
-      }
-    } catch (error) {
-      console.error('Error progressing workflow:', error);
-    }
-  }
-
-  // Trigger the next stage in the workflow
-  async triggerNextStage(websiteId, stage) {
-    try {
-      const agentMap = {
-        'image-generation': 'image-generator',
-        'marketing-optimization': 'marketing-agent',
-        'analytics-setup': 'analytics-agent'
-      };
-
-      const targetAgent = agentMap[stage];
-      
-      if (targetAgent) {
-        // Add notification for the target agent
-        const context = await contextManager.getContext(websiteId);
-        await context.addNotification(
-          targetAgent,
-          'stage-ready',
-          `Ready for ${stage} processing`,
-          { stage, websiteId }
-        );
-
-        console.log(`📢 Notification sent to ${targetAgent} for ${stage}`);
-      }
-    } catch (error) {
-      console.error('Error triggering next stage:', error);
-    }
-  }
-
-  // Complete the entire workflow
-  async completeWorkflow(websiteId) {
-    try {
-      await contextManager.updateContext(websiteId, 'coordinator', {
-        'workflow.currentStage': 'completed',
-        'workflow.completedAt': new Date()
-      });
-
-      await contextManager.logActivity(
-        websiteId,
-        'coordinator',
-        'workflow-completed',
-        'completed',
-        { completedAt: new Date() }
-      );
-
-      console.log(`🎉 Workflow completed successfully for website: ${websiteId}`);
-      
-      // Emit completion event
-      contextManager.emit('workflow-completed', { websiteId });
-    } catch (error) {
-      console.error('Error completing workflow:', error);
-    }
-  }
-
-  // Get overall system status
   async getSystemStatus() {
-    try {
-      const agentStatuses = {};
-      
-      for (const [agentId, agent] of this.agents) {
-        agentStatuses[agentId] = agent.getStatus();
-      }
-
-      // Get active workflows
-      const activeWorkflows = await this.getActiveWorkflows();
-      
-      // Get system metrics
-      const systemMetrics = await this.getSystemMetrics();
-
-      return {
-        timestamp: new Date(),
-        agents: agentStatuses,
-        activeWorkflows,
-        systemMetrics,
-        status: 'operational'
-      };
-    } catch (error) {
-      console.error('Error getting system status:', error);
-      return {
-        timestamp: new Date(),
-        status: 'error',
-        error: error.message
-      };
-    }
-  }
-
-  // Get active workflows
-  async getActiveWorkflows() {
-    try {
-      // This would query the database for active contexts
-      // For now, return mock data
-      return {
-        total: 0,
-        byStage: {
-          'website-generation': 0,
-          'image-generation': 0,
-          'marketing-optimization': 0,
-          'analytics-setup': 0
-        }
-      };
-    } catch (error) {
-      console.error('Error getting active workflows:', error);
-      return { total: 0, byStage: {} };
-    }
-  }
-
-  // Get system metrics
-  async getSystemMetrics() {
-    try {
-      return {
-        uptime: process.uptime(),
-        memoryUsage: process.memoryUsage(),
-        cpuUsage: process.cpuUsage(),
-        nodeVersion: process.version,
-        platform: process.platform
-      };
-    } catch (error) {
-      console.error('Error getting system metrics:', error);
-      return {};
-    }
-  }
-
-  // Manually trigger agent processing (for testing/debugging)
-  async triggerAgent(agentId, websiteId, action = 'process') {
-    try {
-      const agent = this.agents.get(agentId);
-      
-      if (!agent) {
-        throw new Error(`Agent ${agentId} not found`);
-      }
-
-      console.log(`🔧 Manually triggering ${agentId} for website ${websiteId}`);
-      
-      // Add notification for the agent
-      const context = await contextManager.getContext(websiteId);
-      await context.addNotification(
-        agentId,
-        'manual-trigger',
-        `Manual trigger for ${action}`,
-        { action, websiteId, triggeredAt: new Date() }
-      );
-
-      return { success: true, message: `${agentId} triggered successfully` };
-    } catch (error) {
-      console.error('Error triggering agent:', error);
-      throw error;
-    }
-  }
-
-  // Health check for all agents
-  async healthCheck() {
-    const health = {
-      status: 'healthy',
+    const agents = {};
+    for (const [id, agent] of this.agents) agents[id] = agent.getStatus();
+    const byStage = await WebsiteContext.aggregate([
+      { $match: { 'workflow.status': 'in-progress' } },
+      { $group: { _id: '$workflow.currentStage', n: { $sum: 1 } } }
+    ]).catch(() => []);
+    return {
       timestamp: new Date(),
-      agents: {},
-      issues: []
+      status: 'operational',
+      agents,
+      activeWorkflows: { total: this.running.size, byStage: Object.fromEntries(byStage.map(b => [b._id, b.n])) },
+      metrics: metrics.snapshot(),
+      process: { uptime: process.uptime(), memoryMB: Math.round(process.memoryUsage().rss / 1e6), node: process.version }
     };
+  }
 
-    for (const [agentId, agent] of this.agents) {
-      try {
-        const agentStatus = agent.getStatus();
-        health.agents[agentId] = {
-          status: agentStatus.status,
-          lastActivity: agentStatus.lastActivity,
-          healthy: agentStatus.status === 'active'
-        };
-
-        if (agentStatus.status !== 'active') {
-          health.issues.push(`Agent ${agentId} is not active`);
-          health.status = 'degraded';
-        }
-      } catch (error) {
-        health.agents[agentId] = {
-          status: 'error',
-          error: error.message,
-          healthy: false
-        };
-        health.issues.push(`Agent ${agentId} health check failed: ${error.message}`);
-        health.status = 'unhealthy';
-      }
+  async healthCheck() {
+    const health = { status: 'healthy', timestamp: new Date(), agents: {}, issues: [] };
+    for (const [id, agent] of this.agents) {
+      const s = agent.getStatus();
+      health.agents[id] = { status: s.status, lastActivity: s.lastActivity, healthy: s.status === 'active' };
+      if (s.status !== 'active') { health.status = 'degraded'; health.issues.push(`Agent ${id} is not active`); }
     }
-
     return health;
   }
 
-  // Graceful shutdown
   async shutdown() {
-    console.log('🛑 Shutting down agent coordinator...');
-    
-    try {
-      // Stop all agents gracefully
-      for (const [agentId, agent] of this.agents) {
-        if (agent.shutdown) {
-          await agent.shutdown();
-        }
-        console.log(`✅ Agent ${agentId} shut down`);
-      }
-      
-      // Clean up context manager
-      contextManager.removeAllListeners();
-      
-      console.log('✅ Agent coordinator shut down successfully');
-    } catch (error) {
-      console.error('Error during shutdown:', error);
-    }
+    contextManager.removeAllListeners();
   }
 }
 
-// Create singleton instance
 const agentCoordinator = new AgentCoordinator();
-
-// Handle process signals for graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('Received SIGTERM, shutting down gracefully...');
-  agentCoordinator.shutdown().then(() => {
-    process.exit(0);
-  });
-});
-
-process.on('SIGINT', () => {
-  console.log('Received SIGINT, shutting down gracefully...');
-  agentCoordinator.shutdown().then(() => {
-    process.exit(0);
-  });
-});
-
 module.exports = agentCoordinator;

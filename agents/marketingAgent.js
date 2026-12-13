@@ -4,6 +4,7 @@ const { auth } = require('../middleware/auth');
 const contextManager = require('../services/contextManager');
 const NotificationService = require('../services/notificationService');
 const marketingAIService = require('../services/marketingAIService');
+const llm = require('../services/llm');
 
 const router = express.Router();
 const AGENT_ID = 'marketing-agent';
@@ -21,7 +22,8 @@ class MarketingAgent {
     ];
     
     // Start polling for notifications
-    this.startNotificationPolling();
+    // v2: the coordinator calls this agent directly; no self-polling.
+    // this.startNotificationPolling();
   }
 
   // Start polling for notifications
@@ -346,45 +348,50 @@ class MarketingAgent {
     };
   }
 
-  // Generate marketing strategy
+  // Generate marketing strategy with the LLM (v2). Falls back to a plain
+  // template only if the LLM call fails, and marks the result source: 'fallback'.
   async generateMarketingStrategy(context) {
-    const businessContext = context.businessContext;
-    
+    const b = context.businessContext;
+    const prompt = `Create a practical, low-budget marketing plan for this small business in India.
+Business: ${b.name}
+Industry: ${b.industry}
+Description: ${b.description}
+Target audience: ${b.targetAudience || 'not specified'}
+Key services: ${(b.keyServices || []).join(', ') || 'not specified'}
+
+Return JSON with exactly these keys:
+{
+  "targetAudience": {"primary": "...", "painPoints": ["...", "..."]},
+  "channels": [{"name": "e.g. Instagram, Google Business Profile, WhatsApp", "why": "...", "firstAction": "..."}],
+  "contentIdeas": ["5 specific post or content ideas"],
+  "seoKeywords": ["8 local search keywords people would type"],
+  "weeklyPlan": [{"day": "Mon", "task": "..."}]
+}
+Use 3 channels and a 5-day weekly plan. Do not invent budgets, ROI figures, prices or statistics.`;
+    const result = await llm.generateJSON({
+      task: 'marketing-strategy',
+      system: 'You are a marketing advisor for Indian small businesses. Reply with one JSON object only.',
+      prompt,
+      requiredKeys: ['targetAudience', 'channels', 'contentIdeas', 'seoKeywords', 'weeklyPlan']
+    });
+    if (result.ok) {
+      return { ...result.data, source: 'llm', model: llm.MODEL(), attempts: result.attempts };
+    }
     return {
-      targetAudience: {
-        primary: `${businessContext.industry} customers`,
-        demographics: 'Adults 25-55',
-        interests: businessContext.keyServices || [],
-        painPoints: [`Need for quality ${businessContext.industry} services`]
-      },
-      contentStrategy: [
-        'Create blog posts about industry trends',
-        'Develop case studies',
-        'Share customer testimonials',
-        'Create how-to guides'
+      source: 'fallback',
+      reason: result.reason,
+      targetAudience: { primary: b.targetAudience || `${b.industry} customers`, painPoints: [] },
+      channels: [
+        { name: 'Google Business Profile', why: 'Shows up in local search and Maps', firstAction: 'Claim the listing and add photos' },
+        { name: 'WhatsApp Business', why: 'Most customers already use it', firstAction: 'Set up a catalogue and quick replies' },
+        { name: 'Instagram', why: 'Visual proof of work', firstAction: 'Post 3 photos of recent work' }
       ],
-      campaignSuggestions: [
-        {
-          type: 'Google Ads',
-          budget: '$500-1000/month',
-          keywords: businessContext.keyServices?.slice(0, 3) || [],
-          expectedROI: '200-300%'
-        },
-        {
-          type: 'Social Media',
-          platforms: ['Facebook', 'LinkedIn'],
-          frequency: '3-5 posts/week',
-          focus: 'Brand awareness and engagement'
-        }
-      ],
-      socialMediaStrategy: {
-        platforms: ['Facebook', 'LinkedIn', 'Instagram'],
-        postingFrequency: 'Daily',
-        contentTypes: ['Educational', 'Behind-the-scenes', 'Customer stories'],
-        hashtags: [`#${businessContext.industry}`, `#${businessContext.name.replace(/\s+/g, '')}`]
-      }
+      contentIdeas: [],
+      seoKeywords: [b.industry, `${b.industry} near me`, b.name].filter(Boolean),
+      weeklyPlan: []
     };
   }
+
 
   // Apply optimizations
   async applyOptimizations(context, seoAnalysis, marketingStrategy) {

@@ -1,0 +1,39 @@
+### Register (copy the token from the response)
+POST http://localhost:5001/api/auth/register
+Content-Type: application/json
+
+{"name":"Demo Owner","email":"demo@example.com","password":"demo-pass-123"}
+
+### Start a workflow
+POST http://localhost:5001/api/agents/website-generator/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"prompt":"Website for my bakery","businessContext":{"name":"Sweet Crumbs Bakery","industry":"Bakery","description":"Home bakery in Hyderabad selling custom birthday cakes and cupcakes","targetAudience":"Families and office teams","keyServices":["custom cakes","cupcakes","bulk orders"]}}
+
+### Poll status (stage runs, sources, audit)
+GET http://localhost:5001/api/agents/website-generator/status/{{websiteId}}
+Authorization: Bearer {{token}}
+
+### Upload your own hero photo (optional, before generating)
+POST http://localhost:5001/api/images/website-upload
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="category"
+
+hero
+--b
+Content-Disposition: form-data; name="image"; filename="shop.jpg"
+Content-Type: image/jpeg
+
+< ./shop.jpg
+--b--
+
+### Publish, then open http://localhost:5001/site/{{websiteId}}
+POST http://localhost:5001/api/websites/{{websiteId}}/publish
+Authorization: Bearer {{token}}
+
+### Metrics
+GET http://localhost:5001/api/metrics

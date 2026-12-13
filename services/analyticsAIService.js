@@ -97,7 +97,7 @@ Provide analysis in JSON format:
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.3,
         max_tokens: 2500
       });
@@ -151,7 +151,7 @@ Provide competitive analysis in JSON format:
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.4,
         max_tokens: 2000
       });
@@ -203,7 +203,7 @@ Provide customer segmentation analysis in JSON format:
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.3,
         max_tokens: 1800
       });
@@ -272,7 +272,7 @@ Provide trend predictions in JSON format:
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.4,
         max_tokens: 2000
       });
@@ -324,7 +324,7 @@ Provide KPI recommendations in JSON format:
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.3,
         max_tokens: 2000
       });
@@ -436,7 +436,7 @@ Format as JSON with clear sections.`;
 
       const completion = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.3,
         max_tokens: 2000
       });

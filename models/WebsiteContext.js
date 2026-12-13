@@ -115,7 +115,10 @@ const websiteContextSchema = new mongoose.Schema({
       priority: Number
     }],
     generatedImages: [{
-      type: String,
+      // `type` must be wrapped: a bare `type: String` here made Mongoose treat
+      // the whole array as [String] and reject every saved image (CastError).
+      type: { type: String },
+      source: String,
       url: String,
       filename: String,
       prompt: String,
@@ -145,12 +148,9 @@ const websiteContextSchema = new mongoose.Schema({
       }],
       competitorAnalysis: mongoose.Schema.Types.Mixed
     },
-    marketingStrategy: {
-      targetAudience: mongoose.Schema.Types.Mixed,
-      contentStrategy: [String],
-      campaignSuggestions: [mongoose.Schema.Types.Mixed],
-      socialMediaStrategy: mongoose.Schema.Types.Mixed
-    },
+    // v2: LLM-generated plan (targetAudience, channels, contentIdeas,
+    // seoKeywords, weeklyPlan, source: 'llm' | 'fallback')
+    marketingStrategy: mongoose.Schema.Types.Mixed,
     lastProcessed: Date,
     processingTime: Number,
     error: String
@@ -169,13 +169,8 @@ const websiteContextSchema = new mongoose.Schema({
       customEvents: [mongoose.Schema.Types.Mixed],
       conversionGoals: [mongoose.Schema.Types.Mixed]
     },
-    performanceMetrics: {
-      pageSpeed: Number,
-      seoScore: Number,
-      accessibilityScore: Number,
-      bestPracticesScore: Number,
-      lastAudit: Date
-    },
+    // v2: static HTML audit (scores + raw checks), see analyticsAgent.performInitialAudit
+    performanceMetrics: mongoose.Schema.Types.Mixed,
     recommendations: [{
       category: String,
       priority: String,
@@ -201,6 +196,10 @@ const websiteContextSchema = new mongoose.Schema({
       default: 'pending'
     },
     completedStages: [String],
+    stageRuns: [{
+      stage: String, agentId: String, attempt: Number, ok: Boolean,
+      ms: Number, error: String, at: Date
+    }],
     nextActions: [{
       agentId: String,
       action: String,

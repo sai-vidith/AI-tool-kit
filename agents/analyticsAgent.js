@@ -22,7 +22,8 @@ class AnalyticsAgent {
     ];
     
     // Start polling for notifications
-    this.startNotificationPolling();
+    // v2: the coordinator calls this agent directly; no self-polling.
+    // this.startNotificationPolling();
   }
 
   // Start polling for notifications
@@ -139,8 +140,10 @@ class AnalyticsAgent {
     const businessContext = context.businessContext;
     
     // Generate tracking IDs (in real implementation, these would be actual IDs)
-    const googleAnalyticsId = `GA-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
-    const facebookPixelId = `FB-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    // v2: no fake IDs. Tracking stays "not connected" until the owner adds
+    // their real Google Analytics / Meta Pixel IDs.
+    const googleAnalyticsId = businessContext.googleAnalyticsId || null;
+    const facebookPixelId = businessContext.facebookPixelId || null;
     
     // Define custom events based on business type
     const customEvents = this.defineCustomEvents(businessContext);
@@ -290,33 +293,46 @@ class AnalyticsAgent {
 </script>`;
   }
 
-  // Perform initial performance audit
+  // Perform initial audit (v2): real, repeatable checks on the generated HTML.
+  // v1 reported Math.random() load times; those numbers meant nothing.
   async performInitialAudit(context) {
-    const websiteContent = context.websiteAgent.generatedContent;
-    const marketingData = context.marketingAgent;
-    
-    // Simulate performance metrics (in real implementation, use tools like Lighthouse)
-    const pageSpeed = this.calculatePageSpeed(websiteContent);
-    const seoScore = marketingData?.seoAnalysis?.score || 0;
-    const accessibilityScore = this.calculateAccessibilityScore(websiteContent);
-    const bestPracticesScore = this.calculateBestPracticesScore(websiteContent);
-    
+    const html = context.websiteAgent?.generatedContent?.html || '';
+    const name = context.businessContext?.name || '';
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const imgs = html.match(/<img\b[^>]*>/g) || [];
+    const imgsWithAlt = imgs.filter(t => /alt="[^"]+"/.test(t)).length;
+    const metaDesc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+    const checks = {
+      hasTitle: /<title>[^<]{5,}<\/title>/.test(html),
+      metaDescriptionLength: metaDesc.length,
+      metaDescriptionOk: metaDesc.length >= 50 && metaDesc.length <= 160,
+      hasSingleH1: (html.match(/<h1\b/g) || []).length === 1,
+      h2Count: (html.match(/<h2\b/g) || []).length,
+      hasViewport: /name="viewport"/.test(html),
+      images: imgs.length,
+      imagesWithAlt: imgsWithAlt,
+      unresolvedPlaceholders: (html.match(/\{\{[A-Z_0-9]+\}\}/g) || []).length,
+      mentionsBusinessName: name ? html.includes(name) : false,
+      wordCount: words,
+      htmlKB: Math.round(Buffer.byteLength(html) / 102.4) / 10
+    };
+    const seoScore = Math.round(100 * [checks.hasTitle, checks.metaDescriptionOk, checks.hasSingleH1,
+      checks.h2Count >= 2, checks.mentionsBusinessName].filter(Boolean).length / 5);
+    const accessibilityScore = imgs.length ? Math.round(100 * imgsWithAlt / imgs.length) : 100;
+    const bestPracticesScore = Math.round(100 * [checks.hasViewport, checks.unresolvedPlaceholders === 0,
+      checks.wordCount >= 150].filter(Boolean).length / 3);
     return {
-      pageSpeed,
+      method: 'static HTML checks (v2)',
       seoScore,
       accessibilityScore,
       bestPracticesScore,
-      overallScore: Math.round((pageSpeed + seoScore + accessibilityScore + bestPracticesScore) / 4),
-      lastAudit: new Date(),
-      auditDetails: {
-        loadTime: Math.random() * 3 + 1, // 1-4 seconds
-        firstContentfulPaint: Math.random() * 2 + 0.5, // 0.5-2.5 seconds
-        largestContentfulPaint: Math.random() * 3 + 1, // 1-4 seconds
-        cumulativeLayoutShift: Math.random() * 0.1, // 0-0.1
-        firstInputDelay: Math.random() * 100 + 50 // 50-150ms
-      }
+      overallScore: Math.round((seoScore + accessibilityScore + bestPracticesScore) / 3),
+      checks,
+      lastAudit: new Date()
     };
   }
+
 
   // Calculate page speed score
   calculatePageSpeed(websiteContent) {
@@ -357,11 +373,12 @@ class AnalyticsAgent {
     const recommendations = [];
     
     // Performance recommendations
-    if (performanceMetrics.pageSpeed < 80) {
+    const c = performanceMetrics.checks || {};
+    if (c.unresolvedPlaceholders > 0) {
       recommendations.push({
-        category: 'Performance',
+        category: 'Content',
         priority: 'High',
-        description: 'Optimize images and minify CSS/JS to improve page speed',
+        description: `${c.unresolvedPlaceholders} image placeholder(s) were not replaced: upload your own photos`,
         impact: 'High',
         effort: 'Medium'
       });
@@ -443,7 +460,6 @@ class AnalyticsAgent {
         data: {
           summary: {
             overallScore: performanceMetrics.overallScore,
-            pageSpeed: performanceMetrics.pageSpeed,
             seoScore: performanceMetrics.seoScore,
             accessibilityScore: performanceMetrics.accessibilityScore
           },

@@ -76,7 +76,7 @@ Respond only with valid JSON:`;
 
       const response = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.1,
         max_tokens: 200
       });
@@ -112,7 +112,7 @@ Respond only with valid JSON array:`;
 
       const response = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.1,
         max_tokens: 300
       });
@@ -147,7 +147,7 @@ Respond only with valid JSON array:`;
 
       const response = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.2,
         max_tokens: 500
       });
@@ -348,7 +348,7 @@ Respond only with valid JSON:`;
 
       const response = await this.groq.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.2,
         max_tokens: 600
       });

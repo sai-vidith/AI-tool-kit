@@ -30,8 +30,10 @@ class WebsiteGeneratorAgent {
     ];
     
     // Listen for context events
-    contextManager.on('context-created', this.handleContextCreated.bind(this));
-    contextManager.on('context-updated', this.handleContextUpdated.bind(this));
+    // v2: triggered by the coordinator instead.
+    // contextManager.on('context-created', this.handleContextCreated.bind(this));
+    // v2: triggered by the coordinator instead.
+    // contextManager.on('context-updated', this.handleContextUpdated.bind(this));
   }
 
   // Handle new context creation
@@ -614,10 +616,14 @@ window.addEventListener('scroll', function() {
 
   // Generate SEO data
   generateSEOData(content, businessContext) {
+    // v2: prefer the LLM's SEO fields when they look valid, else build our own.
+    const llmSeo = content?.seo || {};
+    const llmDescOk = typeof llmSeo.description === 'string' && llmSeo.description.length >= 50 && llmSeo.description.length <= 160;
+    const ownDesc = `${businessContext.name}: ${businessContext.description || businessContext.industry}`.slice(0, 160);
     return {
-      title: `${businessContext.name} - ${businessContext.industry} Services`,
-      description: businessContext.description || `Professional ${businessContext.industry} services by ${businessContext.name}`,
-      keywords: [
+      title: (llmSeo.title && llmSeo.title.length <= 70) ? llmSeo.title : `${businessContext.name} - ${businessContext.industry} Services`,
+      description: llmDescOk ? llmSeo.description : ownDesc,
+      keywords: Array.isArray(llmSeo.keywords) && llmSeo.keywords.length >= 3 ? llmSeo.keywords : [
         businessContext.name,
         businessContext.industry,
         ...(businessContext.keyServices || []),
@@ -637,8 +643,9 @@ window.addEventListener('scroll', function() {
   // Create website record in database
   async createWebsiteRecord(websiteId, userId, context, generatedContent) {
     try {
-      const website = new Website({
-        _id: websiteId,
+      // The API route already created a draft Website with this _id, so
+      // update it instead of inserting a duplicate (was: E11000 duplicate key).
+      const fields = {
         userId,
         businessInfo: {
           name: context.businessContext.name,
@@ -662,7 +669,12 @@ window.addEventListener('scroll', function() {
           },
           layout: 'single-page'
         },
-        content: generatedContent.structure,
+        content: {
+          ...(generatedContent.structure || {}),
+          html: generatedContent.html,
+          css: generatedContent.css,
+          javascript: generatedContent.javascript
+        },
         seo: generatedContent.seo,
         status: 'draft',
         domain: {
@@ -670,10 +682,16 @@ window.addEventListener('scroll', function() {
         },
         performance: {
           lastGenerated: new Date(),
-          generationTime: Date.now()
+          generationTime: Date.now() - (context.createdAt ? new Date(context.createdAt).getTime() : Date.now())
         }
-      });
+      };
 
+      let website = await Website.findById(websiteId);
+      if (website) {
+        website.set(fields);
+      } else {
+        website = new Website({ _id: websiteId, ...fields });
+      }
       await website.save();
       return website;
     } catch (error) {
@@ -753,6 +771,9 @@ router.get('/status/:websiteId', auth, async (req, res) => {
   try {
     const { websiteId } = req.params;
     const status = await contextManager.getContextStatus(websiteId);
+    if (status.userId !== String(req.user.id)) {
+      return res.status(404).json({ message: 'Website not found' });
+    }
     
     res.json({
       message: 'Status retrieved successfully',

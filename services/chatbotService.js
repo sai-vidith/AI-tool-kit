@@ -16,7 +16,7 @@ const CHATBOT_TYPES = {
 class ChatbotService {
   constructor() {
     this.groqApiKey = process.env.GROQ_API_KEY;
-    this.groqApiUrl = 'https://api.groq.com/openai/v1/chat/completions';
+    this.groqApiUrl = (process.env.GROQ_BASE_URL || 'https://api.groq.com') + '/openai/v1/chat/completions';
     this.conversationHistory = new Map(); // Store conversation history by session
     this.chatbotConfigs = new Map(); // Store chatbot configurations
     this.initializeChatbotConfigs();
@@ -25,7 +25,7 @@ class ChatbotService {
   // Initialize default configurations for each chatbot type
   initializeChatbotConfigs() {
     this.chatbotConfigs.set(CHATBOT_TYPES.CUSTOMER_SERVICE, {
-      model: 'llama3-8b-8192',
+      model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
       systemPrompt: 'You are a professional customer service representative. You are helpful, empathetic, and focused on resolving customer issues. You have access to FAQ databases and can escalate to human agents when needed.',
       temperature: 0.7,
       maxTokens: 500,
@@ -34,7 +34,7 @@ class ChatbotService {
     });
 
     this.chatbotConfigs.set(CHATBOT_TYPES.BUSINESS_USAGE, {
-      model: 'llama3-8b-8192',
+      model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
       systemPrompt: 'You are an internal business assistant. You help employees with business operations, analytics, task management, and company policies. You have access to business data and can provide insights and recommendations.',
       temperature: 0.5,
       maxTokens: 600,
@@ -43,7 +43,7 @@ class ChatbotService {
     });
 
     this.chatbotConfigs.set(CHATBOT_TYPES.GENERAL_PURPOSE, {
-      model: 'llama3-8b-8192',
+      model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
       systemPrompt: 'You are a knowledgeable and friendly general-purpose assistant. You can help with a wide range of topics including education, entertainment, general information, and casual conversation. You are the fallback when specialized bots cannot help.',
       temperature: 0.8,
       maxTokens: 400,
@@ -52,7 +52,7 @@ class ChatbotService {
     });
 
     this.chatbotConfigs.set(CHATBOT_TYPES.WEBSITE_GENERATION, {
-      model: 'llama3-8b-8192',
+      model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
       systemPrompt: `You are a specialized AI Business Toolkit assistant focused on website generation and business automation. Your role is to:
         - Guide users through the multi-agent website generation workflow
         - Help with business information input (name, industry, description, target audience)
@@ -96,7 +96,7 @@ class ChatbotService {
       `;
 
       const response = await this.callGroqAPI(routingPrompt, {
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.3,
         maxTokens: 50
       });
@@ -310,7 +310,7 @@ class ChatbotService {
   async callGroqAPI(prompt, options = {}) {
     try {
       const {
-        model = 'llama3-8b-8192',
+        model = (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature = 0.7,
         maxTokens = 500,
         messages = null
@@ -508,7 +508,7 @@ class ChatbotService {
       `;
 
       const response = await this.callGroqAPI(prompt, {
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.5,
         maxTokens: 1500
       });
@@ -555,7 +555,7 @@ class ChatbotService {
       `;
 
       const response = await this.callGroqAPI(prompt, {
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.3,
         maxTokens: 1000
       });
@@ -601,7 +601,7 @@ class ChatbotService {
       `;
 
       const response = await this.callGroqAPI(prompt, {
-        model: 'llama3-8b-8192',
+        model: (process.env.GROQ_MODEL || 'qwen/qwen3.8-27b'),
         temperature: 0.6,
         maxTokens: 2000
       });

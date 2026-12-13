@@ -20,7 +20,7 @@ app.use(helmet());
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: parseInt(process.env.RATE_LIMIT_MAX || '300', 10), // requests per IP per 15 min
   message: 'Too many requests from this IP, please try again later.'
 });
 app.use('/api/', limiter);
@@ -69,8 +69,6 @@ app.use('/api/agents/image-generator', require('./agents/imageGeneratorAgent').r
 app.use('/api/agents/marketing-agent', require('./agents/marketingAgent').router);
 app.use('/api/agents/analytics-agent', require('./agents/analyticsAgent').router);
 
-// Public website routes (must be last to avoid conflicts with API routes)
-app.use('/', require('./routes/public'));
 
 // System status endpoint
 app.get('/api/system/status', async (req, res) => {
@@ -84,6 +82,14 @@ app.get('/api/system/status', async (req, res) => {
       error: error.message
     });
   }
+});
+
+// Metrics: workflow and stage counters, stage timings (p50/p95), LLM call stats,
+// and where website images came from.
+app.get('/api/metrics', (req, res) => {
+  const metrics = require('./services/metrics');
+  const imageSourceService = require('./services/imageSourceService');
+  res.json({ ...metrics.snapshot(), imageSources: imageSourceService.getStats(), uptimeSec: Math.round(process.uptime()) });
 });
 
 // Health check endpoint
@@ -104,6 +110,9 @@ app.get('/api/health', async (req, res) => {
     });
   }
 });
+
+// Public website routes (must be last to avoid conflicts with API routes)
+app.use('/', require('./routes/public'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

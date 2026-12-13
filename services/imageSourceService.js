@@ -1,0 +1,108 @@
+const axios = require('axios');
+const UserAsset = require('../models/UserAsset');
+const stockImageService = require('./stockImageService');
+
+let stabilityImageService = null;
+try { stabilityImageService = require('./stabilityImageService'); } catch (e) { /* optional */ }
+
+const CATEGORY_HINTS = {
+  hero: 'storefront interior',
+  about: 'team at work',
+  services: 'product close up'
+};
+
+/**
+ * Picks one image per website section, in this order of preference:
+ *   1. an image the owner uploaded for that section (most authentic)
+ *   2. a stock photo search on Pexels for the business's industry (needs PEXELS_API_KEY)
+ *   3. an AI-generated image (needs STABILITY_API_KEY)
+ *   4. the built-in curated stock set (always available)
+ * Every image records its `source`, so the metrics and the UI can say where it came from.
+ */
+class ImageSourceService {
+  constructor() {
+    this.stats = { 'user-upload': 0, pexels: 0, 'ai-generated': 0, 'curated-stock': 0, failed: 0 };
+  }
+
+  async fromUserUploads(userId, websiteId, category) {
+    if (!userId) return null;
+    const asset = await UserAsset.findOne({
+      userId,
+      category,
+      $or: [{ websiteId }, { websiteId: null }]
+    }).sort({ websiteId: -1, createdAt: -1 }).lean();
+    if (!asset) return null;
+    return { url: asset.url, filename: asset.filename, title: asset.altText || `${category} image`, source: 'user-upload' };
+  }
+
+  async fromPexels(businessContext, category) {
+    const key = process.env.PEXELS_API_KEY;
+    if (!key) return null;
+    const query = `${businessContext.industry || businessContext.name || 'small business'} ${CATEGORY_HINTS[category] || ''}`.trim();
+    const res = await axios.get('https://api.pexels.com/v1/search', {
+      params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'square' },
+      headers: { Authorization: key },
+      timeout: 8000
+    });
+    const photo = res.data?.photos?.[0];
+    if (!photo) return null;
+    return {
+      url: photo.src.large2x || photo.src.large,
+      filename: `pexels-${photo.id}.jpg`,
+      title: photo.alt || query,
+      credit: `Photo by ${photo.photographer} on Pexels`,
+      source: 'pexels',
+      query
+    };
+  }
+
+  async fromAIGeneration(businessContext, category) {
+    if (!process.env.STABILITY_API_KEY || !stabilityImageService) return null;
+    const prompt = `Professional ${category} photo for a ${businessContext.industry} business called ${businessContext.name}. ${businessContext.description || ''}`.slice(0, 500);
+    const result = await stabilityImageService.generateImage(prompt, { aspectRatio: category === 'hero' ? '16:9' : '4:3' });
+    const img = result?.images?.[0];
+    if (!img) return null;
+    return { url: img.url, filename: img.fileName, title: `${category} image`, prompt, source: 'ai-generated' };
+  }
+
+  async fromCuratedStock(businessContext) {
+    const result = await stockImageService.selectImagesForWebsite(businessContext);
+    return result.success ? result.images : {};
+  }
+
+  async getImagesForWebsite({ userId, websiteId, businessContext, categories = ['hero', 'about', 'services'] }) {
+    const images = {};
+    let curated = null;
+    for (const category of categories) {
+      let picked = null;
+      for (const step of ['user', 'pexels', 'ai']) {
+        try {
+          if (step === 'user') picked = await this.fromUserUploads(userId, websiteId, category);
+          if (step === 'pexels') picked = await this.fromPexels(businessContext, category);
+          if (step === 'ai') picked = await this.fromAIGeneration(businessContext, category);
+        } catch (err) {
+          console.warn(`[image-source] ${step} failed for ${category}: ${err.message}`);
+        }
+        if (picked) break;
+      }
+      if (!picked) {
+        curated = curated || await this.fromCuratedStock(businessContext);
+        const c = curated[category];
+        if (c) picked = { url: c.url, filename: c.filename, title: c.title, source: 'curated-stock', stockImageId: c._id };
+      }
+      if (picked) {
+        images[category] = picked;
+        this.stats[picked.source] += 1;
+      } else {
+        this.stats.failed += 1;
+      }
+    }
+    return images;
+  }
+
+  getStats() {
+    return { ...this.stats };
+  }
+}
+
+module.exports = new ImageSourceService();

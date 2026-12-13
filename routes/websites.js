@@ -405,22 +405,6 @@ router.get('/user/:username', async (req, res) => {
   }
 });
 
-// @route   GET /api/websites/debug/users
-// @desc    Debug route to list all users (development only)
-// @access  Public
-router.get('/debug/users', async (req, res) => {
-  try {
-    if (process.env.NODE_ENV !== 'development') {
-      return res.status(404).json({ message: 'Not found' });
-    }
-
-    const users = await User.find({}, 'name email').limit(10);
-    res.json({ users });
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching users' });
-  }
-});
-
 // @route   POST /api/websites/generate-images
 // @desc    Generate images for website using Gemini AI
 // @access  Private
