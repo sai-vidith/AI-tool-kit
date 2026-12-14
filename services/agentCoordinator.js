@@ -27,19 +27,22 @@ const { agent: analyticsAgent } = require('../agents/analyticsAgent');
  *  - Every stage run is timed and recorded (workflow.stageRuns + /api/metrics).
  */
 const STAGES = [
-  { stage: 'website-generation', agentId: 'website-generator', statusKey: 'websiteAgent',
+  { stage: 'website-generation', agentId: 'website-generator', statusKey: 'websiteAgent', module: 'website',
     run: ctx => websiteGeneratorAgent.processWebsiteGeneration(ctx.websiteId, ctx.userId) },
-  { stage: 'image-generation', agentId: 'image-generator', statusKey: 'imageAgent',
+  { stage: 'image-generation', agentId: 'image-generator', statusKey: 'imageAgent', module: 'images',
     run: ctx => imageGeneratorAgent.processImageGeneration(ctx.websiteId) },
-  { stage: 'marketing-optimization', agentId: 'marketing-agent', statusKey: 'marketingAgent',
+  { stage: 'marketing-optimization', agentId: 'marketing-agent', statusKey: 'marketingAgent', module: 'marketing',
     run: ctx => marketingAgent.processMarketingOptimization(ctx.websiteId) },
-  { stage: 'analytics-setup', agentId: 'analytics-agent', statusKey: 'analyticsAgent',
+  { stage: 'analytics-setup', agentId: 'analytics-agent', statusKey: 'analyticsAgent', module: 'audit',
     run: ctx => analyticsAgent.processAnalyticsSetup(ctx.websiteId) }
 ];
 
 const MAX_ATTEMPTS = parseInt(process.env.STAGE_MAX_ATTEMPTS || '3', 10);
 const STAGE_TIMEOUT_MS = parseInt(process.env.STAGE_TIMEOUT_MS || '120000', 10);
 const BACKOFF_BASE_MS = parseInt(process.env.STAGE_BACKOFF_MS || '2000', 10);
+// Bottleneck: every stage calls the same rate-limited LLM. Running more builds at once only
+// makes them all slower (and burns retries on HTTP 429), so builds beyond this wait in a queue.
+const MAX_CONCURRENT = parseInt(process.env.MAX_CONCURRENT_WORKFLOWS || '2', 10);
 
 const delay = ms => new Promise(r => setTimeout(r, ms));
 function withTimeout(promise, ms, label) {
@@ -59,6 +62,8 @@ class AgentCoordinator {
       ['analytics-agent', analyticsAgent]
     ]);
     this.running = new Set();
+    this.active = 0;       // workflows holding a slot
+    this.waiting = [];     // resolvers of workflows waiting for a slot (FIFO)
     contextManager.on('context-created', e => {
       this.runWorkflow(e.websiteId).catch(err => console.error('[coordinator] workflow crashed:', err));
     });
@@ -78,14 +83,39 @@ class AgentCoordinator {
       return;
     }
     this.running.add(key);
+    let holdsSlot = false;
+    try {
+      if (this.active >= MAX_CONCURRENT) {
+        await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.status': 'queued', 'workflow.queuedAt': new Date() } });
+        metrics.inc('workflows_queued');
+        await new Promise(resolve => this.waiting.push(resolve));
+      }
+      this.active++; holdsSlot = true;
+      return await this.runStages(websiteId, key);
+    } finally {
+      this.running.delete(key);
+      if (holdsSlot) { this.active--; const next = this.waiting.shift(); if (next) next(); }
+    }
+  }
+
+  queuePosition(websiteId) {
+    return this.running.has(String(websiteId)) ? this.waiting.length : 0;
+  }
+
+  async runStages(websiteId, key) {
     const workflowStart = Date.now();
     metrics.inc('workflows_started');
-    try {
+    {
       await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.status': 'in-progress', 'workflow.runStartedAt': new Date() } });
 
       for (const s of STAGES) {
         const ctx = await contextManager.getContextDoc(websiteId);
         if ((ctx.workflow.completedStages || []).includes(s.stage)) continue; // resume support
+        const modules = ctx.plan?.modules;
+        if (modules && modules[s.module] === false) { // not part of this site's plan
+          await WebsiteContext.updateOne({ websiteId }, { $addToSet: { 'workflow.skippedStages': s.stage } });
+          continue;
+        }
 
         await WebsiteContext.updateOne({ websiteId }, { $set: { 'workflow.currentStage': s.stage } });
         contextManager.emit('stage-started', { websiteId, stage: s.stage, agentId: s.agentId });
@@ -119,6 +149,7 @@ class AgentCoordinator {
             'workflow.failureReason': `${s.agentId} failed in ${s.stage} after ${MAX_ATTEMPTS} attempts: ${lastError?.message}`
           } });
           metrics.inc('workflows_failed');
+          await this.afterBuild(websiteId).catch(() => {});
           contextManager.emit('workflow-failed', { websiteId, stage: s.stage, error: lastError?.message });
           return { success: false, failedStage: s.stage };
         }
@@ -138,14 +169,22 @@ class AgentCoordinator {
       metrics.observe('workflow_ms', total);
       contextManager.emit('workflow-completed', { websiteId, ms: total });
       console.log(`🎉 Workflow completed for ${key} in ${total} ms`);
+      await this.afterBuild(websiteId).catch(err => console.warn('[coordinator] after-build:', err.message));
       return { success: true, ms: total };
-    } finally {
-      this.running.delete(key);
     }
   }
 
+  // After a build: mark the idea built and give the site its backend kit (menu seeded from
+  // the generated services; the owner adds prices, hours and FAQs in the dashboard).
+  async afterBuild(websiteId) {
+    const ctx = await WebsiteContext.findOne({ websiteId }, { plan: 1, userId: 1, 'websiteAgent.generatedContent.structure.services': 1 }).lean();
+    if (!ctx) return;
+    if (ctx.plan?.ideaId) await require('../models/Idea').updateOne({ _id: ctx.plan.ideaId }, { $set: { status: 'built' } });
+    await require('./siteAssistant').ensureKit(websiteId, ctx.userId, ctx.websiteAgent?.generatedContent?.structure?.services || []);
+  }
+
   async resumeInterrupted() {
-    const stuck = await WebsiteContext.find({ 'workflow.status': { $in: ['in-progress', 'pending'] } }, { websiteId: 1 }).lean();
+    const stuck = await WebsiteContext.find({ 'workflow.status': { $in: ['in-progress', 'pending', 'queued'] } }, { websiteId: 1 }).lean();
     for (const c of stuck) {
       console.log(`[coordinator] resuming interrupted workflow ${c.websiteId}`);
       this.runWorkflow(c.websiteId).catch(err => console.error('[coordinator] resume crashed:', err));
@@ -169,7 +208,7 @@ class AgentCoordinator {
       timestamp: new Date(),
       status: 'operational',
       agents,
-      activeWorkflows: { total: this.running.size, byStage: Object.fromEntries(byStage.map(b => [b._id, b.n])) },
+      activeWorkflows: { total: this.running.size, running: this.active, queued: this.waiting.length, maxConcurrent: MAX_CONCURRENT, byStage: Object.fromEntries(byStage.map(b => [b._id, b.n])) },
       metrics: metrics.snapshot(),
       process: { uptime: process.uptime(), memoryMB: Math.round(process.memoryUsage().rss / 1e6), node: process.version }
     };

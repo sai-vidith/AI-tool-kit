@@ -6,7 +6,9 @@ import Dashboard from './pages/Dashboard';
 import NewSite from './pages/NewSite';
 import SiteView from './pages/SiteView';
 import Metrics from './pages/Metrics';
-import { LogoMark } from './components/Icons';
+import Ideas from './pages/Ideas';
+import IdeaView from './pages/IdeaView';
+import { LogoMark, IdeaIcon, WebsiteIcon, MetricsIcon, LogoutIcon } from './components/Icons';
 
 export function Brand() {
   return (
@@ -17,30 +19,28 @@ export function Brand() {
   );
 }
 
-function AppNav() {
+function Sidebar() {
   const nav = useNavigate();
   const user = auth.user;
   return (
-    <nav className="nav">
-      <div className="container nav-inner">
-        <Brand />
-        <div className="nav-links">
-          <NavLink to="/app" end>My websites</NavLink>
-          <NavLink to="/app/new">New website</NavLink>
-          <NavLink to="/app/metrics">Metrics</NavLink>
-        </div>
-        <div className="nav-actions">
-          {user && <span className="dim" style={{ fontSize: 14 }}>{user.name}</span>}
-          <button className="btn btn-ghost btn-sm" onClick={() => { auth.clear(); nav('/'); }}>Log out</button>
-        </div>
+    <aside className="sidebar">
+      <Brand />
+      <nav className="side-links" aria-label="Main">
+        <NavLink to="/app" end className={({ isActive }) => (isActive || /^#\/app\/ideas/.test(window.location.hash) ? 'active' : '')}><IdeaIcon /> Ideas</NavLink>
+        <NavLink to="/app/sites" className={({ isActive }) => (isActive || /^#\/app\/(sites\/|new)/.test(window.location.hash) ? 'active' : '')}><WebsiteIcon /> Websites</NavLink>
+        <NavLink to="/app/metrics"><MetricsIcon /> Metrics</NavLink>
+      </nav>
+      <div className="side-foot">
+        {user && <div className="side-user"><span className="avatar">{(user.name || '?').slice(0, 1).toUpperCase()}</span><span>{user.name}</span></div>}
+        <button className="btn btn-ghost btn-sm" onClick={() => { auth.clear(); nav('/'); }}><LogoutIcon /> Log out</button>
       </div>
-    </nav>
+    </aside>
   );
 }
 
 function Private({ children }) {
   if (!auth.token) return <Navigate to="/login" replace />;
-  return (<><AppNav /><main className="app-main"><div className="container">{children}</div></main></>);
+  return (<div className="shell"><Sidebar /><main className="app-main"><div className="container">{children}</div></main></div>);
 }
 
 export default function App() {
@@ -50,7 +50,9 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
-        <Route path="/app" element={<Private><Dashboard /></Private>} />
+        <Route path="/app" element={<Private><Ideas /></Private>} />
+        <Route path="/app/ideas/:id" element={<Private><IdeaView /></Private>} />
+        <Route path="/app/sites" element={<Private><Dashboard /></Private>} />
         <Route path="/app/new" element={<Private><NewSite /></Private>} />
         <Route path="/app/sites/:id" element={<Private><SiteView /></Private>} />
         <Route path="/app/metrics" element={<Private><Metrics /></Private>} />

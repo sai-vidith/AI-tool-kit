@@ -10,7 +10,9 @@
     "eval": "node eval/run-eval.js",
     "eval:mock": "node eval/run-eval.js --mock",
     "build": "cd client && npm install --include=dev && npm run build",
-    "dev:client": "npm --prefix client run dev"
+    "dev:client": "npm --prefix client run dev",
+    "test:rules": "node eval/test-rules.js",
+    "mcp": "node mcp/server.js"
   },
   "engines": {
     "node": ">=18"

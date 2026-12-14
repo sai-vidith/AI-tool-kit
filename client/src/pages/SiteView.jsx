@@ -4,6 +4,7 @@ import { api, siteDocument } from '../api';
 import Pipeline from '../components/Pipeline';
 import Campaigns from '../components/Campaigns';
 import Deploy from '../components/Deploy';
+import Assistant from '../components/Assistant';
 import { BackIcon, ExternalIcon } from '../components/Icons';
 
 function useToast() {
@@ -202,9 +203,9 @@ export default function SiteView() {
     <>
       <div className="page-head">
         <div>
-          <Link to="/app" className="dim back-link" style={{ fontSize: 14 }}><BackIcon /> My websites</Link>
+          <Link to="/app/sites" className="dim back-link" style={{ fontSize: 14 }}><BackIcon /> Websites</Link>
           <h1 style={{ marginTop: 6 }}>{name}</h1>
-          <p>{done ? (status.workflowStatus === 'completed' ? 'All four agents finished.' : `Stopped: ${status.failureReason || 'a stage failed'}`) : `The agents are working… ${elapsed}s`}</p>
+          <p>{done ? (status.workflowStatus === 'completed' ? (status.plan?.kind === 'website-only' ? 'Website ready. Only the parts this site needs were built.' : 'All agents finished.') : `Stopped: ${status.failureReason || 'a stage failed'}`) : status?.workflowStatus === 'queued' ? `Waiting for a free builder${status.queuePosition ? ` (#${status.queuePosition} in line)` : ''}… ${elapsed}s` : `The agents are working… ${elapsed}s`}</p>
         </div>
         {status?.workflowStatus === 'completed' && (
           <div className="row">
@@ -233,14 +234,15 @@ export default function SiteView() {
           {!done && (
             <div className="card empty">
               <h3>Building {name}</h3>
-              <p>Each agent hands its work to the next through a shared context in MongoDB. If the AI is rate-limited, the agent waits and retries.</p>
+              <p>{status?.workflowStatus === 'queued' ? 'Only a few builds run at once so each gets the AI quota it needs. Yours starts as soon as a builder is free.' : 'Each agent hands its work to the next through a shared context in MongoDB. If the AI is rate-limited, the agent waits and retries.'}</p>
               <span className="badge run"><i className="spinner" /> {status?.currentStage?.replace('-', ' ') || 'starting'}</span>
             </div>
           )}
           {done && (
             <>
               <div className="tabs" style={{ marginBottom: 16 }}>
-                {[['preview', 'Website'], ['marketing', 'Marketing plan'], ['campaigns', 'Campaigns'], ['deploy', 'Deploy'], ['audit', 'Audit'], ['context', 'Business details']].map(([k, l]) => (
+                {[['preview', 'Website'], ['assistant', 'Assistant & enquiries'], ['marketing', 'Marketing plan', 'marketing'], ['campaigns', 'Campaigns', 'campaigns'], ['deploy', 'Deploy'], ['audit', 'Audit'], ['context', 'Business details']]
+                  .filter(([, , m]) => !m || details?.plan?.modules?.[m] !== false).map(([k, l]) => (
                   <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>
                 ))}
               </div>
@@ -255,6 +257,7 @@ export default function SiteView() {
               {tab === 'marketing' && <MarketingPlan m={details?.marketing} />}
               {tab === 'campaigns' && <Campaigns websiteId={id} details={details} site={site} publicUrl={publicUrl} />}
               {tab === 'deploy' && <Deploy websiteId={id} hasContent={!!site} />}
+              {tab === 'assistant' && <Assistant websiteId={id} />}
               {tab === 'audit' && <Audit a={details?.audit} />}
               {tab === 'context' && <ContextPanel d={details} onSave={saveContext} />}
             </>

@@ -12,6 +12,8 @@ const websiteAnalyticsService = require('./services/websiteAnalyticsService');
 const websocketService = require('./services/websocketService');
 
 const app = express();
+// Behind Render's proxy: use the client's IP for rate limits and https for absolute URLs
+app.set('trust proxy', parseInt(process.env.TRUST_PROXY || '1', 10));
 
 // A database blip (e.g. a MongoDB monitor timeout) can reject a promise nobody awaits.
 // Log it and keep serving: the driver reconnects on its own, and a crash would take the
@@ -37,6 +39,10 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
+// Every generated site's backend (assistant, menu, enquiries). Mounted before the app's CORS
+// rule because published and self-hosted sites call it from other origins.
+app.use('/api/kit', require('./routes/siteKit'));
+
 // CORS configuration
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:3000',
@@ -54,6 +60,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-business-toolkit')
 .then(async () => {
   console.log('✅ MongoDB connected successfully');
+  require('./services/ideaService').start(); // background idea analysis (picks up queued ideas after a restart)
 
   // Initialize stock images
   const stockImageService = require('./services/stockImageService');
@@ -78,6 +85,7 @@ app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/emails', require('./routes/emails'));
 app.use('/api/email-lists', require('./routes/emailLists'));
 app.use('/api/promotions', require('./routes/promotions'));
+app.use('/api/ideas', require('./routes/ideas'));
 app.use('/api/deployments', require('./routes/deployments'));
 app.use('/runner-api', require('./routes/runner'));
 
@@ -107,7 +115,9 @@ app.get('/api/system/status', async (req, res) => {
 app.get('/api/metrics', (req, res) => {
   const metrics = require('./services/metrics');
   const imageSourceService = require('./services/imageSourceService');
-  res.json({ ...metrics.snapshot(), imageSources: imageSourceService.getStats(), uptimeSec: Math.round(process.uptime()) });
+  res.json({ ...metrics.snapshot(), imageSources: imageSourceService.getStats(), uptimeSec: Math.round(process.uptime()),
+    queues: { builds: { running: agentCoordinator.active, waiting: agentCoordinator.waiting.length }, ideas: require('./services/ideaService').stats() },
+    assistant: require('./services/siteAssistant').stats() });
 });
 
 // Health check endpoint

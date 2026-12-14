@@ -25,10 +25,10 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 export const STAGES = [
-  { key: 'website-generation', agent: 'Website agent', short: 'Website', desc: 'Writes the copy and builds the HTML, CSS and JS' },
-  { key: 'image-generation', agent: 'Image agent', short: 'Images', desc: 'Picks images: your uploads, then stock or AI' },
-  { key: 'marketing-optimization', agent: 'Marketing agent', short: 'Marketing', desc: 'Audience, channels, content ideas, weekly plan' },
-  { key: 'analytics-setup', agent: 'Analytics agent', short: 'Analytics', desc: 'Audits SEO, accessibility and best practices' }
+  { key: 'website-generation', module: 'website', agent: 'Website agent', short: 'Website', desc: 'Writes the copy and builds the HTML, CSS and JS' },
+  { key: 'image-generation', module: 'images', agent: 'Image agent', short: 'Images', desc: 'Picks images: your uploads, then stock or AI' },
+  { key: 'marketing-optimization', module: 'marketing', agent: 'Marketing agent', short: 'Marketing', desc: 'Audience, channels, content ideas, weekly plan' },
+  { key: 'analytics-setup', module: 'audit', agent: 'Analytics agent', short: 'Analytics', desc: 'Audits SEO, accessibility and best practices' }
 ];
 
 // Builds a standalone document for previewing a generated site in an iframe.

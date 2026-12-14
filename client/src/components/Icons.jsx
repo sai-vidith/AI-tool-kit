@@ -23,6 +23,22 @@ export const BackIcon = p => (
   <svg {...base} width={14} height={14} {...p}><path d="M15 18 9 12l6-6" /></svg>
 );
 
+export const IdeaIcon = p => (
+  <svg {...base} {...p}><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /></svg>
+);
+export const ChatIcon = p => (
+  <svg {...base} {...p}><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth={2.4} /></svg>
+);
+export const MetricsIcon = p => (
+  <svg {...base} {...p}><path d="M3 12h4l3 7 4-14 3 7h4" /></svg>
+);
+export const PlusIcon = p => (
+  <svg {...base} width={16} height={16} {...p}><path d="M12 5v14M5 12h14" /></svg>
+);
+export const LogoutIcon = p => (
+  <svg {...base} width={16} height={16} {...p}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10" /></svg>
+);
+
 export const STAGE_ICONS = {
   'website-generation': WebsiteIcon,
   'image-generation': ImageIcon,

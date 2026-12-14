@@ -61,6 +61,12 @@ const websiteContextSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // What to build (from the idea's verdict): stages whose module is off are skipped
+  plan: {
+    modules: mongoose.Schema.Types.Mixed,
+    ideaId: mongoose.Schema.Types.ObjectId,
+    kind: { type: String, enum: ['business', 'website-only'], default: 'business' }
+  },
   businessContext: {
     name: String,
     industry: String,
@@ -192,10 +198,12 @@ const websiteContextSchema = new mongoose.Schema({
     },
     status: {
       type: String,
-      enum: ['pending', 'in-progress', 'completed', 'failed'],
+      enum: ['pending', 'queued', 'in-progress', 'completed', 'failed'],
       default: 'pending'
     },
     completedStages: [String],
+    skippedStages: [String], // not in this site's plan (e.g. no marketing plan for a website-only idea)
+    queuedAt: Date,
     runStartedAt: Date, // stageRuns before this belong to an earlier build
     stageRuns: [{
       stage: String, agentId: String, attempt: Number, ok: Boolean,

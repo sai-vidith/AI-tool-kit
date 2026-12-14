@@ -13,8 +13,19 @@ function promoBanner(p, siteUrl) {
     `<a href="#contact" style="background:#fff;color:#4338ca;padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px">${escHtml(p.copy?.cta || 'Contact us')}</a></div>`;
 }
 const path = require('path');
+const rateLimit = require('express-rate-limit');
+const { addKit } = require('../services/siteKitWidget');
 
 const router = express.Router();
+
+// Bottleneck guard for public pages: one popular site must not eat the server.
+// Rendered pages are cached for a few seconds (one DB read per site per window, not per visitor)
+// and each visitor IP gets a generous page budget.
+const pageCache = new Map(); // id -> { at, html, websiteId, assistant }
+const PAGE_TTL_MS = parseInt(process.env.PUBLIC_PAGE_CACHE_MS || '15000', 10);
+const pageLimit = rateLimit({ windowMs: 60000, max: parseInt(process.env.PUBLIC_PAGE_PER_MIN || '120', 10), standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => res.status(429).type('html').send('<h1>Too many requests</h1><p>Please wait a minute and reload.</p>') });
+const baseUrl = req => process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
 
 // Utility function to sanitize business name for URL
 const sanitizeBusinessName = (name) => {
@@ -39,24 +50,33 @@ const sanitizeUsername = (username) => {
 // v2: simple, reliable public URL for a published site: /site/<websiteId>
 // (the /:username/:businessname lookup below depends on a username field and
 // was unreliable; this route is what the demo and deploy use).
-router.get('/site/:id', async (req, res) => {
+router.get('/site/:id', pageLimit, async (req, res) => {
   try {
     if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).send('Not found');
+    // Visits through a campaign's QR code or share link carry ?c=<campaignId>
+    if (/^[a-f0-9]{24}$/i.test(String(req.query.c || ''))) {
+      PromoCampaign.updateOne({ _id: req.query.c, websiteId: req.params.id }, { $inc: { visits: 1 } }).catch(() => {});
+    }
+    const cached = pageCache.get(req.params.id);
+    if (cached && Date.now() - cached.at < PAGE_TTL_MS) {
+      res.set('Content-Security-Policy', "default-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'unsafe-inline'");
+      return res.type('html').send(cached.html);
+    }
     const website = await Website.findById(req.params.id).lean();
     if (!website || website.status !== 'published' || !website.content?.html) {
       return res.status(404).send('This website is not published yet.');
     }
     const css = website.content.css ? `<style>${website.content.css}</style>` : '';
-    // Visits through a campaign's QR code or share link carry ?c=<campaignId>
-    if (/^[a-f0-9]{24}$/i.test(String(req.query.c || ''))) {
-      PromoCampaign.updateOne({ _id: req.query.c, websiteId: website._id }, { $inc: { visits: 1 } }).catch(() => {});
-    }
     const promo = await PromoCampaign.findOne({ websiteId: website._id, bannerOn: true }).lean();
     const showPromo = promo && (!promo.validTill || new Date(promo.validTill).getTime() + 86400000 > Date.now());
     let html = website.content.html
       .replace('<link rel="stylesheet" href="styles.css">', css)
       .replace('</body>', `<script>${website.content.javascript || ''}</script></body>`);
     if (showPromo) html = html.replace(/<body([^>]*)>/i, m => `${m}${promoBanner(promo)}`);
+    const kit = await require('../models/SiteKit').findOne({ websiteId: website._id }, { enabled: 1 }).lean();
+    html = addKit(html, { api: baseUrl(req), site: website._id, name: website.businessInfo?.name, assistant: kit ? kit.enabled !== false : true });
+    pageCache.set(req.params.id, { at: Date.now(), html });
+    if (pageCache.size > 500) pageCache.delete(pageCache.keys().next().value);
     res.set('Content-Security-Policy', "default-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'unsafe-inline'");
     res.type('html').send(html);
   } catch (e) {
@@ -362,4 +382,5 @@ const generateDefaultJS = () => {
   `;
 };
 
+router.clearPageCache = id => (id ? pageCache.delete(String(id)) : pageCache.clear());
 module.exports = router;

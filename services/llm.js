@@ -33,7 +33,11 @@ function extractJSON(text) {
   return null;
 }
 
-async function generateJSON({ task, system, prompt, requiredKeys = [], temperature = 0.6, maxTokens = 2048 }) {
+// Interactive callers (the site assistant) pass a small maxAttempts, timeoutMs and max429WaitMs:
+// a visitor should get a rule-based answer in a second, not wait 30 s for a rate limit to clear.
+// messages: optional earlier chat turns, placed between the system prompt and this prompt.
+async function generateJSON({ task, system, prompt, messages = [], requiredKeys = [], temperature = 0.6, maxTokens = 2048,
+  maxAttempts = MAX_ATTEMPTS, timeoutMs = 45000, max429WaitMs = MAX_429_WAIT_MS }) {
   const key = process.env.GROQ_API_KEY;
   const t0 = Date.now();
   if (!key) {
@@ -42,7 +46,7 @@ async function generateJSON({ task, system, prompt, requiredKeys = [], temperatu
   }
   let lastReason = '';
   let waitMs = 0; // set from Groq's retry-after header on HTTP 429
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const c0 = Date.now();
     metrics.inc(`llm_calls.${task}`);
     try {
@@ -50,12 +54,13 @@ async function generateJSON({ task, system, prompt, requiredKeys = [], temperatu
         model: MODEL(),
         messages: [
           ...(system ? [{ role: 'system', content: system }] : []),
+          ...messages,
           { role: 'user', content: prompt }
         ],
         temperature,
         max_tokens: maxTokens,
         response_format: { type: 'json_object' }
-      }, { headers: { Authorization: `Bearer ${key}` }, timeout: 45000 });
+      }, { headers: { Authorization: `Bearer ${key}` }, timeout: timeoutMs });
       metrics.observe(`llm_ms.${task}`, Date.now() - c0);
       const usage = res.data.usage || {};
       metrics.inc('llm_prompt_tokens', usage.prompt_tokens || 0);
@@ -81,17 +86,17 @@ async function generateJSON({ task, system, prompt, requiredKeys = [], temperatu
         const ra = parseFloat(h['retry-after']) * 1000;
         const reset = parseDuration(h['x-ratelimit-reset-tokens']);
         const wait = Math.max(Number.isFinite(ra) ? ra : 0, reset || 0);
-        waitMs = wait ? Math.min(wait + 250, MAX_429_WAIT_MS) : 0;
+        waitMs = wait ? Math.min(wait + 250, max429WaitMs) : 0;
       }
     }
-    if (attempt < MAX_ATTEMPTS) {
+    if (attempt < maxAttempts) {
       await new Promise(r => setTimeout(r, Math.max(waitMs, 1000 * 2 ** (attempt - 1))));
       waitMs = 0;
     }
   }
   metrics.inc(`llm_failed.${task}`);
   console.warn(`[llm] ${task} failed after retries: ${lastReason}`);
-  return { data: null, ok: false, attempts: MAX_ATTEMPTS, ms: Date.now() - t0, reason: lastReason };
+  return { data: null, ok: false, attempts: maxAttempts, ms: Date.now() - t0, reason: lastReason };
 }
 
 module.exports = { generateJSON, extractJSON, parseDuration, MODEL };

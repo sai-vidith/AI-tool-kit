@@ -13,16 +13,16 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-head">
-        <div><h1>My websites</h1><p>Every site your agents have built.</p></div>
-        <Link className="btn btn-primary" to="/app/new">+ New website</Link>
+        <div><h1>Websites</h1><p>Every site your agents have built.</p></div>
+        <Link className="btn btn-primary btn-sm" to="/app">+ New from an idea</Link>
       </div>
       {error && <div className="error">{error}</div>}
       {sites === null && !error && <p className="muted">Loading…</p>}
       {sites?.length === 0 && (
         <div className="card empty">
           <h3>No websites yet</h3>
-          <p>Describe your business and the four agents will build your first site.</p>
-          <Link className="btn btn-grad" to="/app/new">Build my first website</Link>
+          <p>Start with an idea: it is reviewed first, then built into exactly what it needs.</p>
+          <Link className="btn btn-grad" to="/app">Write an idea</Link>
         </div>
       )}
       {sites?.length > 0 && (

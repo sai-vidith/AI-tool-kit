@@ -11,13 +11,14 @@ class ContextManager extends EventEmitter {
   }
 
   // Create new website context
-  async createContext(websiteId, userId, originalPrompt, businessContext) {
+  async createContext(websiteId, userId, originalPrompt, businessContext, plan = undefined) {
     try {
       const context = new WebsiteContext({
         websiteId,
         userId,
         originalPrompt,
         businessContext,
+        plan,
         workflow: {
           currentStage: 'website-generation',
           completedStages: [],
@@ -321,6 +322,9 @@ class ContextManager extends EventEmitter {
         websiteId: context.websiteId,
         currentStage: context.workflow.currentStage,
         completedStages: context.workflow.completedStages,
+        skippedStages: context.workflow.skippedStages || [],
+        plan: context.plan || null,
+        queuePosition: context.workflow.status === 'queued' ? require('./agentCoordinator').queuePosition(websiteId) : 0,
         agentStatuses: {
           websiteAgent: context.websiteAgent.status,
           imageAgent: context.imageAgent.status,

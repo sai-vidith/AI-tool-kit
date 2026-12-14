@@ -47,7 +47,11 @@ router.post('/poll', async (req, res) => {
       const html = String(w?.content?.html || '')
         .replace('<link rel="stylesheet" href="styles.css">', css)
         .replace('</body>', `<script>${w?.content?.javascript || ''}</script></body>`);
-      job = { id: String(d._id), websiteId: String(d.websiteId), ttlMinutes: d.ttlMinutes, name: w?.businessInfo?.name || 'site', html };
+      // The deployed copy keeps a backend: its assistant, menu and contact form call this server
+      const kit = await require('../models/SiteKit').findOne({ websiteId: d.websiteId }, { enabled: 1 }).lean();
+      const api = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+      const full = require('../services/siteKitWidget').addKit(html, { api, site: d.websiteId, name: w?.businessInfo?.name, assistant: kit ? kit.enabled !== false : true });
+      job = { id: String(d._id), websiteId: String(d.websiteId), ttlMinutes: d.ttlMinutes, name: w?.businessInfo?.name || 'site', html: full };
     }
   }
   res.json({ job, stop: toStop.map(d => ({ id: String(d._id), container: d.container, image: d.image })), keep: keep.map(d => String(d._id)) });

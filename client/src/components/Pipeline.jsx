@@ -11,12 +11,15 @@ export function stageStates(status) {
     const mine = runs.filter(r => r.stage === s.key);
     const ok = mine.find(r => r.ok);
     let state = 'pending';
-    if (completed.has(s.key) || wf === 'completed') state = 'done';
+    if ((status?.skippedStages || []).includes(s.key) || status?.plan?.modules?.[s.module] === false) state = 'skipped';
+    else if (completed.has(s.key) || wf === 'completed') state = 'done';
     else if (wf === 'failed' && status?.currentStage === s.key) state = 'failed';
     else if (status?.currentStage === s.key) state = 'running';
     return { ...s, state, attempts: mine.length, ms: ok?.ms, error: mine.filter(r => !r.ok).pop()?.error };
   });
 }
+
+const wfQueued = status => (status?.workflowStatus || status?.status) === 'queued';
 
 function sourceBadge(stageKey, status) {
   if (stageKey === 'website-generation') {
@@ -47,7 +50,8 @@ export default function Pipeline({ status, compact = false }) {
             {s.state === 'done' && <span className="badge ok"><CheckIcon /> {s.ms != null ? `${(s.ms / 1000).toFixed(1)}s` : 'Done'}</span>}
             {s.state === 'running' && <span className="badge run"><i className="spinner" /> Working{s.attempts > 1 ? ` · try ${s.attempts}` : ''}</span>}
             {s.state === 'failed' && <span className="badge bad" title={s.error}>Failed</span>}
-            {s.state === 'pending' && <span className="badge">Waiting</span>}
+            {s.state === 'pending' && <span className="badge">{wfQueued(status) ? 'Queued' : 'Waiting'}</span>}
+            {s.state === 'skipped' && <span className="badge" title="Not needed for this kind of site">Not needed</span>}
           </div>
         </div>
       ))}

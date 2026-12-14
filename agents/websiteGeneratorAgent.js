@@ -797,7 +797,7 @@ router.put('/context/:websiteId', auth, async (req, res) => {
     const updated = await WebsiteContext.findOneAndUpdate({ _id: ctx._id }, {
       $set: {
         ...set,
-        'workflow.status': 'pending', 'workflow.currentStage': 'website-generation', 'workflow.completedStages': [],
+        'workflow.status': 'pending', 'workflow.currentStage': 'website-generation', 'workflow.completedStages': [], 'workflow.skippedStages': [],
         'workflow.failureReason': null, 'workflow.completedAt': null, 'workflow.runStartedAt': new Date(),
         'websiteAgent.status': 'pending', 'imageAgent.status': 'pending',
         'marketingAgent.status': 'pending', 'analyticsAgent.status': 'pending',
@@ -850,11 +850,12 @@ router.get('/details/:websiteId', auth, async (req, res) => {
     if (!c) return res.status(404).json({ message: 'Website not found' });
     res.json({
       businessContext: c.businessContext,
+      plan: c.plan || null,
       version: c.version,
       updatedAt: c.updatedAt,
       workflow: {
         status: c.workflow?.status, currentStage: c.workflow?.currentStage,
-        completedStages: c.workflow?.completedStages || [], failureReason: c.workflow?.failureReason,
+        completedStages: c.workflow?.completedStages || [], skippedStages: c.workflow?.skippedStages || [], failureReason: c.workflow?.failureReason,
         stageRuns: (c.workflow?.stageRuns || []).map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error }))
       },
       contentSource: c.websiteAgent?.generatedContent?.structure?._meta || null,
