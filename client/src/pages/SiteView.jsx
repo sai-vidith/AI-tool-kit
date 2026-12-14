@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, siteDocument } from '../api';
 import Pipeline from '../components/Pipeline';
 import Campaigns from '../components/Campaigns';
+import Deploy from '../components/Deploy';
 import { BackIcon, ExternalIcon } from '../components/Icons';
 
 function useToast() {
@@ -239,7 +240,7 @@ export default function SiteView() {
           {done && (
             <>
               <div className="tabs" style={{ marginBottom: 16 }}>
-                {[['preview', 'Website'], ['marketing', 'Marketing plan'], ['campaigns', 'Campaigns'], ['audit', 'Audit'], ['context', 'Business details']].map(([k, l]) => (
+                {[['preview', 'Website'], ['marketing', 'Marketing plan'], ['campaigns', 'Campaigns'], ['deploy', 'Deploy'], ['audit', 'Audit'], ['context', 'Business details']].map(([k, l]) => (
                   <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>
                 ))}
               </div>
@@ -253,6 +254,7 @@ export default function SiteView() {
               )}
               {tab === 'marketing' && <MarketingPlan m={details?.marketing} />}
               {tab === 'campaigns' && <Campaigns websiteId={id} details={details} site={site} publicUrl={publicUrl} />}
+              {tab === 'deploy' && <Deploy websiteId={id} hasContent={!!site} />}
               {tab === 'audit' && <Audit a={details?.audit} />}
               {tab === 'context' && <ContextPanel d={details} onSave={saveContext} />}
             </>
