@@ -14,11 +14,24 @@ const CATEGORY_HINTS = {
 // Search queries for a stock photo, most specific first. The owner's own services say far
 // more than the industry ("Dum Biryani restaurant" vs "Restaurant"); a generic hint like
 // "storefront" tends to return another shop's sign.
+// Pick the result whose description shares the most words with the query (the first
+// result is often off-topic: croissants for "biryani restaurant"). Ties keep search order.
+function bestMatch(results, query, text) {
+  const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 2);
+  let best = null, bestScore = -1;
+  for (const r of results || []) {
+    const t = text(r).toLowerCase();
+    const score = words.filter(w => t.includes(w)).length;
+    if (score > bestScore) { best = r; bestScore = score; }
+  }
+  return best;
+}
+
 function photoQueries(ctx, category) {
   const base = ctx.industry || ctx.name || 'small business';
   const svc = (Array.isArray(ctx.keyServices) ? ctx.keyServices : String(ctx.keyServices || '').split(','))
     .map(x => String(x).trim()).filter(Boolean);
-  const pick = { hero: svc[0], services: svc[1] || svc[0], about: null }[category];
+  const pick = { hero: svc[0], services: svc[1] || svc[0], about: svc[2] || svc[0] }[category];
   return [...new Set([pick && `${pick} ${base}`, `${base} ${CATEGORY_HINTS[category] || ''}`.trim()].filter(Boolean))];
 }
 
@@ -52,11 +65,11 @@ class ImageSourceService {
     let photo, query;
     for (query of photoQueries(businessContext, category)) {
       const res = await axios.get('https://api.pexels.com/v1/search', {
-        params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'square' },
+        params: { query, per_page: 10, orientation: category === 'hero' ? 'landscape' : 'square' },
         headers: { Authorization: key },
         timeout: 8000
       });
-      photo = res.data?.photos?.[0];
+      photo = bestMatch(res.data?.photos, query, r => r.alt || '');
       if (photo) break;
     }
     if (!photo) return null;
@@ -79,10 +92,10 @@ class ImageSourceService {
     let photo, query;
     for (query of photoQueries(businessContext, category)) {
       const res = await axios.get('https://api.unsplash.com/search/photos', {
-        params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'squarish', content_filter: 'high' },
+        params: { query, per_page: 10, orientation: category === 'hero' ? 'landscape' : 'squarish', content_filter: 'high' },
         headers, timeout: 8000
       });
-      photo = res.data?.results?.[0];
+      photo = bestMatch(res.data?.results, query, r => [r.alt_description, r.description, ...(r.tags || []).map(t => t.title)].join(' '));
       if (photo) break;
     }
     if (!photo) return null;
