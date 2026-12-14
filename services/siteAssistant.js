@@ -139,7 +139,7 @@ const R = {
   greet: /^(hi+|hello|hey|namaste|hola|good (morning|afternoon|evening)|yo)\b/,
   thanks: /\b(thanks|thank you|thx|ok thanks|great|cool)\b/,
   hours: /\b(open|opens|opening|close|closes|closing|timings?|time|hours|working days|(mon|tues|wednes|thurs|fri|satur|sun)day|weekends?|holiday|today|now)\b/,
-  location: /\b(where|address|location|located|direction|directions|map|reach|landmark|branch|parking)\b/,
+  location: /\b(where|address|location|located|direction|directions|map|reach|landmark|branch)\b/,
   contact: /\b(phone|call|number|contact|whatsapp|email|mail|mobile)\b/,
   delivery: /\b(deliver|delivery|home delivery|ship|shipping|swiggy|zomato|takeaway|take away|pickup|parcel)\b/,
   booking: /\b(book|booking|reserve|reservation|appointment|slot|table|order|enquire|enquiry|quote)\b/,
@@ -160,12 +160,31 @@ function contactLine(p) {
 function matchItems(q, p) {
   const t = String(q).toLowerCase();
   const qt = new Set(tokens(q));
-  return p.offerings.filter(o => {
+  const hit = w => qt.has(w) || qt.has(w.replace(/s$/, '')) || qt.has(w + 's');
+  // Score each item by how many of its name words the question uses, keep only the best:
+  // "how much is mutton biryani" -> Mutton Dum Biryani, not every biryani on the menu
+  const scored = p.offerings.map(o => {
     const name = o.name.toLowerCase();
-    if (t.includes(name)) return true;
-    const nt = tokens(name).filter(w => w.length >= 4);
-    return nt.length && nt.some(w => qt.has(w) || qt.has(w.replace(/s$/, '')) || qt.has(w + 's'));
-  }).slice(0, 4);
+    const nt = tokens(name).filter(w => w.length >= 3 && !/^\d+$/.test(w));
+    return { o, s: t.includes(name) ? 100 : nt.filter(hit).length };
+  }).filter(x => x.s > 0);
+  const best = Math.max(0, ...scored.map(x => x.s));
+  return scored.filter(x => x.s === best).map(x => x.o).slice(0, 4);
+}
+// Answer from a sentence of the owner's free-text facts that shares a real word with the question
+// ("is there parking" -> "Valet parking available.")
+function factSentence(q, p) {
+  const qt = tokens(q).filter(w => w.length > 3 && !INTENT_WORDS.has(w));
+  if (!qt.length) return null;
+  const sentences = [p.extra, p.delivery, p.booking].filter(Boolean).flatMap(x => x.split(/(?<=[.!?])\s+/));
+  // at least half of the question's real words must appear in the sentence
+  return sentences.find(sn => { const st = new Set(tokens(sn)); return qt.filter(w => st.has(w) || st.has(w.replace(/s$/, ''))).length / qt.length >= 0.5; }) || null;
+}
+// Owner FAQ match: Jaccard, or the FAQ's words almost all present in the question (at least 2)
+function faqScore(k, fk) {
+  const A = new Set(k.split(' ').filter(Boolean)), B = fk.split(' ').filter(Boolean);
+  const shared = B.filter(w => A.has(w)).length;
+  return Math.max(jaccard(k, fk), shared >= 2 ? shared / B.length : 0);
 }
 const itemLine = o => `${o.name}${o.price ? ` — ${o.price}` : ''}${o.description ? `: ${o.description}` : ''}`;
 
@@ -178,16 +197,18 @@ function ruleAnswer(q, p) {
   if (has('greet') && n <= 4) return out('greeting', `Hi! I'm the assistant for ${p.name}. Ask me about our menu and prices, opening hours, location or current offers.`);
   if (has('thanks') && n <= 4) return out('thanks', 'You are welcome! Anything else I can help with?');
 
+  // The owner's own FAQs win over everything else
+  const k = keyOf(q);
+  const faq = p.faqs.filter(x => x.from === 'owner').map(x => ({ x, s: faqScore(k, x.key) })).sort((a, b) => b.s - a.s)[0];
+  if (faq && faq.s >= 0.6) return out('faq', faq.x.a);
+
   const items = matchItems(q, p);
-  if (items.length && (has('price') || n <= 5 || /do you (have|sell|serve|make|do)/.test(t))) {
+  if (items.length && (has('price') || n <= 3 || /do you (have|sell|serve|make|do)|what is in|what's in|tell me about/.test(t))) {
     const missing = items.filter(o => !o.price);
     return out('item', items.map(itemLine).join('\n') + (missing.length ? `\nFor the price of ${missing.map(o => o.name).join(', ')}, ${contactLine(p)}.` : ''));
   }
-
-  // The owner's own FAQs win over generic intents
-  const k = keyOf(q);
-  const faq = p.faqs.filter(x => x.from === 'owner').map(x => ({ x, s: jaccard(k, x.key) })).sort((a, b) => b.s - a.s)[0];
-  if (faq && faq.s >= 0.5) return out('faq', faq.x.a);
+  const fact = factSentence(q, p);
+  if (fact) return out('fact', fact);
 
   if (has('offer')) return out('offer', p.offer ? `Current offer: ${p.offer.line}${p.offer.till ? ` (till ${p.offer.till})` : ''}.` : `There is no special offer running right now. ${p.offerings.length ? 'Ask me for the menu and prices.' : ''}`.trim());
   if (has('price') || has('menu')) {
@@ -208,10 +229,10 @@ function ruleAnswer(q, p) {
 // "Can I get a refund if delivery is late?" mentions delivery but is about refunds: two or more
 // words that are neither intent words nor anywhere in the site's facts make the rule answer weak,
 // so memory and the AI get the first try and the rule answer is kept as the fallback.
-const INTENT_WORDS = new Set(Object.values(R).flatMap(re => re.source.replace(/\\b|[()?^|\\\\]/g, ' ').split(/\s+/)).filter(Boolean)
+var INTENT_WORDS = new Set(Object.values(R).flatMap(re => re.source.replace(/\\b|[()?^|\\\\]/g, ' ').split(/\s+/)).filter(Boolean)
   .concat('get want need know like much many show see give send'.split(' ')));
 function isWeak(q, p, rule) {
-  if (['greeting', 'thanks', 'item', 'faq', 'menu'].includes(rule.intent)) return false;
+  if (['greeting', 'thanks', 'item', 'faq', 'menu', 'fact'].includes(rule.intent)) return false;
   const vocab = p._vocab || (p._vocab = new Set(tokens(p.text)));
   const unknown = tokens(q).filter(w => !INTENT_WORDS.has(w) && !vocab.has(w) && !vocab.has(w.replace(/s$/, '')) && w.length > 2);
   return unknown.length >= 2;

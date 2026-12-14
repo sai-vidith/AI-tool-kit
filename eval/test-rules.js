@@ -8,10 +8,12 @@ const { analyzeWithRules, detectIndustry } = require('../services/ideaService');
 
 const pack = {
   name: 'MilletBox', industry: 'Restaurant', description: 'Millet bowls for office lunch.', address: 'Plot 12, Kondapur, Hyderabad',
-  hours: 'Mon–Sat, 11 am to 4 pm', phone: '+91 90000 12345', whatsapp: '', email: '', delivery: 'Within 5 km, free above ₹399.', booking: '', extra: '',
+  hours: 'Mon–Sat, 11 am to 4 pm', phone: '+91 90000 12345', whatsapp: '', email: '', delivery: 'Within 5 km, free above ₹399.', booking: '', extra: 'Valet parking available. We accept UPI and cards.',
   offer: { line: '20% off on monthly plans', till: '31 Dec' },
-  offerings: [{ name: 'Millet Bowl', price: '₹199', description: 'Ragi base, veg toppings' }, { name: 'Juice Pack', price: '', description: 'Cold-pressed' }],
-  faqs: [{ q: 'Do you have vegan options?', a: 'Yes, all bowls can be vegan.', key: keyOf('Do you have vegan options?'), from: 'owner' }]
+  offerings: [{ name: 'Millet Bowl', price: '₹199', description: 'Ragi base, veg toppings' }, { name: 'Juice Pack', price: '', description: 'Cold-pressed' },
+    { name: 'Chicken Dum Biryani', price: '₹320', description: '' }, { name: 'Mutton Dum Biryani', price: '₹420', description: '' }],
+  faqs: [{ q: 'Do you have vegan options?', a: 'Yes, all bowls can be vegan.', key: keyOf('Do you have vegan options?'), from: 'owner' },
+    { q: 'Is the biryani spicy?', a: 'Medium spicy; we can make it mild.', key: keyOf('Is the biryani spicy?'), from: 'owner' }]
 };
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('  ok', name); };
@@ -23,6 +25,9 @@ t('location', () => assert.match(ruleAnswer('where are you located?', pack).answ
 t('menu lists items with prices', () => { const r = ruleAnswer('show me the menu', pack); assert.equal(r.intent, 'menu'); assert.match(r.answer, /Millet Bowl — ₹199/); });
 t('item price', () => assert.match(ruleAnswer('how much is the millet bowl', pack).answer, /₹199/));
 t('item without price never gets an invented one', () => { const r = ruleAnswer('price of juice pack', pack); assert.doesNotMatch(r.answer, /Juice Pack — ₹/); assert.match(r.answer, /90000/); });
+t('price of one item picks that item only', () => { const r = ruleAnswer('how much is mutton biryani', pack).answer; assert.match(r, /₹420/); assert.doesNotMatch(r, /₹320/); });
+t('FAQ beats item match on a longer question', () => assert.match(ruleAnswer('can you make the biryani less spicy for kids?', pack).answer, /mild/));
+t('free-text facts answer by sentence', () => assert.equal(ruleAnswer('is there parking?', pack).answer, 'Valet parking available.'));
 t('owner FAQ', () => assert.match(ruleAnswer('any vegan options?', pack).answer, /vegan/));
 t('offer', () => assert.match(ruleAnswer('any discount?', pack).answer, /20% off/));
 t('delivery', () => assert.match(ruleAnswer('do you deliver?', pack).answer, /5 km/));
