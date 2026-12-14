@@ -64,7 +64,7 @@ function HeroVisual() {
   useEffect(() => {
     fetch('/demo.mp4', { method: 'HEAD' }).then(r => setHasVideo(r.ok && (r.headers.get('content-type') || '').includes('video'))).catch(() => setHasVideo(false));
   }, []);
-  if (hasVideo) return <video src="/demo.mp4" autoPlay muted loop playsInline poster="/demo-poster.jpg" />;
+  if (hasVideo && import.meta.env.VITE_SHOW_DEMO_VIDEO === '1') return <video src="/demo.mp4" autoPlay muted loop playsInline poster="/demo-poster.jpg" />;
   return <HeroMock />;
 }
 

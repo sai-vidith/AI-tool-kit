@@ -125,6 +125,7 @@ export default function Deploy({ websiteId, hasContent }) {
             <div>
               <div className="row" style={{ gap: 8 }}>
                 <span className={`badge ${BADGE[d.status] || ''}`}>{d.status === 'building' || d.status === 'queued' ? <i className="spinner" /> : null} {LABEL[d.status]}</span>
+                {d.auto && <span className="badge info">Auto after build</span>}
                 {d.status === 'running' && d.expiresAt && <span className="dim" style={{ fontSize: 13 }}>{left(d.expiresAt, now)}</span>}
                 <span className="dim" style={{ fontSize: 13 }}>{d.ttlMinutes} min limit · {new Date(d.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
               </div>

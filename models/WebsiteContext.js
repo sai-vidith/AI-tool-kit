@@ -65,7 +65,8 @@ const websiteContextSchema = new mongoose.Schema({
   plan: {
     modules: mongoose.Schema.Types.Mixed,
     ideaId: mongoose.Schema.Types.ObjectId,
-    kind: { type: String, enum: ['business', 'website-only'], default: 'business' }
+    kind: { type: String, enum: ['business', 'website-only'], default: 'business' },
+    autoDeploy: { type: Boolean, default: true }   // put it on the owner's own server after builds
   },
   businessContext: {
     name: String,

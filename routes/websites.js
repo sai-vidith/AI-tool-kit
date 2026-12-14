@@ -118,8 +118,10 @@ router.get('/', auth, async (req, res) => {
 
     const total = await Website.countDocuments(query);
 
+    const { themedCSS } = require('../services/siteTheme');
+    const out = websites.map(w => { const o = w.toObject(); if (o.content?.html) o.content.css = themedCSS(o.businessInfo); return o; });
     res.json({
-      websites,
+      websites: out,
       pagination: {
         current: page,
         pages: Math.ceil(total / limit),
@@ -145,8 +147,9 @@ router.get('/:id', auth, async (req, res) => {
     if (!website) {
       return res.status(404).json({ message: 'Website not found' });
     }
-
-    res.json(website);
+    const o = website.toObject();
+    if (o.content?.html) o.content.css = require('../services/siteTheme').themedCSS(o.businessInfo);
+    res.json(o);
   } catch (error) {
     console.error('Error fetching website:', error);
     res.status(500).json({ message: 'Failed to fetch website' });

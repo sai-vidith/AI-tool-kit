@@ -19,6 +19,7 @@ const deploymentSchema = new mongoose.Schema({
   runnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Runner' },
   status: { type: String, enum: ['queued', 'building', 'running', 'stop-requested', 'stopped', 'expired', 'failed'], default: 'queued', index: true },
   ttlMinutes: { type: Number, default: 60 },
+  auto: { type: Boolean, default: false },   // started by the toolkit after a build
   url: String,
   container: String,
   image: String,

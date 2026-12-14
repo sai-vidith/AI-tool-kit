@@ -43,7 +43,7 @@ router.post('/poll', async (req, res) => {
     ).lean();
     if (d) {
       const w = await Website.findById(d.websiteId, { content: 1, businessInfo: 1 }).lean();
-      const css = w?.content?.css ? `<style>${w.content.css}</style>` : '';
+      const css = `<style>${require('../services/siteTheme').themedCSS(w?.businessInfo)}</style>`;
       const html = String(w?.content?.html || '')
         .replace('<link rel="stylesheet" href="styles.css">', css)
         .replace('</body>', `<script>${w?.content?.javascript || ''}</script></body>`);

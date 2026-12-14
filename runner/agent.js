@@ -19,7 +19,12 @@ const MAX_SITES = parseInt(process.env.MAX_SITES || '3', 10);
 const POLL_MS = parseInt(process.env.POLL_MS || '5000', 10);
 const CLOUDFLARED = process.env.CLOUDFLARED || 'cloudflared';
 const IMAGE = process.env.SITE_IMAGE || 'nginx:1.27-alpine';
-const WORK = path.join(os.tmpdir(), 'aitk-runner');
+// In-Docker mode (runner/Dockerfile): the runner itself is a container that restarts with Docker.
+// Site files go to a shared named volume, sites join a private network, the tunnel reaches them
+// by container name, and no port is published on the host at all.
+const NETWORK = process.env.RUNNER_NETWORK || '';
+const VOLUME = process.env.RUNNER_VOLUME || '';
+const WORK = process.env.RUNNER_WORK || path.join(os.tmpdir(), 'aitk-runner');
 const LABEL = 'aitk.deploy';
 // Each runner only manages its own containers, even when several share one Docker host
 const RUNNER_ID = require('crypto').createHash('sha256').update(String(process.env.RUNNER_TOKEN || '')).digest('hex').slice(0, 12);
@@ -48,9 +53,9 @@ function freePort() {
 }
 
 // Start a quick tunnel and resolve with its public URL
-function openTunnel(port) {
+function openTunnel(target) {
   return new Promise((resolve, reject) => {
-    const child = spawn(CLOUDFLARED, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${port}`], { windowsHide: true });
+    const child = spawn(CLOUDFLARED, ['tunnel', '--no-autoupdate', '--url', target], { windowsHide: true });
     const timer = setTimeout(() => { child.kill(); reject(new Error('Tunnel did not start within 45 s')); }, 45000);
     const onData = buf => {
       // The site link, not cloudflared's own API host (which appears in its error messages)
@@ -78,7 +83,12 @@ async function start(job) {
   try {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), job.html);
-    const port = await freePort();
+    const port = NETWORK ? 80 : await freePort();
+    const origin = NETWORK ? `http://${name}:80` : `http://127.0.0.1:${port}`;
+    // Where nginx gets the files, and how it is reached
+    const where = NETWORK
+      ? ['--network', NETWORK, '--mount', `type=volume,src=${VOLUME},dst=/usr/share/nginx/html,volume-subpath=${id},readonly`]
+      : ['-v', `${dir}:/usr/share/nginx/html:ro`, '-p', `127.0.0.1:${port}:80`];
     await report(id, { msg: `Starting container ${name}` });
     // Locked down: read-only filesystem, no new privileges, all capabilities dropped except
     // what nginx needs to switch user, 64 MB memory, a quarter of a CPU, bound to localhost only.
@@ -87,13 +97,13 @@ async function start(job) {
       '--read-only', '--tmpfs', '/var/cache/nginx:size=8m', '--tmpfs', '/var/run:size=1m', '--tmpfs', '/tmp:size=4m',
       '--memory', '64m', '--cpus', '0.25', '--pids-limit', '64', '--security-opt', 'no-new-privileges',
       '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID',
-      '-v', `${dir}:/usr/share/nginx/html:ro`, '-p', `127.0.0.1:${port}:80`, IMAGE]);
+      ...where, IMAGE]);
     sites.set(id, { container: name, dir });
     await report(id, { container: name, image: IMAGE, msg: `Container ${cid.slice(0, 12)} up on this machine; opening tunnel` });
-    if (!(await waitForHttp(`http://127.0.0.1:${port}/`))) throw new Error('nginx did not answer');
+    if (!(await waitForHttp(`${origin}/`))) throw new Error('nginx did not answer');
     let tunnel, lastErr;
     for (let attempt = 1; attempt <= 3 && !tunnel; attempt++) {
-      try { tunnel = await openTunnel(port); }
+      try { tunnel = await openTunnel(origin); }
       catch (e) {
         lastErr = e;
         await report(id, { msg: `Tunnel attempt ${attempt} failed: ${e.message}` });
@@ -179,7 +189,7 @@ process.on('SIGTERM', shutdown);
   docker = await sh('docker', ['version', '--format', '{{.Server.Version}}']).catch(() => '');
   if (!docker) { console.error('Docker is not running'); process.exit(1); }
   await sh(CLOUDFLARED, ['--version']).catch(() => { console.error('cloudflared not found (set CLOUDFLARED=path)'); process.exit(1); });
-  log(`runner on ${os.hostname()} | docker ${docker} | ${BASE} | max ${MAX_SITES} sites`);
+  log(`runner on ${os.hostname()} | docker ${docker} | ${BASE} | max ${MAX_SITES} sites${NETWORK ? ` | in Docker (network ${NETWORK})` : ''}`);
   // Containers left over from a previous run have no tunnel any more: remove them
   await sweep(new Set());
   tick();

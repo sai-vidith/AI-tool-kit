@@ -6,15 +6,17 @@ const PromoCampaign = require('../models/PromoCampaign');
 const escHtml = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // The offer banner the owner switched on in the dashboard (hidden after its end date)
-function promoBanner(p, siteUrl) {
+function promoBanner(p, theme = {}) {
+  const c1 = theme.ink || '#10201a', c2 = theme.primary || '#0b6e4f', btn = theme.accent || '#f2a516';
   const until = p.validTill ? ` · till ${new Date(p.validTill).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : '';
-  return `<div class="aitk-promo" style="position:sticky;top:0;z-index:9999;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center">` +
+  return `<div class="aitk-promo" style="position:sticky;top:0;z-index:9999;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,${c1},${c2});color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center">` +
     `<span>${escHtml(String(p.copy?.offerLine || p.offer).trim().replace(/[.!]+$/, ''))}${escHtml(until)}</span>` +
-    `<a href="#contact" style="background:#fff;color:#4338ca;padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px">${escHtml(p.copy?.cta || 'Contact us')}</a></div>`;
+    `<a href="#contact" style="background:${btn};color:${c1};padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px">${escHtml(p.copy?.cta || 'Contact us')}</a></div>`;
 }
 const path = require('path');
 const rateLimit = require('express-rate-limit');
 const { addKit } = require('../services/siteKitWidget');
+const { themedCSS, pickTheme } = require('../services/siteTheme');
 
 const router = express.Router();
 
@@ -66,13 +68,14 @@ router.get('/site/:id', pageLimit, async (req, res) => {
     if (!website || website.status !== 'published' || !website.content?.html) {
       return res.status(404).send('This website is not published yet.');
     }
-    const css = website.content.css ? `<style>${website.content.css}</style>` : '';
+    // The look comes from the industry theme, built now, so older sites get the current design too
+    const css = `<style>${themedCSS(website.businessInfo)}</style>`;
     const promo = await PromoCampaign.findOne({ websiteId: website._id, bannerOn: true }).lean();
     const showPromo = promo && (!promo.validTill || new Date(promo.validTill).getTime() + 86400000 > Date.now());
     let html = website.content.html
       .replace('<link rel="stylesheet" href="styles.css">', css)
       .replace('</body>', `<script>${website.content.javascript || ''}</script></body>`);
-    if (showPromo) html = html.replace(/<body([^>]*)>/i, m => `${m}${promoBanner(promo)}`);
+    if (showPromo) html = html.replace(/<body([^>]*)>/i, m => `${m}${promoBanner(promo, pickTheme(website.businessInfo))}`);
     const kit = await require('../models/SiteKit').findOne({ websiteId: website._id }, { enabled: 1 }).lean();
     html = addKit(html, { api: baseUrl(req), site: website._id, name: website.businessInfo?.name, assistant: kit ? kit.enabled !== false : true });
     pageCache.set(req.params.id, { at: Date.now(), html });

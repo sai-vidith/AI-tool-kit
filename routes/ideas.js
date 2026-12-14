@@ -93,7 +93,7 @@ router.post('/:id/build', auth, async (req, res) => {
   idea.status = 'building'; idea.chosenName = name; idea.websiteId = website._id;
   await idea.save();
   await contextManager.createContext(website._id, req.user.id, `Website for ${name}: ${description} ${answers}`.slice(0, 3000), businessContext,
-    { modules, ideaId: idea._id, kind: a.verdict === 'website-only' ? 'website-only' : 'business' });
+    { modules, ideaId: idea._id, kind: a.verdict === 'website-only' ? 'website-only' : 'business', autoDeploy: req.body?.autoDeploy !== false });
   res.status(202).json({ websiteId: website._id, modules });
 });
 

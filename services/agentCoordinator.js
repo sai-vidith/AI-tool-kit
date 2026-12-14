@@ -149,7 +149,7 @@ class AgentCoordinator {
             'workflow.failureReason': `${s.agentId} failed in ${s.stage} after ${MAX_ATTEMPTS} attempts: ${lastError?.message}`
           } });
           metrics.inc('workflows_failed');
-          await this.afterBuild(websiteId).catch(() => {});
+          await this.afterBuild(websiteId, false).catch(() => {});
           contextManager.emit('workflow-failed', { websiteId, stage: s.stage, error: lastError?.message });
           return { success: false, failedStage: s.stage };
         }
@@ -169,18 +169,23 @@ class AgentCoordinator {
       metrics.observe('workflow_ms', total);
       contextManager.emit('workflow-completed', { websiteId, ms: total });
       console.log(`🎉 Workflow completed for ${key} in ${total} ms`);
-      await this.afterBuild(websiteId).catch(err => console.warn('[coordinator] after-build:', err.message));
+      await this.afterBuild(websiteId, true).catch(err => console.warn('[coordinator] after-build:', err.message));
       return { success: true, ms: total };
     }
   }
 
   // After a build: mark the idea built and give the site its backend kit (menu seeded from
   // the generated services; the owner adds prices, hours and FAQs in the dashboard).
-  async afterBuild(websiteId) {
+  async afterBuild(websiteId, ok = true) {
     const ctx = await WebsiteContext.findOne({ websiteId }, { plan: 1, userId: 1, 'websiteAgent.generatedContent.structure.services': 1 }).lean();
     if (!ctx) return;
     if (ctx.plan?.ideaId) await require('../models/Idea').updateOne({ _id: ctx.plan.ideaId }, { $set: { status: 'built' } });
     await require('./siteAssistant').ensureKit(websiteId, ctx.userId, ctx.websiteAgent?.generatedContent?.structure?.services || []);
+    // Put the new build online on the owner's own Docker server, if one is connected
+    if (ok && ctx.plan?.autoDeploy !== false) {
+      const r = await require('./autoDeploy').autoDeploy(websiteId, ctx.userId).catch(e => ({ skipped: e.message }));
+      console.log(`[coordinator] auto-deploy ${websiteId}: ${r.deploymentId ? 'queued' : r.skipped}`);
+    }
   }
 
   async resumeInterrupted() {

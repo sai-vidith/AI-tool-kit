@@ -46,7 +46,7 @@ export default function AuthPage({ mode }) {
             {busy ? 'Please wait…' : isLogin ? 'Log in' : 'Create account'}
           </button>
           <p className="muted" style={{ marginTop: 18, fontSize: 14, textAlign: 'center' }}>
-            {isLogin ? <>New here? <Link to="/register" style={{ color: '#fff' }}>Create an account</Link></> : <>Already have an account? <Link to="/login" style={{ color: '#fff' }}>Log in</Link></>}
+            {isLogin ? <>New here? <Link to="/register" style={{ color: 'var(--brand)', fontWeight: 600 }}>Create an account</Link></> : <>Already have an account? <Link to="/login" style={{ color: 'var(--brand)', fontWeight: 600 }}>Log in</Link></>}
           </p>
         </form>
       </div>

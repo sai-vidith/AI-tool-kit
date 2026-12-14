@@ -151,6 +151,30 @@ The question is not "how much can we send the model" but "what is the least it n
 | Owner changes facts | Unapproved learned answers dropped so no stale answers | Automatic |
 | Prompt injection in a visitor question | The model only sees public facts and can only answer; no tools, no owner data, short output | By design |
 
+## Own server: the spare PC's Docker
+
+* **Auto-deploy.** When a build finishes and the owner has a connected runner with room, the toolkit queues a
+  deployment by itself (`services/autoDeploy.js`); a rebuild replaces the running copy so the public link always
+  shows the latest content. The owner can untick "Put it online on my server" before building; `AUTO_DEPLOY=off`
+  turns it off for the whole server. The deploy never blocks or fails the build.
+* **The runner is itself a container** (`runner/Dockerfile`, `--restart unless-stopped`), so it comes back with
+  Docker after a reboot. In that mode no port is published on the host: site containers join a private network
+  (`aitk-net`), get their files from a named volume mounted read-only per site (`volume-subpath`), and
+  cloudflared reaches them by container name. Each site: read-only nginx, 64 MB, 0.25 CPU, no capabilities beyond
+  what nginx needs, a time limit, and a sweep that removes anything expired or orphaned.
+* **Why Docker on the PC rather than on Render:** Render's free instance can't run containers or keep tunnels, and
+  every site served from it shares one small process. Static sites on the PC cost the toolkit nothing; only the
+  assistant and form calls come back to the API, and those are rate-limited.
+
+## Design
+
+* Dashboard: light "ledger" theme (paper background, ink sidebar, emerald actions, marigold highlights), headings
+  in Bricolage Grotesque, text in Inter.
+* Generated sites: 10 industry themes in `services/siteTheme.js` (food, bakery, health, fitness, education,
+  photography, beauty, trades, retail, professional) with their own fonts, colours, corner shapes and layout.
+  The CSS is built when a page is served, so older sites get the current design without rewriting stored content,
+  and the chat widget and offer banner take the site's colours.
+
 ## MCP
 
 `mcp/server.js` exposes the toolkit to any MCP client (Claude Desktop, Claude Code) as 12 tools: analyse an idea,

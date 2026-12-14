@@ -33,7 +33,7 @@ function MarketingPlan({ m }) {
               <div key={i} className="card" style={{ background: 'var(--card-2)', padding: 18 }}>
                 <h3 style={{ fontSize: 16 }}>{c.name}</h3>
                 <p style={{ fontSize: 14 }}>{c.why}</p>
-                {c.firstAction && <p style={{ fontSize: 14, color: '#c7d2fe' }}>First step: {c.firstAction}</p>}
+                {c.firstAction && <p style={{ fontSize: 14, color: 'var(--brand-ink)' }}>First step: {c.firstAction}</p>}
               </div>
             ))}
           </div>
@@ -227,7 +227,7 @@ export default function SiteView() {
               Images: {Object.entries((details.images || []).reduce((acc, i) => ({ ...acc, [i.source]: (acc[i.source] || 0) + 1 }), {})).map(([k, v]) => `${v} ${k}`).join(', ') || 'none'}
             </p>
           )}
-          {published && <div className="note" style={{ wordBreak: 'break-all' }}>Live at <a href={publicUrl} target="_blank" rel="noreferrer" style={{ color: '#fff' }}>{publicUrl}</a></div>}
+          {published && <div className="note" style={{ wordBreak: 'break-all' }}>Live at <a href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a></div>}
         </div>
 
         <div>

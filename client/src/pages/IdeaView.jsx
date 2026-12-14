@@ -33,6 +33,9 @@ export default function IdeaView() {
   const [answers, setAnswers] = useState({});
   const [mods, setMods] = useState(null);
   const [busy, setBusy] = useState('');
+  const [server, setServer] = useState(null);      // the owner's own Docker server, if connected
+  const [autoDeploy, setAutoDeploy] = useState(true);
+  useEffect(() => { api('/api/deployments/runners').then(r => setServer((r.runners || []).find(x => x.online) || (r.runners || [])[0] || null)).catch(() => {}); }, []);
 
   const working = idea && ['queued', 'analyzing'].includes(idea.status);
   async function load() {
@@ -64,7 +67,7 @@ export default function IdeaView() {
     setError(''); setBusy('build');
     try {
       const finalName = (custom || name).trim();
-      const r = await api(`/api/ideas/${id}/build`, { method: 'POST', body: { name: finalName, modules: mods } });
+      const r = await api(`/api/ideas/${id}/build`, { method: 'POST', body: { name: finalName, modules: mods, autoDeploy } });
       nav(`/app/sites/${r.websiteId}`, { state: { name: finalName } });
     } catch (x) { setError(x.message); setBusy(''); }
   }
@@ -176,6 +179,12 @@ export default function IdeaView() {
                       </label>
                     ))}
                   </div>
+                  {server && (
+                    <label className={`part ${autoDeploy && server.online ? 'on' : ''}`} style={{ marginTop: 8 }}>
+                      <input type="checkbox" disabled={!server.online} checked={autoDeploy && server.online} onChange={e => setAutoDeploy(e.target.checked)} />
+                      <span><b>Put it online on {server.name}</b><small>{server.online ? 'Runs in Docker on your server with a public link, updated on every rebuild' : 'Your server is offline; start the runner to use it'}</small></span>
+                    </label>
+                  )}
                   <button className="btn btn-grad" style={{ width: '100%', marginTop: 18 }} disabled={busy === 'build' || !(custom || name).trim() || idea.status !== 'ready'} onClick={build}>
                     {busy === 'build' ? 'Starting…' : `Build ${(custom || name).trim() || 'it'}`}
                   </button>
