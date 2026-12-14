@@ -12,6 +12,13 @@ const websiteAnalyticsService = require('./services/websiteAnalyticsService');
 const websocketService = require('./services/websocketService');
 
 const app = express();
+
+// A database blip (e.g. a MongoDB monitor timeout) can reject a promise nobody awaits.
+// Log it and keep serving: the driver reconnects on its own, and a crash would take the
+// whole site down for every user.
+process.on('unhandledRejection', err => {
+  console.error('Unhandled rejection (kept running):', err && err.message ? err.message : err);
+});
 const server = http.createServer(app);
 
 // Security middleware

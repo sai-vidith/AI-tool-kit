@@ -75,7 +75,10 @@ async function main() {
   if (!login.ok) throw new Error(`Demo login failed (${login.status}). Create the demo account first (see DEMO_USER_* in .env.example).`);
   const { token, user } = await login.json();
 
-  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true,
+    // A brand-new quick-tunnel hostname may not be in this PC's DNS yet: send all
+    // trycloudflare.com names to Cloudflare's edge, which routes them by name.
+    args: ['--host-resolver-rules=MAP *.trycloudflare.com 104.16.230.132'] });
   const context = await browser.newContext({
     viewport: { width: W, height: H }, deviceScaleFactor: 1, bypassCSP: true,
     recordVideo: { dir: TMP, size: { width: W, height: H } }
@@ -198,6 +201,7 @@ async function main() {
   await sleep(2800);
   const pub = await page.locator('.deploy-url').getAttribute('href');
   await page.goto(pub, { waitUntil: 'load' }).catch(() => {});
+  await sleep(500);
   await caption(page, 'Served from a 64 MB read-only container');
   await sleep(2600);
   await page.goto(siteView, { waitUntil: 'load' });
