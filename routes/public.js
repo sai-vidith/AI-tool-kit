@@ -7,7 +7,7 @@ const escHtml = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<
 
 // The offer banner the owner switched on in the dashboard (hidden after its end date)
 function promoBanner(p, theme = {}) {
-  const c1 = theme.ink || '#10201a', c2 = theme.primary || '#0b6e4f', btn = theme.accent || '#f2a516';
+  const c1 = theme.ink || '#131c33', c2 = theme.primary || '#d0461d', btn = theme.accent || '#ffb547';
   const until = p.validTill ? ` · till ${new Date(p.validTill).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : '';
   return `<div class="aitk-promo" style="position:sticky;top:0;z-index:9999;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,${c1},${c2});color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center">` +
     `<span>${escHtml(String(p.copy?.offerLine || p.offer).trim().replace(/[.!]+$/, ''))}${escHtml(until)}</span>` +

@@ -56,7 +56,7 @@ const THEMES = {
   }
 };
 const DEFAULT = {
-  label: 'Classic', primary: '#0b6e4f', accent: '#f2a516', ink: '#10201a', bg: '#f6f6f2', surface: '#ffffff', text: '#15201b', muted: '#5a675f',
+  label: 'Classic', primary: '#d0461d', accent: '#ffb547', ink: '#131c33', bg: '#f5f6fa', surface: '#ffffff', text: '#141a2b', muted: '#5a6175',
   head: 'Bricolage Grotesque', headW: '600;700', body: 'Inter', radius: '14px', headCase: 'none'
 };
 
