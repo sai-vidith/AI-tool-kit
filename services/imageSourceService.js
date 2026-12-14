@@ -6,10 +6,21 @@ let stabilityImageService = null;
 try { stabilityImageService = require('./stabilityImageService'); } catch (e) { /* optional */ }
 
 const CATEGORY_HINTS = {
-  hero: 'storefront interior',
+  hero: 'interior',
   about: 'team at work',
   services: 'product close up'
 };
+
+// Search queries for a stock photo, most specific first. The owner's own services say far
+// more than the industry ("Dum Biryani restaurant" vs "Restaurant"); a generic hint like
+// "storefront" tends to return another shop's sign.
+function photoQueries(ctx, category) {
+  const base = ctx.industry || ctx.name || 'small business';
+  const svc = (Array.isArray(ctx.keyServices) ? ctx.keyServices : String(ctx.keyServices || '').split(','))
+    .map(x => String(x).trim()).filter(Boolean);
+  const pick = { hero: svc[0], services: svc[1] || svc[0], about: null }[category];
+  return [...new Set([pick && `${pick} ${base}`, `${base} ${CATEGORY_HINTS[category] || ''}`.trim()].filter(Boolean))];
+}
 
 /**
  * Picks one image per website section, in this order of preference:
@@ -38,13 +49,16 @@ class ImageSourceService {
   async fromPexels(businessContext, category) {
     const key = process.env.PEXELS_API_KEY;
     if (!key) return null;
-    const query = `${businessContext.industry || businessContext.name || 'small business'} ${CATEGORY_HINTS[category] || ''}`.trim();
-    const res = await axios.get('https://api.pexels.com/v1/search', {
-      params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'square' },
-      headers: { Authorization: key },
-      timeout: 8000
-    });
-    const photo = res.data?.photos?.[0];
+    let photo, query;
+    for (query of photoQueries(businessContext, category)) {
+      const res = await axios.get('https://api.pexels.com/v1/search', {
+        params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'square' },
+        headers: { Authorization: key },
+        timeout: 8000
+      });
+      photo = res.data?.photos?.[0];
+      if (photo) break;
+    }
     if (!photo) return null;
     return {
       url: photo.src.large2x || photo.src.large,
@@ -61,13 +75,16 @@ class ImageSourceService {
   async fromUnsplash(businessContext, category) {
     const key = process.env.UNSPLASH_ACCESS_KEY;
     if (!key) return null;
-    const query = `${businessContext.industry || businessContext.name || 'small business'} ${CATEGORY_HINTS[category] || ''}`.trim();
     const headers = { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' };
-    const res = await axios.get('https://api.unsplash.com/search/photos', {
-      params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'squarish', content_filter: 'high' },
-      headers, timeout: 8000
-    });
-    const photo = res.data?.results?.[0];
+    let photo, query;
+    for (query of photoQueries(businessContext, category)) {
+      const res = await axios.get('https://api.unsplash.com/search/photos', {
+        params: { query, per_page: 1, orientation: category === 'hero' ? 'landscape' : 'squarish', content_filter: 'high' },
+        headers, timeout: 8000
+      });
+      photo = res.data?.results?.[0];
+      if (photo) break;
+    }
     if (!photo) return null;
     if (photo.links?.download_location) axios.get(photo.links.download_location, { headers, timeout: 5000 }).catch(() => {});
     return {

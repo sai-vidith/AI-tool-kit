@@ -62,6 +62,11 @@ function fit(ctx, text, maxW, maxLines, size, min, weight = 800) {
   return { size: min, lines: lines(ctx, text, maxW).slice(0, maxLines) };
 }
 
+function fitSize(ctx, text, maxW, size, min) {
+  for (let sz = size; sz > min; sz--) { ctx.font = `500 ${sz}px ${FONT}`; if (ctx.measureText(text || '').width <= maxW) return sz; }
+  return min;
+}
+
 function drawLines(ctx, l, x, y, lh) { l.forEach((t, i) => ctx.fillText(t, x, y + i * lh)); return y + l.length * lh; }
 
 function pill(ctx, text, x, y, size, bg, fg, padX = size * 0.8, padY = size * 0.45, align = 'left') {
@@ -176,11 +181,17 @@ export async function renderPoster(canvas, fmt, c) {
     pill(ctx, copy.cta || 'Visit us', pad, y + 40 * m.sc, m.btn, '#fff', t.ink);
   }
   ctx.font = `500 ${26 * k}px ${FONT}`; ctx.fillStyle = 'rgba(255,255,255,.85)';
-  if (fmt === 'post') {
-    ctx.fillText([validity, c.siteLabel].filter(Boolean).join('   ·   '), pad, footerY);
+  const oneLine = [validity, c.siteLabel].filter(Boolean).join('   ·   ');
+  if (fmt === 'post' && ctx.measureText(oneLine).width <= maxW) {
+    ctx.fillText(oneLine, pad, footerY);
+  } else if (fmt === 'post') {
+    ctx.fillText(validity, pad, footerY - 34);
+    ctx.fillStyle = 'rgba(255,255,255,.65)';
+    ctx.font = `500 ${fitSize(ctx, c.siteLabel, maxW, 24, 16)}px ${FONT}`;
+    ctx.fillText(c.siteLabel || '', pad, footerY + 6);
   } else {
     ctx.fillText(validity, pad, footerY);
-    if (c.siteLabel) { ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillText(c.siteLabel, pad, footerY + 40 * k); }
+    if (c.siteLabel) { ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.font = `500 ${fitSize(ctx, c.siteLabel, hasQr ? w - pad * 2 - 360 : maxW, 26 * k, 16)}px ${FONT}`; ctx.fillText(c.siteLabel, pad, footerY + 40 * k); }
   }
   return canvas;
 }
