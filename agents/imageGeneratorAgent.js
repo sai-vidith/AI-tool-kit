@@ -244,6 +244,15 @@ class ImageGeneratorAgent {
           }
         });
       }
+      // A photo for each service card, matched to its title
+      const titles = (context.websiteAgent?.generatedContent?.structure?.services || context.businessContext?.keyServices || [])
+        .map(s => typeof s === 'object' ? s.title : s).filter(Boolean);
+      const perService = await imageSourceService.getServiceImages(context.businessContext || {}, titles, Object.values(images).map(i => i.filename)).catch(() => []);
+      perService.forEach((img, n) => selectedImages.push({
+        type: `service-${n + 1}`, url: img.url, filename: img.filename, title: img.title,
+        description: img.credit || img.title, prompt: img.query, source: img.source,
+        metadata: { style: 'professional', dimensions: '4:3', priority: 3, generatedAt: new Date(), service: img.source, credit: img.credit }
+      }));
       console.log(`[${this.agentId}] Selected ${selectedImages.length} images: ` +
         selectedImages.map(i => `${i.type}=${i.source}`).join(', '));
     } catch (error) {
@@ -312,7 +321,7 @@ class ImageGeneratorAgent {
       updatedHTML = updatedHTML
         .replace(/\{\{HERO_IMAGE_PLACEHOLDER\}\}/g, byType.hero || fallbackUrl)
         .replace(/\{\{ABOUT_IMAGE_PLACEHOLDER\}\}/g, byType.about || fallbackUrl)
-        .replace(/\{\{SERVICE_\d+_IMAGE_PLACEHOLDER\}\}/g, byType.services || fallbackUrl)
+        .replace(/\{\{SERVICE_(\d+)_IMAGE_PLACEHOLDER\}\}/g, (m, n) => byType[`service-${n}`] || byType.services || fallbackUrl)
         .replace(/\{\{[A-Z_0-9]+_IMAGE_PLACEHOLDER\}\}/g, fallbackUrl);
 
       // Stock photo libraries (Unsplash, Pexels) ask for photographer credit on the page

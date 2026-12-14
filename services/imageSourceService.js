@@ -59,17 +59,17 @@ class ImageSourceService {
     return { url: asset.url, filename: asset.filename, title: asset.altText || `${category} image`, source: 'user-upload' };
   }
 
-  async fromPexels(businessContext, category) {
+  async fromPexels(businessContext, category, queries = photoQueries(businessContext, category), exclude = new Set()) {
     const key = process.env.PEXELS_API_KEY;
     if (!key) return null;
     let photo, query;
-    for (query of photoQueries(businessContext, category)) {
+    for (query of queries) {
       const res = await axios.get('https://api.pexels.com/v1/search', {
         params: { query, per_page: 10, orientation: category === 'hero' ? 'landscape' : 'square' },
         headers: { Authorization: key },
         timeout: 8000
       });
-      photo = bestMatch(res.data?.photos, query, r => r.alt || '');
+      photo = bestMatch((res.data?.photos || []).filter(p => !exclude.has(String(p.id))), query, r => r.alt || '');
       if (photo) break;
     }
     if (!photo) return null;
@@ -85,17 +85,17 @@ class ImageSourceService {
 
   // Unsplash: free key (unsplash.com/developers). Its guidelines require hotlinking its URLs,
   // crediting the photographer, and pinging download_location when a photo is used.
-  async fromUnsplash(businessContext, category) {
+  async fromUnsplash(businessContext, category, queries = photoQueries(businessContext, category), exclude = new Set()) {
     const key = process.env.UNSPLASH_ACCESS_KEY;
     if (!key) return null;
     const headers = { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' };
     let photo, query;
-    for (query of photoQueries(businessContext, category)) {
+    for (query of queries) {
       const res = await axios.get('https://api.unsplash.com/search/photos', {
         params: { query, per_page: 10, orientation: category === 'hero' ? 'landscape' : 'squarish', content_filter: 'high' },
         headers, timeout: 8000
       });
-      photo = bestMatch(res.data?.results, query, r => [r.alt_description, r.description, ...(r.tags || []).map(t => t.title)].join(' '));
+      photo = bestMatch((res.data?.results || []).filter(p => !exclude.has(String(p.id))), query, r => [r.alt_description, r.description, ...(r.tags || []).map(t => t.title)].join(' '));
       if (photo) break;
     }
     if (!photo) return null;
@@ -154,6 +154,26 @@ class ImageSourceService {
       }
     }
     return images;
+  }
+
+  // One photo per service card ("Sports injury rehab" gets its own picture), searched by the
+  // service's title, never repeating a photo already on the page. Stops at the first failure so a
+  // rate-limited stock API costs one request, and the cards then share the services image.
+  async getServiceImages(businessContext, titles = [], used = []) {
+    const out = [];
+    const exclude = new Set(used.map(u => String(u).match(/(?:pexels-|unsplash-)([\w-]+)/)?.[1]).filter(Boolean));
+    const base = businessContext.industry || '';
+    for (const title of titles.slice(0, 6)) {
+      const queries = [`${title} ${base}`.trim(), String(title)];
+      let picked = null;
+      try { picked = await this.fromPexels(businessContext, 'services', queries, exclude) || await this.fromUnsplash(businessContext, 'services', queries, exclude); }
+      catch (e) { console.warn('[image-source] service photo search stopped:', e.message); break; }
+      if (!picked) break;
+      exclude.add(picked.filename.replace(/^(pexels|unsplash)-|\.jpg$/g, ''));
+      out.push(picked);
+      this.stats[picked.source] += 1;
+    }
+    return out;
   }
 
   getStats() {
