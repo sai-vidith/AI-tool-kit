@@ -151,8 +151,62 @@ async function main() {
   await caption(page, 'Live, on its own public link');
   await sleep(1800);
   await smoothScroll(page, 700, 1700);
+  const siteView = page.url().replace(/\/site\/([a-f0-9]+).*/, '/#/app/sites/$1');
 
-  // 7. Metrics
+  // 7. Campaigns: the owner's real offer, AI copy for every channel, posters
+  await page.goto(siteView, { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Campaigns' }).click();
+  await caption(page, 'Campaigns: give a real offer, get posters and posts');
+  await page.locator('#co').fill('');
+  await page.locator('#co').pressSequentially('Sankranti', { delay: 40 });
+  await page.locator('#cf').pressSequentially('15% off all orders above Rs 999', { delay: 30 });
+  await page.locator('#cv2').fill('2027-01-16');
+  await sleep(500);
+  await page.getByRole('button', { name: 'Create campaign' }).click();
+  await caption(page, 'The marketing agent writes the copy  ·  sped up');
+  mark('camp');
+  await page.locator('.campaign .poster canvas').first().waitFor({ timeout: 120000 });
+  mark('campDone');
+  await sleep(1500);
+  await page.evaluate(() => { const el = document.querySelector('.campaign'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }); });
+  await caption(page, 'Instagram post, story, A4 counter poster with QR, web banner');
+  await sleep(2600);
+  await smoothScroll(page, (await page.evaluate(() => window.scrollY)) + 520, 1600);
+  await sleep(1200);
+  await page.evaluate(() => { const el = document.querySelector('.copy-grid'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' }); });
+  await caption(page, 'Caption, hashtags, WhatsApp, Google Business and SMS text');
+  await sleep(2800);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await sleep(600);
+  await page.getByRole('button', { name: 'Show on website' }).first().click();
+  await caption(page, 'One click puts the offer on the live website');
+  await sleep(1200);
+  await page.goto(siteUrl, { waitUntil: 'load' });
+  await sleep(2600);
+
+  // 8. Deploy to a self-hosted Docker machine
+  await page.goto(siteView, { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Deploy', exact: true }).click();
+  await caption(page, 'Or run it on your own server: a spare PC with Docker');
+  await sleep(2400);
+  await page.getByRole('button', { name: 'Deploy now' }).click();
+  await caption(page, 'Container + Cloudflare tunnel, switches off on time  ·  sped up');
+  mark('dep');
+  await page.locator('.deploy-url').waitFor({ timeout: 120000 });
+  mark('depDone');
+  await caption(page, 'Public HTTPS link from a home PC, no port forwarding');
+  await sleep(2800);
+  const pub = await page.locator('.deploy-url').getAttribute('href');
+  await page.goto(pub, { waitUntil: 'load' }).catch(() => {});
+  await caption(page, 'Served from a 64 MB read-only container');
+  await sleep(2600);
+  await page.goto(siteView, { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Deploy', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop now' }).click();
+  await caption(page, 'Stop now, or it stops itself when the time is up');
+  await sleep(2600);
+
+  // 9. Metrics
   await page.goto(`${APP}/#/app/metrics`, { waitUntil: 'load' });
   await sleep(800);
   await page.evaluate(() => {
@@ -177,16 +231,25 @@ async function main() {
   // that segment to about 8s (the caption says so; the page's own timer shows real seconds).
   const S = Math.max(0, marks.start - 0.2), P = marks.pipeline + 1.5, D = marks.done;
   const k = Math.max(1, (D - P) / 8);
-  const graph = [
-    `[0:v]trim=start=${S}:end=${P},setpts=PTS-STARTPTS[a]`,
-    `[0:v]trim=start=${P}:end=${D},setpts=(PTS-STARTPTS)/${k.toFixed(3)}[b]`,
-    `[0:v]trim=start=${D},setpts=PTS-STARTPTS[c]`,
-    `[a][b][c]concat=n=3:v=1:a=0,scale=1280:720:flags=lanczos,fps=30[v]`
-  ].join(';');
+  // Segments: [from, to, speed]. Waiting segments are sped up; captions there say so.
+  const fast = [[P, D, 8], [marks.camp + 1, marks.campDone, 3], [marks.dep + 1, marks.depDone, 4]];
+  const segs = [];
+  let at = S;
+  for (const [a, b, target] of fast) {
+    if (b - a < 0.5) continue;
+    segs.push([at, a, 1]);
+    segs.push([a, b, Math.max(1, (b - a) / target)]);
+    at = b;
+  }
+  segs.push([at, null, 1]);
+  const graph = segs.map(([a, b, sp], i) =>
+    `[0:v]trim=start=${a.toFixed(3)}${b ? `:end=${b.toFixed(3)}` : ''},setpts=(PTS-STARTPTS)/${sp.toFixed(3)}[s${i}]`)
+    .concat(`${segs.map((_, i) => `[s${i}]`).join('')}concat=n=${segs.length}:v=1:a=0,scale=1280:720:flags=lanczos,fps=30[v]`).join(';');
+  const cut = segs.reduce((t, [a, b, sp]) => t + ((b ?? marks.end) - a) / sp, 0);
   execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', webm, '-an', '-filter_complex', graph, '-map', '[v]',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: ['ignore', 'ignore', 'inherit'] });
   const posterAt = ((P - S) + (D - P) / k + 1.5).toFixed(2);
-  marks.end = (P - S) + (D - P) / k + (marks.end - D) + marks.start; // length of the final cut
+  marks.end = cut + marks.start; // length of the final cut
   execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-ss', posterAt, '-i', mp4, '-frames:v', '1', '-q:v', '3', path.join(OUT_DIR, 'demo-poster.jpg')], { stdio: ['ignore', 'ignore', 'inherit'] });
   fs.rmSync(TMP, { recursive: true, force: true });
 

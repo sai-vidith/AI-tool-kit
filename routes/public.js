@@ -9,7 +9,7 @@ const escHtml = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<
 function promoBanner(p, siteUrl) {
   const until = p.validTill ? ` · till ${new Date(p.validTill).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : '';
   return `<div class="aitk-promo" style="position:sticky;top:0;z-index:9999;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center">` +
-    `<span>${escHtml(p.copy?.offerLine || p.offer)}${escHtml(until)}</span>` +
+    `<span>${escHtml(String(p.copy?.offerLine || p.offer).trim().replace(/[.!]+$/, ''))}${escHtml(until)}</span>` +
     `<a href="#contact" style="background:#fff;color:#4338ca;padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px">${escHtml(p.copy?.cta || 'Contact us')}</a></div>`;
 }
 const path = require('path');

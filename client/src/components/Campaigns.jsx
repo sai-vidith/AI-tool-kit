@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { FORMATS, THEMES, renderPoster, downloadCanvas } from '../posters';
 import { CheckIcon } from './Icons';
@@ -42,12 +42,13 @@ function Poster({ fmt, data, name }) {
   );
 }
 
-function CampaignCard({ c, websiteId, business, photo, publicUrl, published, onChange, onDelete }) {
+function CampaignCard({ c, websiteId, business, photos, publicUrl, published, onChange, onDelete }) {
   const link = `${publicUrl}?c=${c._id}`;
-  const data = useState(() => ({
+  const [photo, setPhoto] = useState(photos[0] || '');
+  const data = useMemo(() => ({
     type: c.type, occasion: c.occasion, offer: c.offer, validTill: c.validTill, copy: c.copy,
     business, photo, qrLink: link, siteLabel: publicUrl.replace(/^https?:\/\//, '')
-  }))[0];
+  }), [c, business, photo, link, publicUrl]);
   const [busy, setBusy] = useState(false);
   const caption = [c.copy?.caption, (c.copy?.hashtags || []).join(' ')].filter(Boolean).join('\n\n');
   const wa = `https://wa.me/?text=${encodeURIComponent(`${c.copy?.whatsappMessage || c.offer}\n${link}`)}`;
@@ -77,6 +78,17 @@ function CampaignCard({ c, websiteId, business, photo, publicUrl, published, onC
         </div>
       </div>
 
+      {photos.length > 1 && (
+        <div className="photo-pick" role="radiogroup" aria-label="Poster photo">
+          <span className="copy-label">Poster photo</span>
+          {photos.map((u, i) => (
+            <button key={u} role="radio" aria-checked={u === photo} aria-label={`Photo ${i + 1}`} className={u === photo ? 'on' : ''} onClick={() => setPhoto(u)}>
+              <img src={u} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="poster-grid">
         {['post', 'story', 'a4', 'banner'].map(f => <Poster key={f} fmt={f} data={data} name={business} />)}
       </div>
@@ -100,7 +112,8 @@ export default function Campaigns({ websiteId, details, site, publicUrl }) {
   const [err, setErr] = useState('');
   const business = details?.businessContext?.name || site?.businessInfo?.name || '';
   const imgs = details?.images || [];
-  const photo = (imgs.find(i => i.type === 'hero') || imgs.find(i => i.type === 'about') || imgs[0])?.url;
+  // Hero first, then the others; the owner can switch per campaign
+  const photos = [...imgs].sort((a, b) => (b.type === 'hero') - (a.type === 'hero')).map(i => i.url).filter(Boolean);
   const published = site?.status === 'published';
 
   useEffect(() => {
@@ -156,7 +169,7 @@ export default function Campaigns({ websiteId, details, site, publicUrl }) {
       {list === null && <p className="dim">Loading campaigns</p>}
       {list?.length === 0 && <div className="card empty"><h3>No campaigns yet</h3><p>Create one above: festival offer, discount, new launch, weekend special or grand opening.</p></div>}
       {list?.map(c => (
-        <CampaignCard key={c._id} c={c} websiteId={websiteId} business={business} photo={photo}
+        <CampaignCard key={c._id} c={c} websiteId={websiteId} business={business} photos={photos}
           publicUrl={publicUrl} published={published} onChange={replace} onDelete={remove} />
       ))}
     </div>

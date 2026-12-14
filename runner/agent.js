@@ -21,6 +21,8 @@ const CLOUDFLARED = process.env.CLOUDFLARED || 'cloudflared';
 const IMAGE = process.env.SITE_IMAGE || 'nginx:1.27-alpine';
 const WORK = path.join(os.tmpdir(), 'aitk-runner');
 const LABEL = 'aitk.deploy';
+// Each runner only manages its own containers, even when several share one Docker host
+const RUNNER_ID = require('crypto').createHash('sha256').update(String(process.env.RUNNER_TOKEN || '')).digest('hex').slice(0, 12);
 
 if (!TOKEN) { console.error('Set RUNNER_TOKEN (create one in the dashboard: Deploy > Connect a server)'); process.exit(1); }
 fs.mkdirSync(WORK, { recursive: true });
@@ -51,7 +53,8 @@ function openTunnel(port) {
     const child = spawn(CLOUDFLARED, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${port}`], { windowsHide: true });
     const timer = setTimeout(() => { child.kill(); reject(new Error('Tunnel did not start within 45 s')); }, 45000);
     const onData = buf => {
-      const m = String(buf).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
+      // The site link, not cloudflared's own API host (which appears in its error messages)
+      const m = String(buf).match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);
       if (m) { clearTimeout(timer); resolve({ child, url: m[0] }); }
     };
     child.stdout.on('data', onData); child.stderr.on('data', onData);
@@ -80,7 +83,7 @@ async function start(job) {
     // Locked down: read-only filesystem, no new privileges, all capabilities dropped except
     // what nginx needs to switch user, 64 MB memory, a quarter of a CPU, bound to localhost only.
     const cid = await sh('docker', ['run', '-d', '--name', name,
-      '--label', `${LABEL}=${id}`, '--label', `aitk.expires=${Date.now() + job.ttlMinutes * 60000}`,
+      '--label', `${LABEL}=${id}`, '--label', `aitk.runner=${RUNNER_ID}`, '--label', `aitk.expires=${Date.now() + job.ttlMinutes * 60000}`,
       '--read-only', '--tmpfs', '/var/cache/nginx:size=8m', '--tmpfs', '/var/run:size=1m', '--tmpfs', '/tmp:size=4m',
       '--memory', '64m', '--cpus', '0.25', '--pids-limit', '64', '--security-opt', 'no-new-privileges',
       '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID',
@@ -88,12 +91,23 @@ async function start(job) {
     sites.set(id, { container: name, dir });
     await report(id, { container: name, image: IMAGE, msg: `Container ${cid.slice(0, 12)} up on this machine; opening tunnel` });
     if (!(await waitForHttp(`http://127.0.0.1:${port}/`))) throw new Error('nginx did not answer');
-    const { child, url } = await openTunnel(port);
+    let tunnel, lastErr;
+    for (let attempt = 1; attempt <= 3 && !tunnel; attempt++) {
+      try { tunnel = await openTunnel(port); }
+      catch (e) {
+        lastErr = e;
+        await report(id, { msg: `Tunnel attempt ${attempt} failed: ${e.message}` });
+        await new Promise(r => setTimeout(r, attempt * 5000));
+      }
+    }
+    if (!tunnel) throw lastErr;
+    const { child, url } = tunnel;
     sites.get(id).tunnel = child;
     child.on('exit', () => { if (sites.has(id)) { log('tunnel closed', id); stop(id, 'Tunnel closed'); } });
     // Give Cloudflare a few seconds to publish the hostname. Probing it earlier would make
     // this machine's DNS cache remember "not found" for a while.
     await new Promise(r => setTimeout(r, 8000));
+    if (!sites.has(id)) return;   // stopped while the tunnel was starting
     await report(id, { status: 'running', url, msg: `Public at ${url}` });
     log('running', name, url);
   } catch (e) {
@@ -119,8 +133,15 @@ async function stop(id, why) {
 
 // Safety net: remove any of our containers past their label expiry or unknown to this process
 async function sweep(keep) {
-  const out = await sh('docker', ['ps', '-a', '--filter', `label=${LABEL}`, '--format', `{{.Names}}|{{.Label "${LABEL}"}}|{{.Label "aitk.expires"}}`]).catch(() => '');
-  for (const line of out.split('\n').filter(Boolean)) {
+  const out = await sh('docker', ['ps', '-a', '--filter', `label=${LABEL}`, '--filter', `label=aitk.runner=${RUNNER_ID}`, '--format', `{{.Names}}|{{.Label "${LABEL}"}}|{{.Label "aitk.expires"}}`]).catch(() => null);
+  if (out === null) return;   // Docker unreachable: change nothing this round
+  const lines = out.split('\n').filter(Boolean);
+  // A site whose container has gone (removed by hand, Docker restarted) is reported as stopped
+  const present = new Set(lines.map(l => l.split('|')[1]));
+  for (const [id, site] of [...sites]) {
+    if (site.tunnel && !present.has(id)) await stop(id, 'Container is gone; site stopped');
+  }
+  for (const line of lines) {
     const [name, id, exp] = line.split('|');
     const expired = Number(exp) && Number(exp) < Date.now();
     if (expired || (!sites.has(id) && !keep.has(id))) {
