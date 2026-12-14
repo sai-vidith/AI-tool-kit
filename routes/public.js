@@ -1,6 +1,17 @@
 const express = require('express');
 const Website = require('../models/Website');
 const User = require('../models/User');
+const PromoCampaign = require('../models/PromoCampaign');
+
+const escHtml = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// The offer banner the owner switched on in the dashboard (hidden after its end date)
+function promoBanner(p, siteUrl) {
+  const until = p.validTill ? ` · till ${new Date(p.validTill).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : '';
+  return `<div class="aitk-promo" style="position:sticky;top:0;z-index:9999;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center">` +
+    `<span>${escHtml(p.copy?.offerLine || p.offer)}${escHtml(until)}</span>` +
+    `<a href="#contact" style="background:#fff;color:#4338ca;padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px">${escHtml(p.copy?.cta || 'Contact us')}</a></div>`;
+}
 const path = require('path');
 
 const router = express.Router();
@@ -36,9 +47,16 @@ router.get('/site/:id', async (req, res) => {
       return res.status(404).send('This website is not published yet.');
     }
     const css = website.content.css ? `<style>${website.content.css}</style>` : '';
-    const html = website.content.html
+    // Visits through a campaign's QR code or share link carry ?c=<campaignId>
+    if (/^[a-f0-9]{24}$/i.test(String(req.query.c || ''))) {
+      PromoCampaign.updateOne({ _id: req.query.c, websiteId: website._id }, { $inc: { visits: 1 } }).catch(() => {});
+    }
+    const promo = await PromoCampaign.findOne({ websiteId: website._id, bannerOn: true }).lean();
+    const showPromo = promo && (!promo.validTill || new Date(promo.validTill).getTime() + 86400000 > Date.now());
+    let html = website.content.html
       .replace('<link rel="stylesheet" href="styles.css">', css)
       .replace('</body>', `<script>${website.content.javascript || ''}</script></body>`);
+    if (showPromo) html = html.replace(/<body([^>]*)>/i, m => `${m}${promoBanner(promo)}`);
     res.set('Content-Security-Policy', "default-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'unsafe-inline'");
     res.type('html').send(html);
   } catch (e) {

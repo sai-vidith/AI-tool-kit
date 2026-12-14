@@ -70,6 +70,7 @@ app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/emails', require('./routes/emails'));
 app.use('/api/email-lists', require('./routes/emailLists'));
+app.use('/api/promotions', require('./routes/promotions'));
 
 // Agent Routes
 app.use('/api/agents/website-generator', require('./agents/websiteGeneratorAgent').router);
