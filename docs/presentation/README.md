@@ -1,6 +1,6 @@
 # Presentation
 
-`AI-Business-Toolkit.pptx`: 17 slides (problem, solution, architecture, product walkthrough,
+`AI-Business-Toolkit.pptx`: 22 slides (problem, ideas-first flow, architecture, product walkthrough, industry themes, site assistant, limits, context and memory engineering, MCP,
 campaigns and posters, self-hosted deploy, results, reliability, stack and cost, next steps).
 Speaker notes are on every slide.
 

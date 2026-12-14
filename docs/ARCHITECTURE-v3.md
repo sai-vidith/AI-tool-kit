@@ -168,10 +168,10 @@ The question is not "how much can we send the model" but "what is the least it n
 
 ## Design
 
-* Dashboard: light "ledger" theme (paper background, ink sidebar, emerald actions, marigold highlights), headings
+* Dashboard: light theme (cool grey background, midnight navy sidebar, persimmon actions, amber highlights), headings
   in Bricolage Grotesque, text in Inter.
 * Generated sites: 10 industry themes in `services/siteTheme.js` (food, bakery, health, fitness, education,
-  photography, beauty, trades, retail, professional) with their own fonts, colours, corner shapes and layout.
+  photography, beauty, trades, retail, professional) with their own fonts, colours, corner shapes and layout. Sites that match no industry use the dashboard colours.
   The CSS is built when a page is served, so older sites get the current design without rewriting stored content,
   and the chat widget and offer banner take the site's colours.
 

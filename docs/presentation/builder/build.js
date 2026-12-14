@@ -9,13 +9,13 @@ const { applyTheme } = require(process.env.SKILL_DIR + '/scripts/apply_theme.js'
 const [OUT, SH, PREV] = process.argv.slice(2);
 const W = 13.333, H = 7.5;
 const HEX = {
-  bg: '0B0B14', surface: '161628', line: '2A2A44', text: 'F4F4FA', muted: 'A3A6BD',
-  indigo: '6366F1', violet: 'A855F7', green: '22C55E', amber: 'F59E0B', sky: '38BDF8', rose: 'F43F5E'
+  bg: '131C33', surface: '1F2B4A', line: '34426A', text: 'F4F6FB', muted: 'A9B3CE',
+  indigo: 'E8633A', violet: '1FA39A', green: '34C77B', amber: 'F5B53F', sky: '4FB3F6', rose: 'F25F7A'
 };
 const THEME = {
   name: 'AI Business Toolkit', headFontFace: 'Calibri', bodyFontFace: 'Calibri',
   colors: { dk1: HEX.bg, lt1: HEX.text, dk2: HEX.surface, lt2: HEX.muted, accent1: HEX.indigo, accent2: HEX.violet,
-    accent3: HEX.green, accent4: HEX.amber, accent5: HEX.sky, accent6: HEX.rose, hlink: 'A5B4FC', folHlink: 'C4B5FD' }
+    accent3: HEX.green, accent4: HEX.amber, accent5: HEX.sky, accent6: HEX.rose, hlink: 'FFB08F', folHlink: 'F5B53F' }
 };
 
 const pres = new pptxgen();
@@ -67,6 +67,9 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>',
+  brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4Z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4Z"/><path d="M9 4h6M9 20h6"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"/>'
 };
 
@@ -75,100 +78,124 @@ const add = s => slides.push(s);
 
 // 1. Title
 add({ layout: 'Title', section: 'Introduction', title: 'AI Business Toolkit',
-  body: 'Four AI agents turn a short business description into a live website, a marketing plan and ready-to-post promotions.',
+  body: 'Start with an idea. AI agents review it, then build only what it needs: a themed website with its own assistant, a marketing plan, promotions, and a deploy to your own server.',
   els: [
     { t: 'logo', x: 0.7, y: 1.2, s: 0.65 },
     T(0.7, 5.55, 6.2, 0.35, 'Live: ai-business-toolkit.onrender.com', { size: 16, color: 'indigo', bold: true }),
-    T(0.7, 5.95, 6.2, 0.35, 'React · Node/Express · MongoDB · Groq LLM · Docker', { size: 14, color: 'muted' }),
+    T(0.7, 5.95, 6.2, 0.35, 'React · Node/Express · MongoDB · Groq LLM · Docker · MCP', { size: 14, color: 'muted' }),
     shotFrame('01-landing.png', 7.4, 1.0, 5.4, 5.5)
   ],
-  notes: 'One line: a small business owner describes the business, and four cooperating agents build the website, find images, write a marketing plan and set up analytics. Then the owner can run promotions and even host the site on their own machine.' });
+  notes: 'One line: an owner types an idea; the toolkit reviews it, and agents build the website, images, marketing plan and audit, only the parts the idea needs. Every site gets a small backend, and new sites go live on the owner\'s own Docker machine.' });
 
 // 2. Problem
 add({ section: 'Problem and solution', title: 'Small businesses need more than a website',
   els: [
     T(0.6, 1.3, 12, 0.5, 'A biryani house or a physio clinic needs all of this, and usually has no one to do it:', { size: 18, color: 'muted' }),
-    ...[['website', 'A website that sells', 'Copy written for their customers, real photos, SEO, mobile layout, a way to contact them.', 'indigo'],
+    ...[['website', 'A website that sells', 'Copy written for their customers, real photos, SEO, mobile layout, and someone answering questions.', 'indigo'],
       ['marketing', 'A plan for marketing', 'Who to reach, on which channels, what to post each week, and what to measure.', 'violet'],
       ['tag', 'Timely promotions', 'Festival offers, weekend specials, a new launch: posters, captions, WhatsApp messages.', 'amber']]
       .flatMap(([ic, h, b, col], i) => { const x = 0.6 + i * 4.1; return [card(x, 2.1, 3.8, 3.3), icon(ic, x + 0.35, 2.45, 0.65, col),
         T(x + 0.35, 3.3, 3.1, 0.45, h, { size: 20, bold: true }), T(x + 0.35, 3.8, 3.1, 1.4, b, { size: 15, color: 'muted' })]; }),
-    T(0.6, 5.8, 12, 0.8, 'Agencies are slow and costly. Website builders give a template, but still leave the writing, the photos and the marketing to the owner.', { size: 16 })
+    T(0.6, 5.8, 12, 0.8, 'Agencies are slow and costly. Website builders give a template, but still leave the writing, the photos, the questions and the marketing to the owner.', { size: 16 })
   ],
-  notes: 'Frame the user: an owner, not a developer. The gap is content and marketing, not HTML.' });
+  notes: 'Frame the user: an owner, not a developer. The gap is content, customer questions and marketing, not HTML.' });
 
-// 3. Solution flow
-const flow = [['edit', 'Describe', 'Name, services, area, audience, tone', 'muted'], ['website', 'Website agent', 'Writes copy, builds HTML, CSS, JS', 'indigo'],
-  ['image', 'Image agent', 'Owner photos, Unsplash, Pexels, stock', 'sky'], ['marketing', 'Marketing agent', 'Audience, channels, weekly plan', 'violet'],
-  ['analytics', 'Analytics agent', 'Tracking and goals', 'green']];
-add({ title: 'One description in, a complete online presence out',
+// 3. Flow
+const flow = [['idea', 'Idea review', 'Verdict, names, questions; decides what to build', 'amber'], ['website', 'Website agent', 'Writes copy, builds the themed page', 'indigo'],
+  ['image', 'Image agent', 'Owner photos, Unsplash, Pexels, one per service', 'sky'], ['marketing', 'Marketing agent', 'Audience, channels, weekly plan', 'violet'],
+  ['analytics', 'Audit agent', 'SEO and accessibility checks', 'green']];
+add({ title: 'One idea in, a complete online presence out',
   els: [
     ...flow.flatMap(([ic, h, b, col], i) => { const x = 0.6 + i * 2.5; return [card(x, 1.55, 2.2, 2.5), icon(ic, x + 0.25, 1.8, 0.6, col),
       T(x + 0.25, 2.55, 1.8, 0.4, h, { size: 17, bold: true }), T(x + 0.25, 2.98, 1.8, 0.95, b, { size: 13, color: 'muted' }),
       ...(i < flow.length - 1 ? [{ t: 'arrow', x1: x + 2.22, y1: 2.8, x2: x + 2.48, y2: 2.8 }] : [])]; }),
-    T(0.6, 4.4, 12, 0.4, 'Then the owner can:', { size: 16, color: 'muted' }),
-    ...[['link', 'Publish', 'One click to a public link, with photo credits and SEO tags'], ['tag', 'Run campaigns', 'AI copy for every channel, posters, QR codes, a website banner'],
-      ['server', 'Self-host', 'Run the site on their own Docker machine for a set time']]
-      .flatMap(([ic, h, b], i) => { const x = 0.6 + i * 4.1; return [icon(ic, x, 4.95, 0.5, 'violet'), T(x + 0.7, 4.93, 3.2, 0.4, h, { size: 17, bold: true }), T(x + 0.7, 5.35, 3.2, 0.9, b, { size: 14, color: 'muted' })]; })
+    T(0.6, 4.4, 12, 0.4, 'Every site then has:', { size: 16, color: 'muted' }),
+    ...[['chat', 'Its own backend', 'An assistant that knows the menu, prices and hours, plus a working enquiry form'], ['tag', 'Campaigns', 'AI copy for every channel, posters, QR codes, a website banner'],
+      ['server', 'A home on your server', 'Deployed to the owner\'s Docker machine after every build']]
+      .flatMap(([ic, h, b], i) => { const x = 0.6 + i * 4.1; return [icon(ic, x, 4.95, 0.5, 'indigo'), T(x + 0.7, 4.93, 3.2, 0.4, h, { size: 17, bold: true }), T(x + 0.7, 5.35, 3.2, 0.9, b, { size: 14, color: 'muted' })]; })
   ],
-  notes: 'A coordinator runs the four stages in order over one shared, versioned context document, so each agent builds on the previous one.' });
+  notes: 'A portfolio idea skips the marketing agent; a harmful idea builds nothing. A coordinator runs the stages over one shared, versioned context document.' });
 
 // 4. Architecture
 const box = (x, y, w, h, title, sub, col = 'surface') => [card(x, y, w, h, col), T(x + 0.2, y + 0.15, w - 0.4, 0.35, title, { size: 15, bold: true }), T(x + 0.2, y + 0.52, w - 0.4, h - 0.6, sub, { size: 12, color: 'muted' })];
 add({ title: 'Architecture',
   els: [
-    ...box(0.6, 1.5, 2.6, 1.3, 'React app (Vite)', 'Dashboard, live pipeline, campaigns, deploy'),
+    ...box(0.6, 1.5, 2.6, 1.3, 'React app (Vite)', 'Ideas, sites, assistant, campaigns, deploy'),
     { t: 'arrow', x1: 3.25, y1: 2.15, x2: 3.85, y2: 2.15 },
-    ...box(3.9, 1.5, 2.8, 1.3, 'Express API', 'JWT auth, ownership checks, rate limits'),
+    ...box(3.9, 1.5, 2.8, 1.3, 'Express API', 'JWT, rate limits, public /api/kit for sites'),
     { t: 'arrow', x1: 6.75, y1: 2.15, x2: 7.35, y2: 2.15 },
-    ...box(7.4, 1.5, 5.3, 1.3, 'Agent coordinator', 'Runs 4 stages in order, records every stage run, resumes interrupted runs after a restart'),
-    ...['Website', 'Image', 'Marketing', 'Analytics'].flatMap((n, i) => [card(7.4 + i * 1.35, 3.1, 1.25, 0.6, 'surface'), T(7.4 + i * 1.35, 3.27, 1.25, 0.3, n, { size: 13, bold: true, align: 'center' })]),
+    ...box(7.4, 1.5, 5.3, 1.3, 'Idea worker + build coordinator', 'Idea queue with leases; 2 builds at once, rest queued; skips stages the idea doesn\'t need; resumes after a restart'),
+    ...['Website', 'Image', 'Marketing', 'Audit'].flatMap((n, i) => [card(7.4 + i * 1.35, 3.1, 1.25, 0.6, 'surface'), T(7.4 + i * 1.35, 3.27, 1.25, 0.3, n, { size: 13, bold: true, align: 'center' })]),
     { t: 'arrow', x1: 10.05, y1: 3.75, x2: 10.05, y2: 4.25 },
-    ...box(7.4, 4.3, 5.3, 1.25, 'Shared context (MongoDB)', 'One versioned document per site with locks: business details, copy, images, plan'),
-    ...box(3.9, 3.1, 2.8, 1.25, 'Groq LLM', 'JSON mode, schema check, retry with backoff, labelled fallback'),
-    ...box(3.9, 4.6, 2.8, 1.2, 'Image sources', 'Owner uploads, Pexels, Unsplash, curated stock'),
+    ...box(7.4, 4.3, 5.3, 1.25, 'Shared context (MongoDB)', 'One versioned document per site: business details, copy, images, plan, what to build'),
+    ...box(3.9, 3.1, 2.8, 1.25, 'Groq LLM', 'JSON mode, schema check, retry, budgets, circuit breaker'),
+    ...box(3.9, 4.6, 2.8, 1.2, 'Site kit', 'Assistant, menu and form inlined into every page'),
     { t: 'arrow', x1: 7.35, y1: 3.4, x2: 6.75, y2: 3.6 },
-    ...box(0.6, 3.1, 2.6, 2.7, 'Hosting', 'Render (free web service)\nMongoDB Atlas M0\nSelf-hosted runner: Docker + Cloudflare tunnel on any PC'),
-    T(0.6, 6.1, 12, 0.5, 'MongoDB also works as the deploy job queue: the runner claims a job atomically and never sees the database password.', { size: 14, color: 'muted' })
+    ...box(0.6, 3.1, 2.6, 2.7, 'Hosting', 'Render (free) + MongoDB Atlas M0\nRunner: a Docker container on the spare PC\nMCP server for Claude'),
+    T(0.6, 6.1, 12, 0.5, 'MongoDB is also the job queue for idea reviews and deploys: work is claimed atomically, so it survives restarts.', { size: 14, color: 'muted' })
   ],
-  notes: 'Key design choice: agents do not talk to each other directly. They read and write one shared context with a version number and a lock, so a stage can be retried or resumed without corrupting the others.' });
+  notes: 'Agents never call each other. They read and write one shared context, so any stage can be retried or skipped. The runner never sees the database password.' });
 
-// 5. Input
-add({ section: 'Product walkthrough', title: 'The owner describes the business once',
-  els: [shotFrame('03-new-site.png', 0.6, 1.4, 7.6, 5.3, 'left'),
-    bullets(8.7, 1.5, 4.0, 4.8, ['Plain-language form: name, industry, what you do, audience, area, services, tone',
-      'Optional: upload your own photos; they always win over stock',
-      'No prompts to write: the agents turn this into structured instructions'])],
-  notes: 'Everything later is grounded in these fields. The prompts forbid inventing prices, awards or testimonials.' });
+// 5. Ideas
+add({ section: 'Product walkthrough', title: 'Ideas first: reviewed before anything is built',
+  els: [shotFrame('v-idea.png', 0.6, 1.4, 7.6, 5.3, 'left'),
+    bullets(8.7, 1.5, 4.0, 5.0, ['Reviewed in the background (a MongoDB queue); the owner can leave the page',
+      'Verdict: business, website only, needs info or rejected; harmful ideas never reach the AI',
+      'Name ideas, recommendations, risks, and questions whose answers re-run the review',
+      'Builds only what the verdict needs: this portfolio skips the marketing plan'])],
+  notes: 'The review is one LLM call with a small prompt: the idea, the owner\'s answers and the output shape. If the AI is down, a rules-only review is shown and labelled.' });
 
 // 6. Pipeline
 add({ title: 'Every agent works in the open',
   els: [shotFrame('04-site-pipeline.png', 0.6, 1.4, 7.6, 5.3, 'left'),
     bullets(8.7, 1.5, 4.0, 4.8, ['Live status per agent, with real timings',
-      'Badges show whether copy is AI-written or a safe template fallback',
-      'If the server restarts mid-build, the run resumes where it stopped',
-      'Preview the site right here, then publish with one click'])],
+      'Badges show whether copy is AI-written or a labelled template fallback',
+      'Two builds run at once; the rest wait in a queue that shows their place',
+      'An interrupted build resumes after a restart'])],
   notes: 'Honesty in the UI: when the free LLM tier rate-limits, we show "template" rather than pretending.' });
 
-// 7. Website
-add({ title: 'A real website, written for this business',
-  els: [shotFrame('13-public-site-banner.png', 0.6, 1.4, 7.6, 5.3, 'left'),
-    bullets(8.7, 1.5, 4.0, 4.8, ['Headline, services and about text written from the owner\'s details',
-      'Relevant photos with credits; SEO title, description and keywords',
-      'Mobile-friendly layout and a contact section',
-      'Here with a live festival offer banner from a campaign'])],
-  notes: 'Point at the banner: it comes from the Campaigns feature and disappears after the offer end date.' });
+// 7. Themes
+add({ title: 'Each industry gets its own look',
+  els: [shotFrame('th-gym.png', 0.6, 1.45, 3.95, 2.6), shotFrame('th-bakery.png', 4.7, 1.45, 3.95, 2.6), shotFrame('th-clinic.png', 8.8, 1.45, 3.95, 2.6),
+    T(0.6, 4.2, 3.95, 0.3, 'Gym: bold, orange and lime', { size: 13, color: 'muted' }),
+    T(4.7, 4.2, 3.95, 0.3, 'Bakery: berry, serif headings', { size: 13, color: 'muted' }),
+    T(8.8, 4.2, 3.95, 0.3, 'Clinic: calm teal', { size: 13, color: 'muted' }),
+    bullets(0.6, 4.85, 12.1, 1.9, ['10 themes (food, bakery, health, fitness, education, photography, beauty, trades, retail, professional): fonts, colours, shapes and layout',
+      'Built when the page is served, so sites made earlier get the new design too; the chat button and offer banner use the site\'s colour',
+      'Each service card gets its own photo, searched by the service\'s name'], 15)],
+  notes: 'Same HTML structure for every site, so the image agent, the audit and the site kit keep working; only the stylesheet changes.' });
 
-// 8. Marketing
+// 8. Assistant (visitor)
+add({ title: 'Each site has its own assistant',
+  els: [shotFrame('v-chat.png', 0.6, 1.4, 7.6, 5.3, 'left'),
+    ...[['check', 'Rules first', 'Hours, location, menu, prices, offers, FAQs: about 1 ms, no AI'],
+      ['brain', 'Then memory', 'An AI answer asked twice is reused for free'],
+      ['chat', 'Then the AI', 'Only with the site\'s facts (about 300 tokens); never invents prices'],
+      ['shield', 'Then a safe fallback', 'Offers the call-back form; the enquiry reaches the owner']]
+      .flatMap(([ic, h, b], i) => { const y = 1.5 + i * 1.25; return [icon(ic, 8.7, y, 0.5, i === 2 ? 'violet' : 'indigo'), T(9.4, y - 0.03, 3.4, 0.38, h, { size: 16, bold: true }), T(9.4, y + 0.38, 3.4, 0.75, b, { size: 13, color: 'muted' })]; }),
+    T(8.7, 6.45, 4.1, 0.4, 'Live test: 7 of 8 questions answered by rules', { size: 13, color: 'amber', bold: true })],
+  notes: 'The rules are deliberately narrow: "refund if delivery is late" mentions delivery but has words the rules don\'t know, so it goes to the AI first.' });
+
+// 9. Assistant (owner)
+add({ title: 'The owner sees what customers ask',
+  els: [shotFrame('v-assistant.png', 0.6, 1.4, 7.6, 5.3, 'left'),
+    bullets(8.7, 1.5, 4.0, 5.0, ['Today\'s questions and how many were answered without the AI',
+      'Questions nobody could answer: one click turns them into an FAQ',
+      'Answers the assistant learned: approve or delete them',
+      'Enquiries from the form and the chat, with a "mark done"',
+      'Facts, menu and prices in one place; changing them drops stale learned answers'])],
+  notes: 'This turns the assistant into a feedback loop: the gaps list tells the owner what to add to the site.' });
+
+// 10. Marketing
 add({ title: 'A marketing plan the owner can act on',
   els: [shotFrame('05-marketing.png', 0.6, 1.4, 7.6, 5.3, 'left'),
     bullets(8.7, 1.5, 4.0, 4.8, ['Target audience and the channels that fit it',
       'Content ideas and a week-by-week plan',
-      'Metrics to watch, tied to the analytics setup',
+      'Metrics to watch, tied to the audit',
       'Edit the business details and rebuild: every agent re-runs on the new context'])],
-  notes: 'The plan is generated from the same shared context as the site, so it talks about the same services and area.' });
+  notes: 'The plan comes from the same shared context as the site, so it talks about the same services and area.' });
 
-// 9. Campaigns
+// 11. Campaigns
 add({ section: 'Promotions', title: 'Campaigns: the owner\'s real offer, on every channel',
   els: [shotFrame('06-campaigns.png', 0.6, 1.4, 7.6, 5.3, 'left'),
     bullets(8.7, 1.5, 4.0, 5.0, ['Pick a type: festival, discount, launch, weekend special, grand opening',
@@ -177,8 +204,7 @@ add({ section: 'Promotions', title: 'Campaigns: the owner\'s real offer, on ever
       'Show it as a banner on the live site until the end date'])],
   notes: 'This is where the product goes past "a website": recurring marketing work, done in a minute.' });
 
-// 10. Posters
-const pW = 2.75;
+// 12. Posters
 add({ title: 'Posters designed for each format, ready to post',
   els: [
     shotFrame('poster-post.png', 0.6, 1.4, 3.6, 3.6),
@@ -195,24 +221,67 @@ add({ title: 'Posters designed for each format, ready to post',
   ],
   notes: 'Why not an image model? They garble text and numbers. A wrong price on a poster is worse than no poster.' });
 
-// 11. Deploy
-add({ section: 'Self-hosting', title: 'Deploy to your own machine, for as long as you need',
+// 13. Deploy
+add({ section: 'Self-hosting', title: 'New sites go live on the owner\'s own Docker server',
   els: [shotFrame('c10-deploy.png', 0.6, 1.4, 7.6, 5.3, 'left'),
-    ...[['server', 'Connect any Docker machine', 'A spare PC, a VPS, a Raspberry Pi. One command, one token.'],
-      ['shield', 'Locked-down container', 'nginx, read-only, 64 MB, quarter CPU, no capabilities, localhost only'],
+    ...[['server', 'Automatic after every build', 'If the owner\'s server is online and has room; a rebuild replaces the running copy'],
+      ['shield', 'The runner is a container too', 'Restarts with Docker; sites on a private network, no host ports, 64 MB, read-only'],
       ['link', 'Public HTTPS, no port forwarding', 'Cloudflare quick tunnel gives a link in about 20 seconds'],
-      ['clock', 'Switches itself off', '15 min to 2 h, or Stop now. Expiry is enforced by the API and the runner']]
-      .flatMap(([ic, h, b], i) => { const y = 1.5 + i * 1.3; return [icon(ic, 8.7, y, 0.5, 'violet'), T(9.4, y - 0.03, 3.4, 0.38, h, { size: 16, bold: true }), T(9.4, y + 0.38, 3.4, 0.8, b, { size: 13, color: 'muted' })]; })],
-  notes: 'Shown live from my spare PC: the Render app queues the job in MongoDB, the runner at home claims it, starts a container and a tunnel, and reports the URL back. Nothing is left running after the demo.' });
+      ['clock', 'Switches itself off', 'Time limit enforced by the API and the runner, plus an orphan sweep']]
+      .flatMap(([ic, h, b], i) => { const y = 1.5 + i * 1.3; return [icon(ic, 8.7, y, 0.5, 'indigo'), T(9.4, y - 0.03, 3.4, 0.38, h, { size: 16, bold: true }), T(9.4, y + 0.38, 3.4, 0.8, b, { size: 13, color: 'muted' })]; })],
+  notes: 'Shown live from my spare PC. The deployed copy keeps its backend: its chat and form call the toolkit API, which is rate-limited.' });
 
-// 12. Control
-add({ section: 'Quality and engineering', title: 'The owner stays in control',
+// 14. Limits
+add({ section: 'Quality and engineering', title: 'One busy site can\'t take the server down',
+  els: [{ t: 'table', x: 0.6, y: 1.45, w: 12.1, colW: [3.6, 4.6, 3.9], rows: [['Where', 'Limit', 'Over the limit'],
+    ['Each visitor, per site', '30 questions / 5 min, 5 enquiries / hour', '429 "wait a minute"'],
+    ['Each site', '40 questions / min, 80 AI answers / day', 'Rules and memory only'],
+    ['Whole server', '1,500 AI answers / day', 'Rules and memory only'],
+    ['AI failing', '3 failures in a row', 'AI skipped for 60 s'],
+    ['Public pages', '120 / min per visitor, 15 s cache', 'Most visits served from cache'],
+    ['Ideas and builds', '3 open ideas per user, 2 builds at once', 'Queued, place shown'],
+    ['Self-hosted sites', '4 per runner, 64 MB, ¼ CPU, time limit', 'Queued or stopped']] },
+    T(0.6, 5.85, 12.1, 0.8, 'Bottlenecks in the order they bite: the LLM rate limit, one Node process, Render\'s free tier sleeping, the M0 database, stock photo APIs. Each has a mitigation in docs/ARCHITECTURE-v3.md.', { size: 14, color: 'muted' })],
+  notes: 'Also found a real bug here: behind Render\'s proxy every visitor looked like the same IP, so they shared one limit. Fixed with trust proxy.' });
+
+// 15. Context and memory
+add({ title: 'Context and memory engineering',
+  els: [
+    T(0.6, 1.35, 5.95, 0.45, 'Context: the least the model needs to be right', { size: 18, bold: true, color: 'indigo' }),
+    bullets(0.6, 1.95, 5.95, 4.6, ['Each call gets only its slice: the idea review sees the idea and the answers; the assistant sees the site\'s facts',
+      'A compact knowledge pack per site: about 300 tokens, capped at 1,500, cached 60 s',
+      'JSON output with required keys checked; a missing key is a failure, not a guess',
+      'Chat context: last 4 exchanges plus a topic list, so a long chat costs the same as a short one',
+      'Different budgets: a build may wait 30 s for a rate limit, a chat answer gives up after 12 s'], 15),
+    T(6.75, 1.35, 5.95, 0.45, 'Memory: cheaper the more it is used', { size: 18, bold: true, color: 'violet' }),
+    bullets(6.75, 1.95, 5.95, 4.6, ['Working: the current chat, 30 min, in memory',
+      'Episodic: the last 100 questions and how each was answered',
+      'Semantic: AI answers promoted after the same question comes twice (word-set match, no embeddings yet)',
+      'Gaps: unanswered questions for the owner to fill',
+      'Invalidation: when facts change, unapproved learned answers are dropped'], 15)],
+  notes: 'Promotion means cost and latency fall as a site gets more traffic. Next step: embeddings for paraphrases.' });
+
+// 16. MCP
+add({ title: 'MCP: drive the toolkit from Claude',
+  els: [
+    ...[['idea', 'analyze_idea', 'Review an idea and wait for the verdict'], ['check', 'answer_idea_questions', 'Answer the review\'s questions'],
+      ['website', 'build_from_idea', 'Build only the parts the idea needs'], ['link', 'publish_site', 'Publish and return the public link'],
+      ['edit', 'update_site_facts', 'Hours, menu, prices, FAQs'], ['tag', 'create_campaign', 'Campaign copy, optional site banner'],
+      ['chat', 'ask_site_assistant', 'Ask as a visitor would'], ['analytics', 'site_insights', 'Questions, gaps, enquiries']]
+      .flatMap(([ic, h, b], i) => { const x = 0.6 + (i % 2) * 3.55, y = 1.45 + Math.floor(i / 2) * 1.25; return [icon(ic, x, y, 0.45, 'indigo'), T(x + 0.6, y - 0.02, 2.9, 0.35, h, { size: 14, bold: true }), T(x + 0.6, y + 0.36, 2.9, 0.7, b, { size: 12, color: 'muted' })]; }),
+    card(8.0, 1.45, 4.7, 3.7), T(8.3, 1.7, 4.1, 0.4, 'Example in Claude Desktop', { size: 16, bold: true }),
+    T(8.3, 2.25, 4.1, 2.3, '"Review this idea: a tiffin service for students near JNTU, Hyderabad. Pick the best name, build it, set lunch hours 12 to 3, and tell me what visitors asked today."', { size: 14, color: 'muted' }),
+    T(8.3, 4.05, 4.1, 0.9, '12 tools over stdio. It calls the same REST API, so every limit and ownership check still applies.', { size: 13 })],
+  notes: 'The MCP server is a thin client: no extra permissions, no database access. Tested with an MCP client: tools list, a real idea review, and the error path.' });
+
+// 17. Control
+add({ title: 'The owner stays in control',
   els: [shotFrame('c09-business.png', 0.6, 1.4, 5.9, 4.6), shotFrame('c08-audit.png', 6.8, 1.4, 5.9, 4.6),
     T(0.6, 6.15, 5.9, 0.6, 'Edit the business details any time; save rebuilds the site and plan, and a published site stays published.', { size: 14, color: 'muted' }),
     T(6.8, 6.15, 5.9, 0.6, 'Every site gets an automatic SEO and accessibility audit with concrete fixes.', { size: 14, color: 'muted' })],
-  notes: 'Context editing bumps the context version and resets the workflow; stale stage results from the previous run are ignored by run start time.' });
+  notes: 'Context editing bumps the context version and resets the workflow; stale stage results from the previous run are ignored.' });
 
-// 13. Results
+// 18. Results
 add({ title: 'Measured on 30 real businesses, not just demoed',
   els: [
     ...[['100%', 'workflows completed, all 4 agents'], ['93%', 'websites with AI-written copy'], ['90%', 'passed every quality check'], ['$0.0001', 'LLM cost per website']]
@@ -220,47 +289,47 @@ add({ title: 'Measured on 30 real businesses, not just demoed',
     { t: 'chart', x: 6.5, y: 1.35, w: 6.2, h: 4.6, title: 'Quality checks passed (%)',
       labels: ['Specific headline', '3+ services', 'SEO description', 'SEO keywords', 'Names the business', 'No placeholders', 'No fake testimonials'],
       values: [93.3, 100, 96.7, 100, 100, 100, 100] },
-    T(0.6, 6.4, 12.1, 0.4, 'Real run on the Groq free tier: 156 LLM calls, 38 recovered by retry, 12 fell back to a labelled template. p50 85 s per site, mostly rate-limit waits.', { size: 13, color: 'muted' })
+    T(0.6, 6.4, 12.1, 0.4, 'Real run on the Groq free tier: 156 LLM calls, 38 recovered by retry, 12 fell back to a labelled template. Plus 24 offline tests for the assistant rules and idea triage.', { size: 13, color: 'muted' })
   ],
-  notes: 'Be honest about the 67% marketing-plan rate on the free tier: the other third got the labelled starter plan because of rate limits, which a paid key removes.' });
+  notes: 'Be honest about the 67% marketing-plan rate on the free tier: the rest got the labelled starter plan because of rate limits, which a paid key removes.' });
 
-// 14. Reliability
+// 19. Reliability
 add({ title: 'Built to fail gracefully',
   els: [...[['check', 'Structured output', 'JSON mode, required keys checked, retry with backoff, then a clearly labelled fallback'],
-    ['clock', 'Resumable runs', 'Every stage run is stored; an interrupted build resumes after a restart'],
-    ['shield', 'Safe by default', 'Ownership check on every route, rate limits, secrets only in env vars, runner tokens stored hashed'],
-    ['website', 'No made-up facts', 'Prompts forbid invented prices, awards and testimonials; checked by the eval'],
+    ['clock', 'Resumable work', 'Builds resume after a restart; idea reviews are re-claimed when their lease runs out'],
+    ['chat', 'Keeps answering', 'If the AI is down or over budget, the assistant answers from rules and memory'],
+    ['website', 'No made-up facts', 'Prompts forbid invented prices and testimonials; an item without a price gets "please call"'],
     ['analytics', 'Measured', 'Eval harness with a mock LLM for CI and a real run for numbers; live /api/metrics'],
-    ['server', 'Bounded self-hosting', 'Max 3 sites per runner, time limits, orphan cleanup, per-runner isolation']]
+    ['shield', 'Safe by default', 'Ownership checks, rate limits, honeypot on forms, harmful ideas rejected by rules, runner tokens hashed']]
     .flatMap(([ic, h, b], i) => { const x = 0.6 + (i % 3) * 4.1, y = 1.5 + Math.floor(i / 3) * 2.55; return [card(x, y, 3.8, 2.25), icon(ic, x + 0.3, y + 0.3, 0.5, 'indigo'), T(x + 0.3, y + 0.95, 3.2, 0.4, h, { size: 17, bold: true }), T(x + 0.3, y + 1.38, 3.2, 0.8, b, { size: 13, color: 'muted' })]; })],
-  notes: 'Story to tell: a real bug found in testing. Two runners on one PC cleaned up each other\'s containers; fixed by tagging containers with a per-runner id.' });
+  notes: 'Story to tell: two runners on one PC cleaned up each other\'s containers; fixed by tagging containers with a per-runner id.' });
 
-// 15. Stack and cost
+// 20. Stack and cost
 add({ title: 'Runs on free tiers',
-  els: [{ t: 'table', x: 0.6, y: 1.45, w: 7.4, rows: [['Layer', 'Choice'], ['Frontend', 'React 19 + Vite, served by Express'], ['API', 'Node.js, Express, JWT'],
-    ['Database', 'MongoDB Atlas M0 (also the deploy queue)'], ['LLM', 'Groq, qwen3.8-27b, JSON mode'], ['Images', 'Owner uploads, Pexels, Unsplash, stock'],
-    ['Hosting', 'Render free web service, auto-deploy from Git'], ['Self-hosting', 'Docker + Cloudflare quick tunnel']] },
+  els: [{ t: 'table', x: 0.6, y: 1.45, w: 7.4, colW: [1.9, 5.5], rows: [['Layer', 'Choice'], ['Frontend', 'React 19 + Vite, served by Express'], ['API', 'Node.js, Express, JWT'],
+    ['Database', 'MongoDB Atlas M0 (also the job queue)'], ['LLM', 'Groq, qwen3.8-27b, JSON mode'], ['Assistant', 'Rules, then memory, then the LLM'], ['Images', 'Owner uploads, Unsplash, Pexels, stock'],
+    ['Hosting', 'Render free web service, auto-deploy from Git'], ['Self-hosting', 'Docker runner + Cloudflare quick tunnel'], ['Integrations', 'MCP server, 12 tools']] },
     card(8.5, 1.45, 4.2, 4.85), T(8.85, 1.8, 3.5, 1.0, '₹0', { size: 60, bold: true, color: 'green' }),
     T(8.85, 2.95, 3.5, 0.5, 'per month to run the demo', { size: 17, bold: true }),
-    T(8.85, 3.5, 3.5, 2.6, 'About $0.0001 of LLM tokens per website at list price. The free-tier limits cost time (rate limits), not money; a paid key brings a build under 15 seconds.', { size: 14, color: 'muted' })],
-  notes: 'If asked about scale: move generation to a job queue with workers, cache images, and a paid LLM key.' });
+    T(8.85, 3.5, 3.5, 2.6, 'About $0.0001 of LLM tokens per website. Most assistant answers cost nothing at all (rules and memory). The free tiers cost time, not money.', { size: 14, color: 'muted' })],
+  notes: 'If asked about scale: Redis-backed queues and rate limits for more than one server, a paid LLM key, cached images.' });
 
-// 16. Next
+// 21. Next
 add({ section: 'Close', title: 'What I would build next',
-  els: [...[['Booking and orders', 'Table bookings, appointment slots and WhatsApp orders straight from the site'],
-    ['Scheduled posting', 'Publish campaign posts to Instagram and Google Business on the suggested day'],
-    ['Local languages', 'Telugu and Hindi versions of the site and campaigns'],
-    ['Learning from results', 'Use campaign visit counts to pick headlines that work'],
-    ['Custom domains', 'Owner\'s own domain with automatic HTTPS'],
-    ['Team accounts', 'Several outlets or staff under one business']]
+  els: [...[['Booking and orders', 'Table bookings, appointment slots and orders straight from the site and the assistant'],
+    ['WhatsApp channel', 'The same rules, memory and AI pipeline answering on WhatsApp'],
+    ['Embeddings for memory', 'Match paraphrased questions, and search longer menus and FAQs'],
+    ['Owner notifications', 'New enquiries and a weekly "questions you should answer" digest'],
+    ['Local languages', 'Telugu and Hindi versions of the site, the assistant and campaigns'],
+    ['Scale out', 'Redis queues and rate limits for several server instances']]
     .flatMap(([h, b], i) => { const x = 0.6 + (i % 2) * 6.15, y = 1.5 + Math.floor(i / 2) * 1.6; return [card(x, y, 5.95, 1.35), T(x + 0.3, y + 0.22, 5.3, 0.4, h, { size: 18, bold: true }), T(x + 0.3, y + 0.67, 5.3, 0.6, b, { size: 14, color: 'muted' })]; })],
-  notes: 'Pick the next step by what owners ask for most; booking is the obvious one for restaurants and clinics.' });
+  notes: 'Pick the next step by what owners ask for: the assistant\'s gaps list already shows it.' });
 
-// 17. Close
+// 22. Close
 add({ layout: 'Title', title: 'Try it',
   body: 'ai-business-toolkit.onrender.com\nDemo login: demo@aitoolkit.test\nCode: github.com/sai-vidith/AI-tool-kit',
   els: [{ t: 'logo', x: 0.7, y: 1.2, s: 0.65 }, shotFrame('poster-a4.png', 8.6, 0.8, 4.1, 5.9)],
-  notes: 'Leave the live site open on the demo account; the Royal Biryani House and Sunrise Physiotherapy sites are ready to show.' });
+  notes: 'Leave the live site open on the demo account: Royal Biryani House (assistant with menu and prices), MoveWell (deployed on the spare PC), GachiBakes (bakery theme).' });
 
 // ---------- render to pptx ----------
 const iconPngs = JSON.parse(fs.readFileSync(path.join(PREV, 'icons.json'), 'utf8'));
@@ -291,7 +360,7 @@ for (const s of slides) {
       catAxisLabelColor: HEX.muted, valAxisLabelColor: HEX.muted, catAxisLabelFontSize: 12, valAxisLabelFontSize: 10, catAxisLabelFontFace: '+mn-lt', valAxisLabelFontFace: '+mn-lt',
       valAxisMinVal: 0, valAxisMaxVal: 100, valGridLine: { color: HEX.line, size: 0.5 }, catGridLine: { style: 'none' }, showLegend: false, catAxisOrientation: 'maxMin', barGapWidthPct: 60, objectName: name });
     else if (e.t === 'table') sl.addTable(e.rows.map((r, ri) => r.map(c => ({ text: c, options: { bold: ri === 0 || undefined, color: ri === 0 ? SC.text : SC.text, fill: { color: ri === 0 ? SC.indigo : (ri % 2 ? SC.surface : SC.bg) } } }))),
-      { x: e.x, y: e.y, w: e.w, colW: [1.9, e.w - 1.9], fontSize: 14, rowH: 0.52, border: { type: 'solid', pt: 0.5, color: HEX.line }, valign: 'middle', margin: [0, 8, 0, 8], objectName: name });
+      { x: e.x, y: e.y, w: e.w, colW: e.colW || [1.9, e.w - 1.9], fontSize: 14, rowH: 0.46, border: { type: 'solid', pt: 0.5, color: HEX.line }, valign: 'middle', margin: [0, 8, 0, 8], objectName: name });
   });
   if (s.notes) sl.addNotes(s.notes);
 }
@@ -318,8 +387,8 @@ const pages = slides.map((s, n) => {
       e.labels.forEach((l, i) => { const y = e.y + 0.5 + i * rh; tx(e.x, y + rh * 0.25, 1.9, rh, l, `font-size:12pt;color:${hex('muted')};text-align:right`);
         parts.push(`<div style="position:absolute;left:${px(e.x + 2.0)};top:${px(y + rh * 0.2)};width:${px((e.w - 2.6) * e.values[i] / 100)};height:${px(rh * 0.6)};background:${hex('indigo')}"></div>`);
         tx(e.x + 2.05 + (e.w - 2.6) * e.values[i] / 100, y + rh * 0.25, 0.6, rh, e.values[i].toFixed(1), 'font-size:11pt'); }); }
-    else if (e.t === 'table') e.rows.forEach((r, ri) => r.forEach((c, ci) => { const x = e.x + (ci ? 1.9 : 0), w = ci ? e.w - 1.9 : 1.9;
-      parts.push(`<div class="t" style="left:${px(x)};top:${px(e.y + ri * 0.52)};width:${px(w)};height:${px(0.52)};box-sizing:border-box;padding:0 8pt;display:flex;align-items:center;font-size:14pt;font-weight:${ri ? 400 : 700};background:${ri === 0 ? hex('indigo') : ri % 2 ? hex('surface') : hex('bg')};border:0.5pt solid ${hex('line')}">${esc(c)}</div>`); }));
+    else if (e.t === 'table') e.rows.forEach((r, ri) => r.forEach((c, ci) => { const cw = e.colW || [1.9, e.w - 1.9]; const x = e.x + cw.slice(0, ci).reduce((m, v) => m + v, 0), w = cw[ci];
+      parts.push(`<div class="t" style="left:${px(x)};top:${px(e.y + ri * 0.46)};width:${px(w)};height:${px(0.46)};box-sizing:border-box;padding:0 8pt;display:flex;align-items:center;font-size:14pt;font-weight:${ri ? 400 : 700};background:${ri === 0 ? hex('indigo') : ri % 2 ? hex('surface') : hex('bg')};border:0.5pt solid ${hex('line')}">${esc(c)}</div>`); }));
   }
   return `<section style="position:relative;width:1280px;height:720px;background:${hex('bg')};overflow:hidden">${parts.join('')}</section>`;
 });
