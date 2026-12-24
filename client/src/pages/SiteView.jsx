@@ -13,7 +13,7 @@ function useToast() {
   return [msg, show];
 }
 
-function MarketingPlan({ m }) {
+export function MarketingPlan({ m }) {
   if (!m) return <p className="muted">The marketing agent has not finished yet.</p>;
   return (
     <div className="kv">
@@ -55,7 +55,7 @@ function MarketingPlan({ m }) {
   );
 }
 
-function Audit({ a }) {
+export function Audit({ a }) {
   if (!a) return <p className="muted">The analytics agent has not finished yet.</p>;
   const scores = [['SEO', a.seoScore], ['Accessibility', a.accessibilityScore], ['Best practices', a.bestPracticesScore]];
   const c = a.checks || {};
@@ -88,7 +88,7 @@ const FIELDS = [
   ['description', 'What the business does', 'textarea'], ['targetAudience', 'Customers', 'input'],
   ['keyServices', 'Services or products (comma separated)', 'input'], ['tone', 'Tone', 'input']
 ];
-function ContextPanel({ d, onSave }) {
+export function ContextPanel({ d, onSave }) {
   const bc = d?.businessContext || {};
   const initial = () => Object.fromEntries(FIELDS.map(([k]) => [k, Array.isArray(bc[k]) ? bc[k].join(', ') : (bc[k] || '')]));
   const [editing, setEditing] = useState(false);
@@ -106,7 +106,7 @@ function ContextPanel({ d, onSave }) {
         <div>
           <div className="h-sm">Shared context</div>
           <p className="dim" style={{ fontSize: 13, margin: '4px 0 0' }}>
-            Stored once in MongoDB and read by all four agents. Version {d?.version ?? 1}{d?.updatedAt ? `, updated ${new Date(d.updatedAt).toLocaleString()}` : ''}.
+            Stored once in MongoDB and read by every agent. Version {d?.version ?? 1}{d?.updatedAt ? `, updated ${new Date(d.updatedAt).toLocaleString()}` : ''}.
           </p>
         </div>
         {!editing && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>Edit details</button>}
@@ -121,7 +121,7 @@ function ContextPanel({ d, onSave }) {
                 : <input id={`c-${k}`} className="input" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} required={k === 'name'} />}
             </div>
           ))}
-          <p className="dim" style={{ fontSize: 13, margin: "16px 0" }}>Saving updates the context and reruns all four agents on the new details. The share link stays the same.</p>
+          <p className="dim" style={{ fontSize: 13, margin: "16px 0" }}>Saving updates the context and rebuilds every part on the new details. The share link stays the same.</p>
           <div className="row">
             <button className="btn btn-grad btn-sm" disabled={saving}>{saving ? 'Saving' : 'Save and rebuild'}</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setEditing(false); setF(initial()); }}>Cancel</button>

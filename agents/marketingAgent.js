@@ -136,26 +136,25 @@ class MarketingAgent {
   async performSEOAnalysis(context) {
     try {
       const businessContext = context.businessContext;
-      const websiteContent = context.websiteAgent.generatedContent;
-      
-      // Analyze keywords
+      // v4: marketing runs in parallel with the website, so the page may not exist yet.
+      // Keywords come from the business details alone; the page checks run only when there is
+      // a page (the audit stage checks the finished page either way).
+      const websiteContent = context.websiteAgent?.generatedContent;
+      const hasPage = !!websiteContent?.html;
       const keywords = await this.analyzeKeywords(businessContext);
-      
-      // Analyze content structure
-      const contentAnalysis = this.analyzeContent(websiteContent);
-      
-      // Generate SEO recommendations
-      const recommendations = this.generateSEORecommendations(contentAnalysis, keywords);
-      
-      // Calculate SEO score
-      const score = this.calculateSEOScore(contentAnalysis, keywords);
-      
+      const contentAnalysis = hasPage ? this.analyzeContent(websiteContent) : null;
+      const recommendations = hasPage
+        ? this.generateSEORecommendations(contentAnalysis, keywords)
+        : ['Page checks run in the audit once the website is built.'];
+      const score = hasPage ? this.calculateSEOScore(contentAnalysis, keywords) : null;
       return {
         score,
         recommendations,
         keywords,
         contentAnalysis,
-        competitorAnalysis: await this.performCompetitorAnalysis(businessContext),
+        pageChecked: hasPage,
+        // No made-up competitors: real ones need a search source (see docs/PRODUCT-PLAN.md)
+        competitorAnalysis: null,
         lastAnalyzed: new Date()
       };
     } catch (error) {
@@ -400,7 +399,7 @@ Use 3 channels and a 5-day weekly plan. Do not invent budgets, ROI figures, pric
     
     return {
       seoOptimizations: seoAnalysis.recommendations,
-      keywordTargets: seoAnalysis.keywords.slice(0, 5),
+      keywordTargets: (seoAnalysis.keywords || []).slice(0, 5),
       contentImprovements: [
         'Add keyword-rich headings',
         'Optimize image alt tags',

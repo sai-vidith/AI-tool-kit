@@ -5,7 +5,7 @@ const agentActivitySchema = new mongoose.Schema({
   agentId: {
     type: String,
     required: true,
-    enum: ['coordinator', 'website-generator', 'image-generator', 'marketing-agent', 'analytics-agent']
+    enum: ['coordinator', 'website-generator', 'image-generator', 'marketing-agent', 'analytics-agent', 'api-agent']
   },
   action: {
     type: String,
@@ -190,11 +190,21 @@ const websiteContextSchema = new mongoose.Schema({
     error: String
   },
   
+  // REST agent (v4): the business's own API (spec + key prefix; the key itself is hashed in SiteApi)
+  apiAgent: {
+    status: { type: String, enum: ['pending', 'generating', 'completed', 'failed'], default: 'pending' },
+    openapi: mongoose.Schema.Types.Mixed,
+    endpoints: [String],
+    lastProcessed: Date,
+    processingTime: Number,
+    error: String
+  },
+
   // Agent coordination and workflow
   workflow: {
     currentStage: {
       type: String,
-      enum: ['website-generation', 'image-generation', 'marketing-optimization', 'analytics-setup', 'completed', 'failed'],
+      enum: ['website-generation', 'image-generation', 'marketing-optimization', 'analytics-setup', 'api-setup', 'completed', 'failed'],
       default: 'website-generation'
     },
     status: {
@@ -203,6 +213,8 @@ const websiteContextSchema = new mongoose.Schema({
       default: 'pending'
     },
     completedStages: [String],
+    runningStages: [String],  // v4: stages run in parallel, so more than one can be running
+    failedStages: [String],   // v4: a failed stage blocks only the stages that need it
     skippedStages: [String], // not in this site's plan (e.g. no marketing plan for a website-only idea)
     queuedAt: Date,
     runStartedAt: Date, // stageRuns before this belong to an earlier build

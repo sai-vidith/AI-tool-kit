@@ -8,7 +8,7 @@ const enquirySchema = new mongoose.Schema({
   name: { type: String, maxlength: 100 },
   contact: { type: String, maxlength: 120 },   // email or phone
   message: { type: String, maxlength: 1500 },
-  via: { type: String, enum: ['form', 'assistant'], default: 'form' },
+  via: { type: String, enum: ['form', 'assistant', 'api'], default: 'form' },
   status: { type: String, enum: ['new', 'done'], default: 'new' }
 }, { timestamps: true });
 

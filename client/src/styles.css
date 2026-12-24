@@ -424,3 +424,23 @@ footer.foot .container { display: flex; justify-content: space-between; gap: 16p
 .menu-row .input, .faq-row .input { height: 40px; }
 .switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
 .switch input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+/* v4 workspace: one tab per business, a status dot per module */
+.ws-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
+.ws-tab { display: inline-flex; align-items: center; gap: 8px; max-width: 230px; height: 38px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 10px 10px 0 0; background: var(--bg-2); color: var(--muted); font-weight: 600; font-size: 13.5px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.ws-tab.active { background: var(--card); color: var(--text); box-shadow: 0 -2px 0 var(--brand) inset; }
+.ws-tab .ws-title { overflow: hidden; text-overflow: ellipsis; }
+.ws-tab .ws-x { margin-left: 2px; padding: 0 4px; border-radius: 6px; font-size: 16px; line-height: 1; color: var(--muted); }
+.ws-tab .ws-x:hover { background: var(--line); color: var(--text); }
+.ws-new { color: var(--brand-ink); background: transparent; border-style: dashed; }
+.ws-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); flex: none; }
+.ws-dot.done { background: #1f9d55; }
+.ws-dot.running { background: var(--brand-2); animation: ws-pulse 1s ease-in-out infinite; }
+.ws-dot.failed { background: #d6334a; }
+.ws-dot.blocked { background: #d99a06; }
+.ws-dot.idea { background: #6b7bd6; }
+@keyframes ws-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ws-dot.running { animation: none; } }
+.module-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.code { background: #10172a; color: #e6e9f2; padding: 12px 14px; border-radius: 10px; font-size: 12.5px; overflow-x: auto; white-space: pre; }

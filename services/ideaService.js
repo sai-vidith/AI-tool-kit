@@ -63,10 +63,10 @@ function detectLocation(text) {
 }
 
 const MODULES = {
-  business: { website: true, images: true, marketing: true, campaigns: true, assistant: true, audit: true },
-  'website-only': { website: true, images: true, marketing: false, campaigns: false, assistant: false, audit: true },
-  'needs-info': { website: true, images: true, marketing: true, campaigns: true, assistant: true, audit: true },
-  rejected: { website: false, images: false, marketing: false, campaigns: false, assistant: false, audit: false }
+  business: { website: true, images: true, marketing: true, campaigns: true, assistant: true, audit: true, api: true },
+  'website-only': { website: true, images: true, marketing: false, campaigns: false, assistant: false, audit: true, api: false },
+  'needs-info': { website: true, images: true, marketing: true, campaigns: true, assistant: true, audit: true, api: false },
+  rejected: { website: false, images: false, marketing: false, campaigns: false, assistant: false, audit: false, api: false }
 };
 
 const QUESTIONS = {

@@ -7,7 +7,7 @@ import NewSite from './pages/NewSite';
 import SiteView from './pages/SiteView';
 import Metrics from './pages/Metrics';
 import Ideas from './pages/Ideas';
-import IdeaView from './pages/IdeaView';
+import Workspace from './pages/Workspace';
 import { LogoMark, IdeaIcon, WebsiteIcon, MetricsIcon, LogoutIcon } from './components/Icons';
 
 export function Brand() {
@@ -51,7 +51,7 @@ export default function App() {
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/app" element={<Private><Ideas /></Private>} />
-        <Route path="/app/ideas/:id" element={<Private><IdeaView /></Private>} />
+        <Route path="/app/ideas/:id" element={<Private><Workspace /></Private>} />
         <Route path="/app/sites" element={<Private><Dashboard /></Private>} />
         <Route path="/app/new" element={<Private><NewSite /></Private>} />
         <Route path="/app/sites/:id" element={<Private><SiteView /></Private>} />

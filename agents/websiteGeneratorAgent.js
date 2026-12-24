@@ -605,8 +605,10 @@ router.get('/details/:websiteId', auth, async (req, res) => {
       workflow: {
         status: c.workflow?.status, currentStage: c.workflow?.currentStage,
         completedStages: c.workflow?.completedStages || [], skippedStages: c.workflow?.skippedStages || [], failureReason: c.workflow?.failureReason,
-        stageRuns: (c.workflow?.stageRuns || []).map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error }))
+        stageRuns: (c.workflow?.stageRuns || []).map(r => ({ stage: r.stage, attempt: r.attempt, ok: r.ok, ms: r.ms, error: r.error, at: r.at })),
+        runningStages: c.workflow?.runningStages || [], failedStages: c.workflow?.failedStages || []
       },
+      api: c.apiAgent ? { status: c.apiAgent.status, endpoints: c.apiAgent.endpoints || [] } : null,
       contentSource: c.websiteAgent?.generatedContent?.structure?._meta || null,
       marketing: c.marketingAgent?.marketingStrategy || null,
       audit: c.analyticsAgent?.performanceMetrics || null,

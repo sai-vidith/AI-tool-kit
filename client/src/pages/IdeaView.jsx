@@ -4,13 +4,14 @@ import { api } from '../api';
 import { BackIcon } from '../components/Icons';
 import { IdeaStatus, VERDICT } from './Ideas';
 
+// v4: every part is optional and has its own tab; photos and the audit go with the website.
+// Anything left out can be added later from its tab.
 const PARTS = [
-  ['website', 'Website', 'Copy, layout, SEO, mobile', true],
-  ['images', 'Photos', 'Your uploads, then stock', true],
-  ['marketing', 'Marketing plan', 'Audience, channels, first week', false],
-  ['campaigns', 'Campaigns', 'Offers, posters, captions', false],
-  ['assistant', 'Site assistant', 'Answers visitors, takes enquiries', false],
-  ['audit', 'Audit', 'SEO and accessibility checks', true]
+  ['website', 'Website', 'Copy, layout, photos, SEO audit'],
+  ['marketing', 'Marketing plan', 'Audience, channels, first week'],
+  ['campaigns', 'Campaigns', 'Offers, posters, captions'],
+  ['assistant', 'Site assistant', 'Answers visitors, takes enquiries'],
+  ['api', 'Business API', 'REST API + webhooks for other apps']
 ];
 
 function Meter({ label, value }) {
@@ -23,8 +24,9 @@ function Meter({ label, value }) {
   );
 }
 
-export default function IdeaView() {
-  const { id } = useParams();
+export default function IdeaView({ ideaId, embedded = false, onBuilt, onChange }) {
+  const params = useParams();
+  const id = ideaId || params.id;
   const nav = useNavigate();
   const [idea, setIdea] = useState(null);
   const [error, setError] = useState('');
@@ -41,7 +43,7 @@ export default function IdeaView() {
   async function load() {
     try {
       const { idea: i } = await api(`/api/ideas/${id}`);
-      setIdea(i);
+      setIdea(i); onChange?.(i);
       if (i.analysis) {
         setName(n => n || i.chosenName || i.analysis.names?.[0]?.name || '');
         setMods(m => m || { ...i.analysis.modules });
@@ -68,7 +70,7 @@ export default function IdeaView() {
     try {
       const finalName = (custom || name).trim();
       const r = await api(`/api/ideas/${id}/build`, { method: 'POST', body: { name: finalName, modules: mods, autoDeploy } });
-      nav(`/app/sites/${r.websiteId}`, { state: { name: finalName } });
+      if (onBuilt) { onBuilt(r); setBusy(''); load(); } else nav(`/app/sites/${r.websiteId}`, { state: { name: finalName } });
     } catch (x) { setError(x.message); setBusy(''); }
   }
   async function remove() {
@@ -83,6 +85,12 @@ export default function IdeaView() {
 
   return (
     <>
+      {embedded ? (
+        <div className="spread" style={{ marginBottom: 14 }}>
+          <p className="muted" style={{ maxWidth: 760, margin: 0 }}>{idea.text}</p>
+          <div className="row"><IdeaStatus idea={idea} />{!['analyzing', 'building', 'built'].includes(idea.status) && <button className="btn btn-ghost btn-sm" onClick={remove}>Delete</button>}</div>
+        </div>
+      ) : (
       <div className="page-head">
         <div>
           <Link to="/app" className="dim back-link" style={{ fontSize: 14 }}><BackIcon /> Ideas</Link>
@@ -91,6 +99,7 @@ export default function IdeaView() {
         </div>
         <div className="row"><IdeaStatus idea={idea} />{!['analyzing', 'building'].includes(idea.status) && <button className="btn btn-ghost btn-sm" onClick={remove}>Delete</button>}</div>
       </div>
+      )}
       {error && <div className="error">{error}</div>}
 
       {working && (
@@ -152,9 +161,9 @@ export default function IdeaView() {
             <div className="card build-card">
               {idea.websiteId ? (
                 <>
-                  <div className="h-sm">Built</div>
+                  <div className="h-sm">Started</div>
                   <h3 style={{ margin: '6px 0 12px' }}>{idea.chosenName}</h3>
-                  <Link className="btn btn-grad btn-sm" to={`/app/sites/${idea.websiteId}`}>Open the site</Link>
+                  <p className="dim" style={{ fontSize: 13 }}>Each part has its own tab above. Parts run at the same time, and you can run any of them again on its own.</p>
                 </>
               ) : (
                 <>
@@ -172,9 +181,9 @@ export default function IdeaView() {
                   <div className="h-sm" style={{ marginTop: 20 }}>What gets built</div>
                   <p className="dim" style={{ fontSize: 13, margin: '4px 0 8px' }}>{v?.note}. You can change the optional parts.</p>
                   <div className="parts">
-                    {PARTS.map(([k, label, sub, fixed]) => (
-                      <label key={k} className={`part ${mods?.[k] ? 'on' : ''} ${fixed ? 'fixed' : ''}`}>
-                        <input type="checkbox" disabled={fixed} checked={!!mods?.[k] || fixed} onChange={e => setMods({ ...mods, [k]: e.target.checked })} />
+                    {PARTS.map(([k, label, sub]) => (
+                      <label key={k} className={`part ${mods?.[k] ? 'on' : ''}`}>
+                        <input type="checkbox" checked={!!mods?.[k]} onChange={e => setMods({ ...mods, [k]: e.target.checked })} />
                         <span><b>{label}</b><small>{sub}</small></span>
                       </label>
                     ))}
@@ -185,8 +194,8 @@ export default function IdeaView() {
                       <span><b>Put it online on {server.name}</b><small>{server.online ? 'Runs in Docker on your server with a public link, updated on every rebuild' : 'Your server is offline; start the runner to use it'}</small></span>
                     </label>
                   )}
-                  <button className="btn btn-grad" style={{ width: '100%', marginTop: 18 }} disabled={busy === 'build' || !(custom || name).trim() || idea.status !== 'ready'} onClick={build}>
-                    {busy === 'build' ? 'Starting…' : `Build ${(custom || name).trim() || 'it'}`}
+                  <button className="btn btn-grad" style={{ width: '100%', marginTop: 18 }} disabled={busy === 'build' || !(custom || name).trim() || idea.status !== 'ready' || !['website', 'marketing', 'api'].some(k => mods?.[k])} onClick={build}>
+                    {busy === 'build' ? 'Starting…' : `Start ${(custom || name).trim() || 'it'}`}
                   </button>
                   {a.verdict === 'needs-info' && <p className="dim" style={{ fontSize: 13, marginTop: 10 }}>Answering the questions first gives a much better site.</p>}
                 </>

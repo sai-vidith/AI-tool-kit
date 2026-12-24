@@ -34,6 +34,7 @@ app.use(helmet({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
+  skip: req => req.originalUrl.startsWith('/api/v1/'), // business APIs have their own per-key limits
   max: parseInt(process.env.RATE_LIMIT_MAX || '300', 10), // requests per IP per 15 min
   message: 'Too many requests from this IP, please try again later.'
 });
@@ -42,6 +43,7 @@ app.use('/api/', limiter);
 // Every generated site's backend (assistant, menu, enquiries). Mounted before the app's CORS
 // rule because published and self-hosted sites call it from other origins.
 app.use('/api/kit', require('./routes/siteKit'));
+app.use('/api/v1', require('./routes/apiV1'));   // each business's own REST API (key auth, CORS *)
 
 // CORS configuration
 app.use(cors({
@@ -86,6 +88,8 @@ app.use('/api/emails', require('./routes/emails'));
 app.use('/api/email-lists', require('./routes/emailLists'));
 app.use('/api/promotions', require('./routes/promotions'));
 app.use('/api/ideas', require('./routes/ideas'));
+app.use('/api/site-api', require('./routes/siteApi'));
+app.use('/api/workspaces', require('./routes/workspaces'));
 app.use('/api/deployments', require('./routes/deployments'));
 app.use('/runner-api', require('./routes/runner'));
 

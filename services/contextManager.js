@@ -77,68 +77,18 @@ class ContextManager extends EventEmitter {
     return context;
   }
 
-  // Update context with conflict resolution
-  async updateContext(websiteId, agentId, updateData, retryCount = 0) {
-    try {
-      const context = await WebsiteContext.findOne({ websiteId });
-      if (!context) {
-        throw new Error(`Context not found for website: ${websiteId}`);
-      }
-
-      // Check if context is locked by another agent
-      if (context.isLocked && context.lockedBy?.agentId !== agentId) {
-        const lockAge = Date.now() - new Date(context.lockedBy.timestamp).getTime();
-        if (lockAge < this.lockTimeout) {
-          throw new Error(`Context is locked by ${context.lockedBy.agentId}`);
-        } else {
-          // Lock has expired, force unlock
-          await context.unlockContext();
-        }
-      }
-
-      // Lock context for this agent
-      await context.lockContext(agentId, 'Updating context');
-
-      // Apply updates
-      Object.keys(updateData).forEach(key => {
-        if (key.includes('.')) {
-          // Handle nested updates
-          const keys = key.split('.');
-          let target = context;
-          for (let i = 0; i < keys.length - 1; i++) {
-            if (!target[keys[i]]) target[keys[i]] = {};
-            target = target[keys[i]];
-          }
-          target[keys[keys.length - 1]] = updateData[key];
-        } else {
-          context[key] = updateData[key];
-        }
-      });
-
-      // v2: no stage bookkeeping here. The coordinator alone advances the workflow;
-      // the old updateWorkflow() call moved stages on every agent write and could mark
-      // a stage completed before it ran (seen: marketing skipped).
-
-      // Save and unlock
-      await context.save();
-      await context.unlockContext();
-
-      // Emit update event
-      this.emit('context-updated', {
-        contextId: context._id,
-        websiteId,
-        agentId,
-        updateData
-      });
-
-      return context;
-    } catch (error) {
-      if (error.message.includes('locked') && retryCount < this.retryAttempts) {
-        await this.delay(this.retryDelay * (retryCount + 1));
-        return this.updateContext(websiteId, agentId, updateData, retryCount + 1);
-      }
-      throw error;
-    }
+  // Update context: one atomic $set per call (v4).
+  // Each agent writes only its own namespace (websiteAgent.*, imageAgent.*, marketingAgent.*,
+  // analyticsAgent.*), so agents running at the same time never touch the same fields.
+  // v1-v3 loaded the whole document, took a document lock and saved it back: correct when
+  // stages ran one after another, but with parallel stages the second agent hit the lock,
+  // retried and could fail its stage. A field-level $set needs no lock, and $inc on version
+  // still gives every write a new version number.
+  async updateContext(websiteId, agentId, updateData) {
+    const r = await WebsiteContext.updateOne({ websiteId }, { $set: { ...updateData, lastAgentActivity: new Date() }, $inc: { version: 1 } });
+    if (!r.matchedCount) throw new Error(`Context not found for website: ${websiteId}`);
+    this.emit('context-updated', { websiteId, agentId, updateData });
+    return r;
   }
 
   // Update workflow based on agent completion
@@ -299,15 +249,11 @@ class ContextManager extends EventEmitter {
 
   // Add activity log entry
   async logActivity(websiteId, agentId, action, status = 'completed', data = null, error = null) {
-    try {
-      const context = await WebsiteContext.findOne({ websiteId });
-      if (context) {
-        await context.addActivity(agentId, action, status, data, error);
-      }
-    } catch (error) {
-      console.error('Error logging activity:', error);
-      throw error;
-    }
+    // Atomic $push (v4): parallel agents append to the log without overwriting each other
+    await WebsiteContext.updateOne({ websiteId }, {
+      $push: { activityLog: { $each: [{ agentId, action, status, data, error, timestamp: new Date() }], $slice: -200 } },
+      $set: { lastAgentActivity: new Date() }
+    }).catch(e => console.error('Error logging activity:', e.message));
   }
 
   // Get context status for monitoring
@@ -323,13 +269,16 @@ class ContextManager extends EventEmitter {
         currentStage: context.workflow.currentStage,
         completedStages: context.workflow.completedStages,
         skippedStages: context.workflow.skippedStages || [],
+        runningStages: context.workflow.runningStages || [],
+        failedStages: context.workflow.failedStages || [],
         plan: context.plan || null,
         queuePosition: context.workflow.status === 'queued' ? require('./agentCoordinator').queuePosition(websiteId) : 0,
         agentStatuses: {
           websiteAgent: context.websiteAgent.status,
           imageAgent: context.imageAgent.status,
           marketingAgent: context.marketingAgent.status,
-          analyticsAgent: context.analyticsAgent.status
+          analyticsAgent: context.analyticsAgent.status,
+          apiAgent: context.apiAgent?.status || 'pending'
         },
         isLocked: context.isLocked,
         lockedBy: context.lockedBy,

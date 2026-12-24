@@ -77,8 +77,13 @@ router.post('/:id/build', auth, async (req, res) => {
   if (!name) return res.status(400).json({ message: 'Pick a name first.' });
   const modules = { ...(a.modules || ideaService.MODULES.business) };
   // The owner may switch the optional parts off (or the marketing plan on for a website-only idea)
-  for (const k of ['marketing', 'campaigns', 'assistant']) if (typeof req.body?.modules?.[k] === 'boolean') modules[k] = req.body.modules[k];
-  modules.website = true; modules.images = true; modules.audit = true;
+  // v4: every part is optional, so a founder can start with only the marketing plan or only
+  // the API and add the website later from its tab. Photos and the audit go with the website.
+  for (const k of ['website', 'marketing', 'campaigns', 'assistant', 'api']) if (typeof req.body?.modules?.[k] === 'boolean') modules[k] = req.body.modules[k];
+  if (modules.website === undefined) modules.website = true;
+  if (modules.api === undefined) modules.api = false;
+  modules.images = modules.website; modules.audit = modules.website;
+  if (!['website', 'marketing', 'api'].some(k => modules[k])) return res.status(400).json({ message: 'Pick at least one part to build.' });
 
   const p = a.profile || {};
   const answers = (idea.answers || []).map(x => `${x.q} ${x.a}`).join(' ');

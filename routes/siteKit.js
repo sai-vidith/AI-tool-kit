@@ -52,7 +52,8 @@ router.post('/:id/enquiry', enquiryLimit, async (req, res) => {
   const contact = String(b.contact || b.email || b.phone || '').trim().slice(0, 120);
   const message = String(b.message || '').trim().slice(0, 1500);
   if (!contact || !(/@/.test(contact) || /\d{7,}/.test(contact.replace(/\D/g, '')))) return res.status(400).json({ message: 'Please give an email or phone number.' });
-  await Enquiry.create({ websiteId: site._id, userId: site.userId, name, contact, message, via: b.via === 'assistant' ? 'assistant' : 'form' });
+  const e = await Enquiry.create({ websiteId: site._id, userId: site.userId, name, contact, message, via: b.via === 'assistant' ? 'assistant' : 'form' });
+  require('../services/webhooks').emit(site._id, 'enquiry.created', { id: String(e._id), name, contact, message, via: e.via, status: 'new', createdAt: e.createdAt });
   await SiteKit.updateOne({ websiteId: site._id }, { $inc: { 'totals.enquiries': 1 } }).catch(() => {});
   assistant.bump(site._id, 'enquiries').catch(() => {});
   res.status(201).json({ ok: true, message: `Thanks${name ? `, ${name.split(' ')[0]}` : ''}! ${site.businessInfo?.name || 'We'} will get back to you soon.` });
