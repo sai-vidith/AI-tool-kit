@@ -88,3 +88,11 @@ Most early founders can't or don't want to pay a CA for every filing. Founder to
 - `scripts/backup.js`: all collections to a gzipped JSON-lines file on the machine that runs it.
   Atlas free clusters have no backups, so run it on your own computer on a schedule. Never put the
   file in the repository or a public CI artifact: it holds user data.
+
+## Loan-ready pack
+
+`services/loanPack.js` matches the founder's numbers to PM Mudra Yojana (Shishu to Tarun Plus),
+PMEGP (own contribution 5-10%, subsidy 15-35% by category and area, ₹50 lakh / ₹20 lakh caps) and
+CGTMSE (collateral-free guarantee), lists the documents each asks for, and projects 3 years of
+sales, profit, EMI and DSCR. `documents.loan` turns it into a project report draft (PDF); chat `loan`
+sends it.

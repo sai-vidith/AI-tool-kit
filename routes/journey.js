@@ -212,6 +212,16 @@ router.post('/:ideaId/filing/done', auth, wrap(async (req, res, idea, journey) =
   res.json(filingView(fresh));
 }));
 
+// ---- Loan-ready pack ----
+const loanPack = require('../services/loanPack');
+router.get('/:ideaId/loan', auth, wrap(async (req, res, idea, journey) => res.json(loanPack.view(journey.loan || {}, journey.costs))));
+router.put('/:ideaId/loan', auth, wrap(async (req, res, idea, journey) => {
+  journey.loan = loanPack.input(req.body || {});
+  journey.markModified('loan');
+  await journey.save();
+  res.json(loanPack.view(journey.loan, journey.costs));
+}));
+
 // Documents: download now, or get a signed link to share (valid 24 hours)
 router.get('/:ideaId/documents/:kind', auth, wrap(async (req, res, idea, journey) => {
   const website = idea.websiteId ? await Website.findById(idea.websiteId, { status: 1 }).lean() : null;

@@ -57,6 +57,7 @@ const HELP = `Here is what you can send:
 • guide <name>: how to file it yourself (send "guide" for the list)
 • filed <reference>: mark the next due filing done
 • brief: one page to take to a CA, CSC or DIC (PDF)
+• loan: which loan fits and a project report draft for the bank (PDF)
 • go / pivot / stop: decide at a checkpoint
 • ideas: list your ideas, then "use 2" to switch
 • idea <text>: start a new idea
@@ -187,12 +188,12 @@ async function handleOnce({ channel, from, name, text }) {
     return [{ text: `Marked done: ${next.what} (${next.date})${ref ? `, reference ${ref}` : ''}. Keep the reference to track it on the portal.` }];
   }
 
-  if (['deck', 'ppt', 'pptx', 'pitch', 'slides', 'presentation', 'brief'].includes(word) || ['plan', 'pdf'].includes(word)) {
-    const kind = ['plan', 'pdf'].includes(word) ? 'plan' : word === 'brief' ? 'brief' : 'deck';
+  if (['deck', 'ppt', 'pptx', 'pitch', 'slides', 'presentation', 'brief', 'loan'].includes(word) || ['plan', 'pdf'].includes(word)) {
+    const kind = ['plan', 'pdf'].includes(word) ? 'plan' : ['brief', 'loan'].includes(word) ? word : 'deck';
     const website = idea.websiteId ? await Website.findById(idea.websiteId, { status: 1 }).lean() : null;
     const doc = await documents.build(kind, idea, journey, website);
     const url = baseUrl() ? `${baseUrl()}/files/${documents.sign(link.userId, idea._id, kind)}` : null;
-    return [{ document: doc, url, caption: kind === 'deck' ? `${name_}: pitch deck. Fill the [add] parts, then ask again any time; it updates from your journey.` : kind === 'brief' ? `${name_}: one-page brief to take to a CA, CSC or DIC` : `${name_}: one-page plan` }];
+    return [{ document: doc, url, caption: kind === 'deck' ? `${name_}: pitch deck. Fill the [add] parts, then ask again any time; it updates from your journey.` : kind === 'brief' ? `${name_}: one-page brief to take to a CA, CSC or DIC` : kind === 'loan' ? `${name_}: project report draft for a bank loan. Set your numbers in the app (Founder tools → Loan-ready) for a better draft.` : `${name_}: one-page plan` }];
   }
 
   if (['site', 'website', 'link'].includes(word)) {

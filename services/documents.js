@@ -159,6 +159,47 @@ function brief(idea, journey) {
   });
 }
 
+// Project report draft for a bank (PMEGP and Mudra ask for one)
+function loanReport(idea, journey) {
+  const f = facts(idea, journey);
+  const v = require('./loanPack').view(journey.loan || {}, journey.costs);
+  const q = v.input, best = v.schemes.find(s => s.key === v.best);
+  const r = n => `Rs ${Math.round(n || 0).toLocaleString('en-IN')}`;
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `${f.name}: project report` } });
+    const chunks = [];
+    doc.on('data', c => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject);
+    doc.rect(0, 0, doc.page.width, 6).fill(`#${PERSIMMON}`);
+    doc.fillColor(`#${NAVY}`).font('Helvetica-Bold').fontSize(20).text(`${f.name}: project report`, 48, 36);
+    doc.fillColor(`#${DIM}`).font('Helvetica').fontSize(10).text(`Draft for a bank loan${best ? ` under ${best.name}` : ''} · ${new Date().toISOString().slice(0, 10)}`);
+    const h = s => { doc.moveDown(0.6); doc.fillColor(`#${NAVY}`).font('Helvetica-Bold').fontSize(12).text(s); doc.moveDown(0.2); doc.fillColor(`#${INK}`).font('Helvetica').fontSize(10); };
+    h('1. The business');
+    doc.text(String(f.solution).slice(0, 500));
+    doc.text(`Activity: ${q.sector}${f.location ? ` · Location: ${f.location}` : ''} · ${q.rural ? 'Rural' : 'Urban'} · ${q.isNew ? 'New unit' : 'Existing unit'}`);
+    doc.text(`Customers: ${f.customers}`);
+    h('2. Cost of the project');
+    const items = (journey.costs?.items || []).filter(x => x.kind === 'one-time' && Number(x.amount) > 0);
+    if (items.length) for (const x of items) doc.text(`${x.label}: ${r(x.amount)}`);
+    if (q.machinery) doc.text(`of which machinery and equipment: ${r(q.machinery)}`);
+    doc.font('Helvetica-Bold').text(`Total project cost: ${r(q.amount)}`).font('Helvetica');
+    h('3. Means of finance');
+    if (best?.split) { doc.text(`Own contribution: ${r(best.split.own)}`); if (best.split.subsidy) doc.text(`Margin money subsidy (back-ended, adjusted against the loan): ${r(best.split.subsidy)}`); doc.text(`Bank loan: ${r(best.split.loan)}`); }
+    else doc.text(`Bank loan: ${r(v.loan)}`);
+    doc.text(`Repayment: ${q.years} years at ${q.rate}% a year, EMI about ${r(v.projections.emi)} a month`);
+    h('4. Projected profit and repayment');
+    const cols = [48, 100, 175, 250, 320, 390, 460];
+    const head = ['Year', 'Sales', 'Gross margin', 'Fixed costs', 'Interest', 'Net profit', 'DSCR'];
+    let y = doc.y; head.forEach((t, i) => doc.font('Helvetica-Bold').text(t, cols[i], y, { width: 70 })); doc.font('Helvetica');
+    for (const row of v.projections.rows) { y = doc.y + 4; [String(row.year), r(row.sales), r(row.gross), r(row.fixed), r(row.interest), r(row.profit), row.dscr == null ? '-' : String(row.dscr)].forEach((t, i) => doc.text(t, cols[i], y, { width: 70 })); }
+    doc.x = 48; doc.moveDown(0.5);
+    doc.text(`Average DSCR: ${v.projections.avgDscr ?? '-'}. ${v.projections.verdict}`, 48);
+    doc.text(`Assumptions: sales ${r(q.revenue)} a month in year 1, growing ${q.growth}% a year; ${q.margin}% left after materials; fixed costs ${r(q.fixed)} a month; depreciation 15% on machinery.`, 48);
+    if (best) { h('5. Documents to bring'); for (const d of best.docs) doc.text(`[ ] ${d}`); }
+    doc.moveDown(1).fillColor(`#${DIM}`).fontSize(8).text(`${v.disclaimer} Scheme rules checked ${v.checked}. ${best ? best.source : ''}`, 48);
+    doc.end();
+  });
+}
+
 // ---- signed download links ----
 const secret = () => process.env.FILE_LINK_SECRET || process.env.JWT_SECRET || 'dev-only-key';
 function sign(userId, ideaId, kind, ttlMs = 86400000) {
@@ -180,9 +221,10 @@ function verify(token) {
 const KINDS = {
   deck: { ext: 'pptx', type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', make: deck },
   plan: { ext: 'pdf', type: 'application/pdf', make: plan },
-  brief: { ext: 'pdf', type: 'application/pdf', make: brief }
+  brief: { ext: 'pdf', type: 'application/pdf', make: brief },
+  loan: { ext: 'pdf', type: 'application/pdf', make: loanReport }
 };
-const fileName = (name, kind) => `${String(name).replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'business'}-${kind === 'deck' ? 'pitch-deck' : kind}.${KINDS[kind].ext}`;
+const fileName = (name, kind) => `${String(name).replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'business'}-${kind === 'deck' ? 'pitch-deck' : kind === 'loan' ? 'project-report' : kind}.${KINDS[kind].ext}`;
 
 async function build(kind, idea, journey, website) {
   const k = KINDS[kind];

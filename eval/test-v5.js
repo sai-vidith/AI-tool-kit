@@ -329,6 +329,19 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
     await mongoose.disconnect();
   }
 
+  // 9c. Loan-ready pack
+  r = await call(`/api/journey/${drone}/loan`, { method: 'PUT', body: { amount: 800000, machinery: 500000, sector: 'manufacturing', special: true, rural: false, revenue: 150000, margin: 35, fixed: 25000, growth: 10, rate: 11, years: 5 } });
+  const pm = r.data?.schemes?.find(x => x.key === 'pmegp');
+  check('PMEGP: special category urban = 5% own, 25% subsidy', pm?.fits && pm.split.own === 40000 && pm.split.subsidy === 200000 && pm.split.loan === 760000);
+  check('best fit is PMEGP and Mudra also fits', r.data.best === 'pmegp' && r.data.schemes.find(x => x.key === 'mudra').fits);
+  check('projections give EMI and DSCR', r.data.projections.emi > 16000 && r.data.projections.emi < 17000 && r.data.projections.avgDscr > 1.5);
+  r = await call(`/api/journey/${drone}/loan`, { method: 'PUT', body: { amount: 1500000, sector: 'trading', revenue: 50000, margin: 10, fixed: 20000 } });
+  check('trading: no PMEGP; Tarun Plus only after repaying Tarun', !r.data.schemes.find(x => x.key === 'pmegp').fits && !r.data.schemes.find(x => x.key === 'mudra').fits);
+  check('weak numbers are flagged', /not cover|Tight/.test(r.data.projections.verdict));
+  await call(`/api/journey/${drone}/loan`, { method: 'PUT', body: { amount: 800000, machinery: 500000, sector: 'manufacturing', revenue: 150000, margin: 35, fixed: 25000 } });
+  f = await call(`/api/journey/${drone}/documents/loan`, { raw: true });
+  check('project report downloads as PDF', f.status === 200 && f.buf.slice(0, 4).toString() === '%PDF');
+
   // 10. Linked chats in the app, unlink
   r = await call('/api/chat-links');
   check('app lists both linked chats', r.data?.chats?.length === 2 && r.data.telegram.enabled && r.data.whatsapp.enabled);

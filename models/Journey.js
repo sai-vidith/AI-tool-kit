@@ -60,6 +60,7 @@ const journeySchema = new mongoose.Schema({
     done: [{ key: String, ref: String, at: Date }],         // key = date|what; ref = ARN/SRN the founder saved
     sent: [String]                                          // reminder keys already pushed (date|what|days)
   },
+  loan: mongoose.Schema.Types.Mixed,                        // loan-ready pack inputs (services/loanPack.js)
   version: { type: Number, default: 1 }
 }, { timestamps: true });
 

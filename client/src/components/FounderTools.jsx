@@ -4,7 +4,7 @@ import { api, download } from '../api';
 // Founder tools: what it costs to start, how to split equity, how to run the company and how
 // mergers work, and which official pages changed recently.
 const rupees = n => (n == null ? '—' : `₹${Math.round(n).toLocaleString('en-IN')}`);
-const SECTIONS = [['diy', 'Do it yourself'], ['paid', 'Get paid'], ['help', 'Help near me'], ['costs', 'Costs'], ['founders', 'Co-founders'], ['company', 'Running the company'], ['mergers', 'Mergers and sale'], ['updates', 'Latest updates']];
+const SECTIONS = [['diy', 'Do it yourself'], ['paid', 'Get paid'], ['help', 'Help near me'], ['loan', 'Loan-ready'], ['costs', 'Costs'], ['founders', 'Co-founders'], ['company', 'Running the company'], ['mergers', 'Mergers and sale'], ['updates', 'Latest updates']];
 
 function Costs({ ideaId }) {
   const [c, setC] = useState(null);
@@ -282,6 +282,58 @@ function Paid() {
   );
 }
 
+function Loan({ ideaId }) {
+  const [v, setV] = useState(null);
+  const [q, setQ] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => { api(`/api/journey/${ideaId}/loan`).then(r => { setV(r); setQ(r.input); }).catch(e => setError(e.message)); }, [ideaId]);
+  async function save() { setError(''); try { const r = await api(`/api/journey/${ideaId}/loan`, { method: 'PUT', body: q }); setV(r); setQ(r.input); } catch (e) { setError(e.message); } }
+  if (!v || !q) return error ? <div className="error">{error}</div> : null;
+  const num = (k, label, w = 110) => <label className="row dim">{label} <input className="input" style={{ width: w }} type="number" min="0" value={q[k]} onChange={e => setQ({ ...q, [k]: e.target.value })} /></label>;
+  const p = v.projections;
+  return (
+    <>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Your numbers</h3>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          {num('amount', 'Project cost ₹', 130)}{num('machinery', 'of which machinery ₹', 120)}
+          <select className="select" style={{ width: 'auto' }} aria-label="Activity" value={q.sector} onChange={e => setQ({ ...q, sector: e.target.value })}>
+            <option value="manufacturing">Manufacturing</option><option value="service">Service</option><option value="trading">Trading</option>
+          </select>
+          <label className="row dim"><input type="checkbox" checked={q.isNew} onChange={e => setQ({ ...q, isNew: e.target.checked })} /> New unit</label>
+          <label className="row dim"><input type="checkbox" checked={q.rural} onChange={e => setQ({ ...q, rural: e.target.checked })} /> Rural area</label>
+          <label className="row dim" title="SC, ST, OBC, minorities, women, ex-servicemen, persons with disabilities, transgender, North-East, hill and border areas, aspirational districts"><input type="checkbox" checked={q.special} onChange={e => setQ({ ...q, special: e.target.checked })} /> Special category</label>
+        </div>
+        <div className="row" style={{ flexWrap: 'wrap', marginTop: 8 }}>
+          {num('revenue', 'Sales a month ₹')}{num('margin', 'Left after materials %', 70)}{num('fixed', 'Rent, salaries, bills a month ₹')}{num('growth', 'Growth a year %', 70)}{num('rate', 'Interest %', 70)}{num('years', 'Years', 60)}
+          <button className="btn btn-sm" onClick={save}>Work it out</button>
+        </div>
+        {error && <div className="error">{error}</div>}
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginTop: 0 }}>Which loan fits</h3>
+        <ul className="sims">{v.schemes.map(s => (
+          <li key={s.key} className="sim"><b>{s.name}</b> <span className={`badge ${s.fits ? 'ok' : 'bad'}`}>{s.fits ? (v.best === s.key ? 'Best fit' : 'Fits') : 'Does not fit'}</span>
+            <p>{s.why}</p>
+            {s.split && <p className="dim">You put in {rupees(s.split.own)}{s.split.subsidy ? `, subsidy ${rupees(s.split.subsidy)}` : ''}, bank loan {rupees(s.split.loan)}</p>}
+            <p className="dim" style={{ fontSize: 13 }}>{s.note} <a href={s.source} target="_blank" rel="noreferrer">Official page</a></p>
+            {s.fits && s.docs.length > 0 && <details><summary>Documents to bring</summary><ul className="sim-lessons">{s.docs.map(d => <li key={d}>{d}</li>)}</ul></details>}
+          </li>))}</ul>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginTop: 0 }}>Can the business repay {rupees(v.loan)}?</h3>
+        <p>EMI about <b>{rupees(p.emi)}</b> a month. {p.verdict}</p>
+        <table className="cost-table">
+          <thead><tr><th>Year</th><th>Sales</th><th>Net profit</th><th>Interest</th><th>Repayment</th><th>DSCR</th></tr></thead>
+          <tbody>{p.rows.map(r => <tr key={r.year}><td>{r.year}</td><td>{rupees(r.sales)}</td><td>{rupees(r.profit)}</td><td>{rupees(r.interest)}</td><td>{rupees(r.repayment)}</td><td>{r.dscr ?? '—'}</td></tr>)}</tbody>
+        </table>
+        <p className="dim" style={{ fontSize: 13 }}>DSCR is how many times the profit (before interest and depreciation) covers the year's repayment. {v.disclaimer}</p>
+        <button className="btn btn-ghost btn-sm" onClick={() => download(`/api/journey/${ideaId}/documents/loan`, 'project-report.pdf')}>Download the project report draft (PDF)</button>
+      </div>
+    </>
+  );
+}
+
 function Help() {
   const [d, setD] = useState(null);
   useEffect(() => { api('/api/founder-tools/help').then(setD).catch(() => {}); }, []);
@@ -304,6 +356,7 @@ export default function FounderTools({ ideaId, section, onSection }) {
       {sec === 'diy' && <Diy ideaId={ideaId} />}
       {sec === 'paid' && <Paid />}
       {sec === 'help' && <Help />}
+      {sec === 'loan' && <Loan ideaId={ideaId} />}
       {sec === 'costs' && <Costs ideaId={ideaId} />}
       {sec === 'founders' && <Founders ideaId={ideaId} />}
       {sec === 'company' && <Company />}
