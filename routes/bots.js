@@ -5,6 +5,7 @@ const FormData = require('form-data');
 const { auth } = require('../middleware/auth');
 const { ChatLink } = require('../models/ChatLink');
 const chatBot = require('../services/chatBot');
+const speech = require('../services/speech');
 
 /**
  * Chat adapters for the founder's workspace.
@@ -49,11 +50,29 @@ async function waSend(to, replies) {
   }
 }
 
+// Voice notes: download from Telegram, turn into text, then handle like a typed message
+async function tgVoiceText(m) {
+  const v = m.voice || m.audio;
+  const f = await axios.get(`${TG()}/getFile`, { params: { file_id: v.file_id }, timeout: 10000 });
+  const p = f.data?.result?.file_path;
+  if (!p) return null;
+  const base = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org';
+  const audio = await axios.get(`${base}/file/bot${process.env.TELEGRAM_BOT_TOKEN}/${p}`, { responseType: 'arraybuffer', timeout: 30000, maxContentLength: 25 * 1024 * 1024 });
+  return speech.transcribe(Buffer.from(audio.data), { filename: p.split('/').pop() || 'voice.ogg', lang: await chatBot.chatLang('telegram', m.chat.id) });
+}
+
 async function onTelegramUpdate(u) {
   const m = u.message || u.edited_message;
-  if (!m?.chat?.id || typeof m.text !== 'string') return;
+  if (!m?.chat?.id) return;
   if (m.chat.type !== 'private') return; // the workspace is personal: groups are ignored
-  const replies = await chatBot.handle({ channel: 'telegram', from: m.chat.id, name: [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' '), text: m.text })
+  let text = m.text, heard = false;
+  if (typeof text !== 'string' && (m.voice || m.audio)) {
+    text = await tgVoiceText(m).catch(e => { console.error('[bot] voice:', e.message); return null; });
+    if (!text) return tgSend(m.chat.id, [{ text: 'I could not understand that voice note. Try again, or type it.' }]).catch(() => {});
+    heard = true;
+  }
+  if (typeof text !== 'string') return;
+  const replies = await chatBot.handle({ channel: 'telegram', from: m.chat.id, name: [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' '), text, heard })
     .catch(e => { console.error('[bot] telegram:', e.message); return [{ text: 'Something went wrong on my side. Try again in a minute.' }]; });
   await tgSend(m.chat.id, replies).catch(e => console.error('[bot] telegram send:', e.response?.data?.description || e.message));
 }
@@ -88,14 +107,31 @@ router.post('/whatsapp', express.raw({ type: '*/*', limit: '1mb' }), async (req,
   for (const entry of body.entry || []) for (const ch of entry.changes || []) {
     const v = ch.value || {};
     for (const m of v.messages || []) {
-      if (m.type !== 'text') { waSend(m.from, [{ text: 'I can read text messages for now. Send "help".' }]).catch(() => {}); continue; }
       const name = v.contacts?.find(c => c.wa_id === m.from)?.profile?.name;
+      if (m.type === 'audio' && m.audio?.id) {
+        waVoiceText(m).then(text => text
+          ? chatBot.handle({ channel: 'whatsapp', from: m.from, name, text, heard: true }).then(r => waSend(m.from, r))
+          : waSend(m.from, [{ text: 'I could not understand that voice note. Try again, or type it.' }]))
+          .catch(e => console.error('[bot] whatsapp voice:', e.response?.data?.error?.message || e.message));
+        continue;
+      }
+      if (m.type !== 'text') { waSend(m.from, [{ text: 'I can read text and voice notes. Send "help".' }]).catch(() => {}); continue; }
       chatBot.handle({ channel: 'whatsapp', from: m.from, name, text: m.text?.body })
         .then(r => waSend(m.from, r))
         .catch(e => console.error('[bot] whatsapp:', e.response?.data?.error?.message || e.message));
     }
   }
 });
+
+// WhatsApp media: ask Graph for the media URL, then download it with the same token
+async function waVoiceText(m) {
+  const h = { headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` }, timeout: 15000 };
+  const base = `${process.env.WHATSAPP_API_BASE || 'https://graph.facebook.com'}/${process.env.WHATSAPP_API_VERSION || 'v21.0'}`;
+  const meta = await axios.get(`${base}/${encodeURIComponent(m.audio.id)}`, h);
+  if (!meta.data?.url) return null;
+  const audio = await axios.get(meta.data.url, { ...h, responseType: 'arraybuffer', timeout: 30000, maxContentLength: 25 * 1024 * 1024 });
+  return speech.transcribe(Buffer.from(audio.data), { filename: 'voice.ogg', lang: await chatBot.chatLang('whatsapp', m.from) });
+}
 
 // ---- the web app's side: link codes and linked chats ----
 const links = express.Router();

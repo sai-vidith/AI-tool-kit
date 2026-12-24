@@ -33,6 +33,12 @@ http.createServer((req, res) => {
   let body = '';
   req.on('data', c => (body += c));
   req.on('end', () => {
+    if (req.url.endsWith('/audio/transcriptions')) {
+      // multipart body: answer "next" so the bot replies with the next step; echo the language asked for
+      const lang = (body.match(/name="language"\r\n\r\n(\w+)/) || [])[1] || '';
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ text: 'next', language: lang }));
+    }
     if (!req.url.endsWith('/chat/completions')) { res.writeHead(404); return res.end('{}'); }
     const prompt = JSON.parse(body || '{}').messages?.map(m => m.content).join('\n') || '';
     const r = rnd();
@@ -42,7 +48,8 @@ http.createServer((req, res) => {
       let content = prompt.includes('Return {"estimates"') ? JSON.stringify({ estimates: ids.map((id, i) => ({ id, amount: i === 0 ? null : 10000 + i * 1000, note: 'mock estimate' })) })
         : prompt.includes('Return {"items"') ? JSON.stringify({ items: ['Mock item one for this idea', 'Mock item two', 'Mock item three'] })
         : prompt.includes('Return {"tasks"') ? JSON.stringify({ tasks: [{ stage: 'research', title: 'Visit 3 nearby offices at lunch time', why: 'Mock tailored task' }, { stage: 'nowhere', title: 'Ignored' }] })
-        : prompt.includes('Return {"answer"') ? JSON.stringify({ answer: 'Mock mentor answer: start with the provisional patent and check the official IP India page.' })
+        : prompt.includes('Return {"translations"') ? JSON.stringify({ translations: JSON.parse(prompt.slice(prompt.lastIndexOf('\n[') + 1)).map(t => `${/to Telugu/.test(prompt) ? '[te]' : '[hi]'} ${t}`) })
+        : prompt.includes('Return {"answer"') ? JSON.stringify({ answer: /Reply in simple Telugu/.test(prompt) ? 'తెలుగులో మాక్ సమాధానం: ముందుగా ప్రొవిజనల్ పేటెంట్ ఫైల్ చేయండి.' : 'Mock mentor answer: start with the provisional patent and check the official IP India page.' })
         : prompt.includes('marketing plan') ? JSON.stringify(marketingJSON()) : JSON.stringify(websiteJSON(prompt));
       if (r < 0.15) content = content.slice(0, Math.floor(content.length / 2)); // broken JSON
       res.writeHead(200, { 'content-type': 'application/json' });

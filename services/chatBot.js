@@ -10,6 +10,7 @@ const { generateJSON } = require('./llm');
 const similar = require('./similarStartups');
 const diy = require('./diyGuides');
 const dueReminders = require('./dueReminders');
+const i18n = require('./i18n');
 
 /**
  * The founder's workspace in a chat (Telegram or WhatsApp): no laptop, no files to carry.
@@ -61,7 +62,8 @@ const HELP = `Here is what you can send:
 • go / pivot / stop: decide at a checkpoint
 • ideas: list your ideas, then "use 2" to switch
 • idea <text>: start a new idea
-Or just ask a question about your business.`;
+• language telugu / hindi / english: change the language
+Or just ask a question about your business. Voice notes work too.`;
 
 const title = i => i.chosenName || i.analysis?.title || i.text.slice(0, 40);
 
@@ -81,14 +83,15 @@ function stepText(n, ideaName) {
   return `${ideaName} · ${n.stageLabel}\nNext: ${n.text}\n${n.why || ''}${links}\n\n${n.who === 'agent' ? 'Send "draft" and the agent will do it.' : 'Send "done" when finished.'}${n.left > 1 ? ` (${n.left - 1} more in this stage)` : ''}`;
 }
 
-async function answerQuestion(idea, journey, question) {
+async function answerQuestion(idea, journey, question, lang = 'en') {
+  const inLang = lang !== 'en' ? ` Reply in simple ${i18n.NAMES[lang]} (in ${i18n.NAMES[lang]} script), keeping URLs, amounts and form names as they are.` : '';
   const r = await generateJSON({
     task: 'chat-answer', temperature: 0.5, maxTokens: 600, requiredKeys: ['answer'], maxAttempts: 2, timeoutMs: 20000, max429WaitMs: 5000,
-    system: 'You are a practical business mentor in India, replying in a chat. Answer in under 120 words, plain text, specific to this founder. Never invent laws, fees or statistics; point to the official source when legal or money steps come up. If you do not know, say so. Return JSON only.',
+    system: `You are a practical business mentor in India, replying in a chat. Answer in under 120 words, plain text, specific to this founder.${inLang} Never invent laws, fees or statistics; point to the official source when legal or money steps come up. If you do not know, say so. Return JSON only.`,
     prompt: `${journeyService.ideaBrief(idea, journey)}\nCurrent next step: ${journeyService.nextStep(journey).text}\n\nFounder asks: ${question.slice(0, 800)}\n\nReturn {"answer":"..."}`
   });
-  if (r.ok) return String(r.data.answer).slice(0, 1500);
-  return `I couldn't reach the AI just now. Your next step is: ${journeyService.nextStep(journey).text}\nSend "help" for everything I can do.`;
+  if (r.ok) return { text: String(r.data.answer).slice(0, 1500), lang };
+  return { text: `I couldn't reach the AI just now. Your next step is: ${journeyService.nextStep(journey).text}\nSend "help" for everything I can do.` };
 }
 
 async function handleOnce({ channel, from, name, text }) {
@@ -108,6 +111,13 @@ async function handleOnce({ channel, from, name, text }) {
   }
   if (!link) return [{ text: 'Hi! To use your workspace here, open the app, go to Settings → Chat and send the 6-digit code you see there, like: link 123456' }];
   await ChatLink.updateOne({ _id: link._id }, { $inc: { messages: 1 }, $set: { lastAt: new Date() } });
+
+  const wantLang = i18n.parseLanguage(msg);
+  if (wantLang === 'ask') return [{ text: 'Send "language telugu", "language hindi" or "language english".\nతెలుగు కోసం: language telugu\nहिन्दी के लिए: language hindi', lang: link.lang }];
+  if (wantLang) {
+    await ChatLink.updateOne({ _id: link._id }, { $set: { lang: wantLang } });
+    return [{ text: i18n.SWITCHED[wantLang], lang: wantLang }];
+  }
 
   const cmd = msg.toLowerCase().replace(/^\//, '');
   const word = cmd.split(/\s+/)[0];
@@ -240,12 +250,24 @@ async function handleOnce({ channel, from, name, text }) {
     return [{ text: word === 'stop' ? 'Stopped. Everything stays saved; you can reopen it in the app.' : `${word === 'go' ? 'On to the next stage.' : 'Back to research with what you learned.'}\n\n${stepText(after, name_)}` }];
   }
 
-  return [{ text: await answerQuestion(idea, journey, msg) }];
+  return [await answerQuestion(idea, journey, msg, link.lang || 'en')];
 }
 
 // A journey changed by the web app at the same moment raises a VersionError: read again and retry once
 async function handle(m) {
-  try { return await handleOnce(m); } catch (e) { if (e.name === 'VersionError') return handleOnce({ ...m, retry: true }); throw e; }
+  let replies;
+  try { replies = await handleOnce(m); } catch (e) { if (e.name === 'VersionError') replies = await handleOnce({ ...m, retry: true }); else throw e; }
+  const link = await ChatLink.findOne({ channel: m.channel, externalId: String(m.from) }, { lang: 1 }).lean();
+  const lang = link?.lang || 'en';
+  const out = await i18n.localizeReplies(replies, lang, HELP);
+  if (m.heard) out.unshift({ text: `${i18n.HEARD[lang]}: "${m.text.slice(0, 300)}"`, lang });
+  return out;
 }
 
-module.exports = { handle, newCode, HELP, baseUrl };
+// Language of a linked chat (for picking the speech-recognition language)
+async function chatLang(channel, from) {
+  const l = await ChatLink.findOne({ channel, externalId: String(from) }, { lang: 1 }).lean();
+  return l?.lang || 'en';
+}
+
+module.exports = { handle, newCode, HELP, baseUrl, chatLang };

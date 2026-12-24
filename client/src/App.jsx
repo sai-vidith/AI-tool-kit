@@ -1,5 +1,5 @@
 import { HashRouter, Routes, Route, Navigate, Link, NavLink, useNavigate } from 'react-router-dom';
-import { auth } from './api';
+import { auth, lang } from './api';
 import Landing from './pages/Landing';
 import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
@@ -36,6 +36,9 @@ function Sidebar() {
       </nav>
       <div className="side-foot">
         {user && <div className="side-user"><span className="avatar">{(user.name || '?').slice(0, 1).toUpperCase()}</span><span>{user.name}</span></div>}
+        <select className="select" style={{ marginBottom: 8 }} aria-label="Language" value={lang.get()} onChange={e => { lang.set(e.target.value); window.location.reload(); }}>
+          <option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option>
+        </select>
         <button className="btn btn-ghost btn-sm" onClick={() => { auth.clear(); nav('/'); }}><LogoutIcon /> Log out</button>
       </div>
     </aside>

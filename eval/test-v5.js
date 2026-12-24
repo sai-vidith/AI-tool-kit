@@ -4,7 +4,7 @@
 //   GROQ_API_KEY=x GROQ_BASE_URL=http://127.0.0.1:7071 PORT=5055 PUBLIC_URL=http://localhost:5055 \
 //   TELEGRAM_BOT_TOKEN=123456:TEST TELEGRAM_WEBHOOK_SECRET=tg-secret TELEGRAM_API_BASE=http://127.0.0.1:7081 \
 //   WHATSAPP_TOKEN=wa WHATSAPP_PHONE_ID=999 WHATSAPP_VERIFY_TOKEN=wa-verify WHATSAPP_APP_SECRET=wa-secret \
-//   WHATSAPP_API_BASE=http://127.0.0.1:7081 CHAT_MAX_PER_MIN=30 node server.js
+//   WHATSAPP_API_BASE=http://127.0.0.1:7081 CHAT_MAX_PER_MIN=60 node server.js
 //   node eval/test-v5.js http://localhost:5055
 const http = require('http');
 const crypto = require('crypto');
@@ -40,6 +40,10 @@ const fake = http.createServer((req, res) => {
   req.on('end', () => {
     const raw = Buffer.concat(chunks);
     if (req.url.startsWith('/law/')) { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(`<html><body><h1>Fees</h1><p>Filing fee ${lawFee}</p><p>Visitors: ${Math.floor(Math.random() * 100000)}</p></body></html>`); }
+    // Telegram file download and WhatsApp media (voice notes): not outgoing messages
+    if (/\/getFile/.test(req.url)) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, result: { file_path: 'voice/file_1.oga' } })); }
+    if (/^\/file\/bot/.test(req.url) || req.url.startsWith('/media/')) { res.writeHead(200, { 'content-type': 'audio/ogg' }); return res.end(Buffer.from('OggS-fake-audio')); }
+    if (req.method === 'GET' && /^\/v[\d.]+\/wamid-audio/.test(req.url)) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ url: 'http://127.0.0.1:7081/media/voice1' })); }
     let json = null; try { json = JSON.parse(raw.toString()); } catch {}
     sent.push({ url: req.url, json, raw: raw.toString('latin1') });
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -272,6 +276,17 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
   check('whatsapp deck is sent as a document link', d?.type === 'document' && d.document.filename.endsWith('.pptx') && d.document.link.startsWith('http://localhost:5055/files/'));
   f = await call(d.document.link.replace('http://localhost:5055', ''), { raw: true, headers: { noauth: true } });
   check('the WhatsApp document link downloads the deck', f.status === 200 && f.buf.slice(0, 2).toString() === 'PK');
+  await wa('language hindi');
+  {
+    const before = sent.length;
+    const body = JSON.stringify({ object: 'whatsapp_business_account', entry: [{ changes: [{ value: { contacts: [{ wa_id: `9190${RUN}`, profile: { name: 'Sai' } }], messages: [{ from: `9190${RUN}`, type: 'audio', audio: { id: 'wamid-audio-1' } }] } }] }] });
+    const sig = 'sha256=' + crypto.createHmac('sha256', 'wa-secret').update(body).digest('hex');
+    await call('/bots/whatsapp', { method: 'POST', headers: { 'X-Hub-Signature-256': sig, noauth: true }, body });
+    const out = await until(async () => sent.length >= before + 2 && sent.slice(before), 15000, 100);
+    const txt = (out || []).map(o => o.json?.text?.body || '').join('\n');
+    check('a WhatsApp voice note is transcribed and answered in Hindi', /सुना: "next"/.test(txt) && /\[hi\]/.test(txt), txt.slice(0, 200));
+  }
+  await wa('language english');
 
   // 9b. Do it yourself: guides, due dates, filed references, interest, brief, reminders
   r = await call('/api/founder-tools/diy');
@@ -342,6 +357,30 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
   f = await call(`/api/journey/${drone}/documents/loan`, { raw: true });
   check('project report downloads as PDF', f.status === 200 && f.buf.slice(0, 4).toString() === '%PDF');
 
+  // 9d. Telugu and Hindi, voice notes
+  t = await tg('language telugu');
+  check('switch the chat to Telugu', /తెలుగు/.test(textOf(t.out)));
+  t = await tg('help');
+  check('help is hand-translated (no AI call)', /మీరు ఇవి పంపవచ్చు/.test(textOf(t.out)) && /• next/.test(textOf(t.out)));
+  t = await tg('stages');
+  check('other replies are machine-translated', /^\[te\] /.test(textOf(t.out)));
+  t = await tg('How do I file a provisional patent?');
+  check('questions are answered in Telugu directly', /తెలుగులో మాక్ సమాధానం/.test(textOf(t.out)) && !/\[te\]/.test(textOf(t.out)));
+  {
+    const before = sent.length;
+    await call('/bots/telegram', { method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': 'tg-secret', noauth: true },
+      body: { update_id: updateId++, message: { message_id: 2, chat: { id: 5000000 + RUN, type: 'private' }, from: { first_name: 'Sai' }, voice: { file_id: 'abc', duration: 3 } } } });
+    const out = await until(async () => sent.length >= before + 2 && sent.slice(before), 15000, 100);
+    const txt = (out || []).map(o => o.json?.text || '').join('\n');
+    check('a Telegram voice note is transcribed and answered', /విన్నది: "next"/.test(txt) && /\[te\]/.test(txt), txt.slice(0, 200));
+  }
+  r = await call(`/api/journey/${drone}?lang=te`);
+  check('journey steps come translated for the web app', r.data?.journey?.lang === 'te' && r.data.journey.stages.every(s => /^\[te\] /.test(s.label)) && /^\[te\] /.test(r.data.journey.next.text));
+  r = await call(`/api/journey/${drone}?lang=te`);
+  check('translations are cached', r.data?.journey?.lang === 'te');
+  t = await tg('language english');
+  check('switch back to English', /English/.test(textOf(t.out)));
+
   // 10. Linked chats in the app, unlink
   r = await call('/api/chat-links');
   check('app lists both linked chats', r.data?.chats?.length === 2 && r.data.telegram.enabled && r.data.whatsapp.enabled);
@@ -352,7 +391,7 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
 
   // 11. Per-chat rate limit
   let limitedHit = false;
-  for (let i = 0; i < 32 && !limitedHit; i++) { t = await tg(`hi ${i}`, { chatId: 8000000 + RUN }); limitedHit = /Too many messages/.test(textOf(t.out)); }
+  for (let i = 0; i < 64 && !limitedHit; i++) { t = await tg(`hi ${i}`, { chatId: 8000000 + RUN }); limitedHit = /Too many messages/.test(textOf(t.out)); }
   check('per-chat rate limit', limitedHit);
 
   // 12. Your data: export and erase (DPDP)

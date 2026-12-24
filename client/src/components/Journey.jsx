@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, download } from '../api';
+import { api, download, lang } from '../api';
 import SimilarStartups from './SimilarStartups';
 
 // The journey of one idea: seven stages from ideation to growing into an MSME.
@@ -36,14 +36,14 @@ export default function Journey({ ideaId, onTool }) {
   const [note, setNote] = useState('');
 
   const load = useCallback(async () => {
-    try { const r = await api(`/api/journey/${ideaId}`); setJ(r.journey); setError(''); } catch (e) { setError(e.message); }
+    try { const l = lang.get(); const r = await api(`/api/journey/${ideaId}${l !== 'en' ? `?lang=${l}` : ''}`); setJ(r.journey); setError(''); } catch (e) { setError(e.message); }
   }, [ideaId]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (j && !open) setOpen(j.stages.find(s => s.status === 'active')?.key || j.stages[0].key); }, [j, open]);
 
   async function act(key, fn) {
     setBusy(key); setError('');
-    try { const r = await fn(); if (r?.journey) setJ(r.journey); } catch (e) { setError(e.message); } finally { setBusy(''); }
+    try { const r = await fn(); if (r?.journey) { if (lang.get() !== 'en') await load(); else setJ(r.journey); } } catch (e) { setError(e.message); } finally { setBusy(''); }
   }
   const task = (k, body) => act(k, () => api(`/api/journey/${ideaId}/tasks/${encodeURIComponent(k)}`, { method: 'PATCH', body }));
   const draft = k => act(k, () => api(`/api/journey/${ideaId}/tasks/${encodeURIComponent(k)}/draft`, { method: 'POST' }));

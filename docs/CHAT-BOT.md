@@ -16,6 +16,8 @@ They ask for the next step, log what they learned, and say `deck` to get the pit
 | `guide [name]` | Do-it-yourself steps for a filing: documents to keep ready, steps, mistakes, official portal |
 | `filed <reference>` | Marks the next due filing done and keeps its ARN/SRN |
 | `brief` | A one-page PDF to take to a CA, CSC or DIC |
+| `language telugu` / `language hindi` / `language english` | Replies in that language (help is hand-translated; the rest is machine-translated and cached). Commands stay in English |
+| voice note | Transcribed (Whisper on Groq, or your own server via ASR_URL), shown as "Heard: ...", then handled like a typed message |
 | `deck` | Pitch deck as a .pptx file, built from the idea, journey and evidence |
 | `plan` | One-page plan as a PDF |
 | `site`, `posters`, `enquiries`, `stages` | Website link, where posters are, latest enquiries, journey summary |

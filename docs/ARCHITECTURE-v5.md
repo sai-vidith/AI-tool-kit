@@ -96,3 +96,16 @@ PMEGP (own contribution 5-10%, subsidy 15-35% by category and area, ₹50 lakh /
 CGTMSE (collateral-free guarantee), lists the documents each asks for, and projects 3 years of
 sales, profit, EMI and DSCR. `documents.loan` turns it into a project report draft (PDF); chat `loan`
 sends it.
+
+## Telugu and Hindi, voice notes
+
+- `services/i18n.js`: chat help and language-switch text are translated by hand; everything else
+  (task titles, reasons, guides, replies) is machine-translated once and cached in `translations`.
+  Translator: `TRANSLATE_URL` (your own IndicTrans2 server, MIT) if set, else the LLM. Commands,
+  links, amounts and form names are kept as they are. Failure shows English, never a blank.
+- Questions are answered by the LLM directly in the chat's language (no second translation).
+- `services/speech.js`: voice notes on Telegram and WhatsApp become text through `ASR_URL` (any
+  OpenAI-compatible speech server you run, e.g. faster-whisper or an IndicConformer wrapper) or
+  Groq's hosted Whisper. The bot shows "Heard: ..." so the founder can see what it understood.
+- Web app: a language picker in the sidebar; the journey (stage names, goals, tasks, next step)
+  comes back translated with `?lang=te|hi`. The rest of the web UI is English for now.

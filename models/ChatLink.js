@@ -8,6 +8,7 @@ const chatLinkSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   displayName: String,
   activeIdeaId: { type: mongoose.Schema.Types.ObjectId, ref: 'Idea' },
+  lang: { type: String, enum: ['en', 'hi', 'te'], default: 'en' },   // replies in English, Hindi or Telugu
   messages: { type: Number, default: 0 },
   lastAt: Date
 }, { timestamps: true });

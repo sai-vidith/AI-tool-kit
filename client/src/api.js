@@ -9,6 +9,12 @@ export const auth = {
   setUser(u) { localStorage.setItem('aitk_user', JSON.stringify(u)); }
 };
 
+// Language for content the server translates (journey steps): 'en' | 'hi' | 'te'
+export const lang = {
+  get: () => localStorage.getItem('aitk_lang') || 'en',
+  set: l => localStorage.setItem('aitk_lang', l)
+};
+
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (auth.token) headers.Authorization = `Bearer ${auth.token}`;

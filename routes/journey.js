@@ -62,8 +62,23 @@ router.get('/:ideaId', auth, wrap(async (req, res, idea, journey) => {
   const v = journeyService.view(journey);
   const changed = await lawWatch.changedMap().catch(() => new Map());
   if (changed.size) for (const s of v.stages) for (const t of s.tasks) for (const l of t.links || []) if (changed.get(l.url)) l.updatedAt = changed.get(l.url);
+  if (['hi', 'te'].includes(req.query.lang)) await localizeJourney(v, req.query.lang);
   res.json({ journey: v });
 }));
+
+// Telugu / Hindi: translate the words a founder reads (labels, goals, task titles and reasons,
+// the next step). Your own notes and outputs stay as you wrote them.
+const i18n = require('../services/i18n');
+async function localizeJourney(v, lang) {
+  const slots = [];
+  const add = (obj, field) => { if (obj && typeof obj[field] === 'string' && obj[field].trim()) slots.push([obj, field]); };
+  add(v, 'trackLabel');
+  for (const s of v.stages) { add(s, 'label'); add(s, 'goal'); for (const t of s.tasks) { add(t, 'title'); add(t, 'why'); } }
+  add(v.next, 'text'); add(v.next, 'why'); add(v.next, 'stageLabel');
+  const out = await i18n.translate(slots.map(([o, f]) => o[f]), lang);
+  slots.forEach(([o, f], i) => { o[f] = out[i]; });
+  v.lang = lang;
+}
 
 // Change the track (hardware, software, local, msme) or where you start
 router.put('/:ideaId', auth, wrap(async (req, res, idea, journey) => {
