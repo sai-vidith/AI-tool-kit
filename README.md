@@ -1,133 +1,63 @@
-# AI Business Toolkit (v2)
+# AI Business Toolkit
 
-> **v2, Dec 2026.** The working system is the Node server (`server.js`) with a central coordinator and four agents
-> (website, images, marketing, analytics) sharing one MongoDB record per website. Read
-> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works and what changed from v1,
-> [docs/DEPLOY.md](docs/DEPLOY.md) to deploy it, and run `npm run eval` to measure it.
->
-> Quick start: `cp .env.example .env` (add `GROQ_API_KEY`), start MongoDB, `npm install`, `npm run build`
-> (builds the React dashboard in `client/`), `npm start`, then open http://localhost:5001.
-> For frontend work run `npm run dev:client` (Vite on :5173, proxies the API to :5001).
-> The container/Redis section below describes the planned distributed version; it is not what runs today.
+One workspace for anyone with a business idea, from the first thought to a running MSME.
+It guides you stage by stage (ideation, research, validation, build, protection, launch and growth),
+drafts the work an agent can do, and shows how to do the rest yourself.
 
----
+**Status:** in development. Not launched yet.
 
-<div align="center">
-  <h1>AI Business Tool Kit</h1>
-  <p><b>A Complete Containerized AI Agentic System using Model Context Protocol (MCP)</b></p>
-  <p>Scalable, isolated microservices architecture for automated business operations.</p>
-</div>
+## What it does
 
-<br />
+- **Journey:** seven stages, each ending in a go, pivot or stop decision, with tracks for hardware,
+  software, local businesses and existing MSMEs. Every task links to the official page. You always see
+  one next step.
+- **Evidence log:** record what you learned from customers. It feeds the pitch deck.
+- **Startups like yours:** cited stories of Indian companies (including failures) matched to your idea.
+- **Founder tools:** startup costs and runway, the co-founder equity split, running the company,
+  mergers, and tracking changes on official pages.
+- **Do it yourself:** guides for 12 filings, each listing every document up front and labelled "safe to
+  do yourself" or "get a professional". Due dates come from your business profile, with reminders.
+- **Get paid:** the MSMED Act 45-day invoice clause, a late-payment interest calculator and the steps
+  for a delayed-payment claim.
+- **Documents on demand:** pitch deck (PowerPoint), one-page plan, and a brief to take to an adviser.
+- **Telegram and WhatsApp:** ask for your next step, log findings, or get the deck in chat.
+- **Website, posters and site assistant** for businesses that need to be online.
+- **REST API and MCP server** so other agents and tools can work with a workspace.
+- **Your data:** export it or delete the account at any time.
 
-<div align="center">
-  <h2>System Design Architecture</h2>
-  <br />
-  <table width="100%" border="1" cellpadding="15" cellspacing="0" style="border-collapse: collapse; min-width: 800px; margin: 0 auto; text-align: center;">
-    <tr style="background-color: #f8f9fa;">
-      <td colspan="3">
-        <h3>Frontend (React UI)</h3>
-        <p>User Interface • Voice Commands • Real-time Updates (Port: 3000)</p>
-      </td>
-    </tr>
-    <tr>
-      <td colspan="3" style="border: none; padding: 20px;">⬇️ <b>REST API & WebSockets</b> ⬇️</td>
-    </tr>
-    <tr style="background-color: #e9ecef;">
-      <td width="33%">
-        <h3> API Server (Node.js)</h3>
-        <p>Task Coordination & Endpoints (Port: 5001)</p>
-      </td>
-      <td width="33%">
-        <h3> Agent Registry</h3>
-        <p>MCP Coordinator & Auto Task Routing (Port: 5002)</p>
-      </td>
-      <td width="33%">
-        <h3> Shared Infrastructure</h3>
-        <p>MongoDB (27017) & Redis (6379)</p>
-      </td>
-    </tr>
-    <tr>
-      <td colspan="3" style="border: none; padding: 20px;">⬇️ <b>Inter-Agent Communication & Task Execution</b> ⬇️</td>
-    </tr>
-    <tr style="background-color: #f8f9fa;">
-      <td colspan="3">
-        <h3> AI Agent Microservices (Isolated Containers)</h3>
-        <br/>
-        <b> Website Generator</b> (Landing Pages, Portfolios) <br/><br/>
-        <b> Marketing Agent</b> (Email Campaigns, Social Media, Lead Gen) <br/><br/>
-        <b> Image Generator</b> (AI Artwork, Logos, Banners) <br/><br/>
-        <b> Analytics Agent</b> (Data Analysis, Reports, Metrics) <br/><br/>
-        <b> VoiceBot Processor</b> (Speech Processing, Audio Analysis)
-      </td>
-    </tr>
-  </table>
-</div>
+## Run it
 
-<br />
+Needs Node 18+ and MongoDB.
 
-## 🌟 Overview
-The **AI Business Tool Kit** is an advanced microservices-based application powered by the **Model Context Protocol (MCP)**. Each AI capability operates within an isolated Docker container, enabling horizontal scaling, secure task execution, and centralized orchestration via a unified Agent Registry. 
+```bash
+cp .env.example .env        # set MONGODB_URI, JWT_SECRET and GROQ_API_KEY
+npm install
+npm run build               # builds the React client
+npm start                   # http://localhost:5001
+```
 
-## ✨ Key Features
-* **Containerized Microservices**: Isolated execution environments for AI agents, scalable via `docker-compose`.
-* **Model Context Protocol (MCP)**: Centralized registry for dynamic agent discovery, task routing, and health monitoring.
-* **Specialized AI Agents**: Plug-and-play agents spanning from Website Generation to Analytics and Voice Processing.
-* **Real-time Engine**: Redis-backed inter-agent queues and web-sockets for real-time frontend updates.
+Without `GROQ_API_KEY` the app still works: rule-based fallbacks fill in where the AI would.
 
-## 🚀 Getting Started
+## Tests
 
-### Prerequisites
-* **Docker** (v20.10+) and **Docker Compose**
-* **Node.js** (v18+) for local UI/backend development
+```bash
+docker run -d -p 27017:27017 --name mongo-test mongo:7
+node eval/mock-groq.js 7071 &
+# start the server with the variables listed at the top of eval/test-v5.js, then:
+node eval/test-v5.js http://localhost:5055
+npm run test:rules
+```
 
-### Quick Start
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd AI_Business_Application
-   ```
+## Docs
 
-2. **Boot the entire system:**
-   * **Windows:**
-     ```powershell
-     .\start-agents.ps1
-     ```
-   * **Linux/Mac:**
-     ```bash
-     chmod +x start-agents.sh
-     ./start-agents.sh
-     ```
+- [Architecture (v5)](docs/ARCHITECTURE-v5.md): journey, documents, chat bots, founder tools, your data
+- [Architecture (v4)](docs/ARCHITECTURE-v4.md): workspaces, parallel modules, REST agent, webhooks
+- [Chat bot setup](docs/CHAT-BOT.md)
+- [Deploying](docs/DEPLOY.md)
 
-3. **Access the application:**
-   * **Frontend Application:** [http://localhost:3000](http://localhost:3000)
-   * **API Gateway:** [http://localhost:5001](http://localhost:5001)
-   * **MCP Agent Registry:** [http://localhost:5002/agents](http://localhost:5002/agents)
+## Licence
 
-## 🐳 Core Services Breakdown
+[AGPL-3.0](LICENSE). If you run a modified version as a service, you must publish your changes.
+Contributions need the agreement in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-| Service | Architecture Role | Description |
-|---------|------------------|-------------|
-| `mcp-ai-agents-frontend` | **Client (React)** | User-facing dashboard handling voice & data visualizations. |
-| `mcp-ai-agents-api` | **Gateway (Express)** | Core API gateway parsing incoming UX requests. |
-| `agent-registry` | **Coordinator** | Tracks agent health and dynamically routes AI tasks. |
-| `website-agent` | **Worker Container** | Generates dynamic landing pages and portfolios. |
-| `marketing-agent` | **Worker Container** | Automates social media creation and lead generation logic. |
-| `image-agent` | **Worker Container** | Offloads visual generation tasks (logos, banners). |
-| `analytics-agent` | **Worker Container** | Processes metrics and outputs actionable business insights. |
-
-## 🛡️ Security & Performance
-* **Security Hardening**: Non-root containers, security headers, input validation, rate limiting.
-* **Load Management**: Nginx reverse proxy, auto-restarting services on failure, strict CPU/Memory resource constraints per agent.
-* **Queue Optimization**: High-throughput Redis caching ensuring sub-second inter-server task routing.
-
-## 🤝 Extending the System / Custom Agents
-To extend the application's capabilities, developers can plug in custom agents:
-1. Initialize logic in `agents/[AgentName]Agent.js`.
-2. Define isolated dependencies in `Dockerfile.[AgentName]`.
-3. Link the service inside `docker-compose.yml` (and scaling configs) to the `agent-registry` instance.
-
----
-<div align="center">
-  <i>Empowering Businesses with Scalable AI Capabilities.</i>
-</div>
+Legal and money information here is general guidance from official sources, not professional advice.

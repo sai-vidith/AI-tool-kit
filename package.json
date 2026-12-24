@@ -1,9 +1,9 @@
 {
   "name": "ai-business-toolkit",
-  "version": "1.1.0",
+  "version": "5.2.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "AI Business Toolkit: multi-agent backend that builds a small-business website, images, marketing and analytics from one prompt",
+  "description": "One workspace for anyone with a business idea, from first thought to a running MSME: guided journey, agent drafts, do-it-yourself filings, chat bots",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

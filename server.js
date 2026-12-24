@@ -81,16 +81,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-busine
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/websites', require('./routes/websites'));
-app.use('/api/marketing', require('./routes/marketing'));
-app.use('/api/leads', require('./routes/leads'));
-app.use('/api/chatbot', require('./routes/chatbot'));
-app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/images', require('./routes/images'));
-app.use('/api/business', require('./routes/business'));
-app.use('/api/notifications', require('./routes/notifications'));
-app.use('/api/feedback', require('./routes/feedback'));
-app.use('/api/emails', require('./routes/emails'));
-app.use('/api/email-lists', require('./routes/emailLists'));
 app.use('/api/promotions', require('./routes/promotions'));
 app.use('/api/ideas', require('./routes/ideas'));
 app.use('/api/site-api', require('./routes/siteApi'));

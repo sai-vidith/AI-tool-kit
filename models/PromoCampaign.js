@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 // A promotion for one website (festival offer, discount, launch...): the owner's real
 // offer plus the copy the marketing agent wrote for it. Posters are rendered from this.
-// (models/Campaign.js is the older email/SMS campaign model used by routes/marketing.js.)
+// (models/Campaign.js is the older email/SMS campaign model.)
 const promoCampaignSchema = new mongoose.Schema({
   websiteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Website', required: true, index: true },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
