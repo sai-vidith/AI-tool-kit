@@ -32,12 +32,18 @@ export default function Ideas() {
   const [ideas, setIdeas] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [steps, setSteps] = useState({});
 
   const pending = (ideas || []).some(i => ['queued', 'analyzing', 'building'].includes(i.status));
   async function load() {
     try { setIdeas((await api('/api/ideas')).ideas); } catch (e) { setError(e.message); }
   }
   useEffect(() => { load(); }, []);
+  // The next step of every idea, so the home screen says what to do, not just what exists
+  useEffect(() => {
+    if (pending) return;
+    api('/api/journey').then(r => setSteps(Object.fromEntries(r.journeys.map(j => [j.ideaId, j.next])))).catch(() => {});
+  }, [pending, ideas?.length]);
   useEffect(() => {
     if (!pending) return;
     const t = setInterval(load, 2500);
@@ -87,6 +93,7 @@ export default function Ideas() {
               <IdeaStatus idea={i} />
             </div>
             <p className="muted idea-text">{i.analysis?.summary || i.text}</p>
+            {steps[i._id] && <div className="idea-next"><b>{steps[i._id].kind === 'checkpoint' ? 'Checkpoint' : `Next${steps[i._id].stageLabel ? ` · ${steps[i._id].stageLabel}` : ''}`}:</b> {steps[i._id].text}</div>}
             <div className="row dim" style={{ fontSize: 13, gap: 14 }}>
               <span>{new Date(i.createdAt).toLocaleString()}</span>
               {i.analysis?.industry && <span>{i.analysis.industry}</span>}

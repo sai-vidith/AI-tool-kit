@@ -67,4 +67,5 @@ router.post('/:ideaId/modules/:module/run', auth, async (req, res) => {
   } catch (e) { res.status(e.status || 500).json({ message: e.message }); }
 });
 
+router.moduleStates = moduleStates;
 module.exports = router;

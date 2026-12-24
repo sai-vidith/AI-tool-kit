@@ -44,6 +44,8 @@ app.use('/api/', limiter);
 // rule because published and self-hosted sites call it from other origins.
 app.use('/api/kit', require('./routes/siteKit'));
 app.use('/api/v1', require('./routes/apiV1'));   // each business's own REST API (key auth, CORS *)
+// Telegram and WhatsApp webhooks (before the JSON parser: WhatsApp's signature needs the raw body)
+app.use('/bots', require('./routes/bots').router);
 
 // CORS configuration
 app.use(cors({
@@ -63,6 +65,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-busine
 .then(async () => {
   console.log('✅ MongoDB connected successfully');
   require('./services/ideaService').start(); // background idea analysis (picks up queued ideas after a restart)
+  require('./routes/bots').startPolling();    // Telegram long polling when TELEGRAM_POLLING=1
 
   // Initialize stock images
   const stockImageService = require('./services/stockImageService');
@@ -90,6 +93,9 @@ app.use('/api/promotions', require('./routes/promotions'));
 app.use('/api/ideas', require('./routes/ideas'));
 app.use('/api/site-api', require('./routes/siteApi'));
 app.use('/api/workspaces', require('./routes/workspaces'));
+app.use('/api/journey', require('./routes/journey').router);
+app.use('/api/chat-links', require('./routes/bots').links);
+app.use('/files', require('./routes/journey').files);   // signed 24-hour download links for the chat bot
 app.use('/api/deployments', require('./routes/deployments'));
 app.use('/runner-api', require('./routes/runner'));
 

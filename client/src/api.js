@@ -39,3 +39,13 @@ export function siteDocument(content) {
     .replace('<link rel="stylesheet" href="styles.css">', css)
     .replace('<script src="script.js"></script>', '');
 }
+
+// Downloads a file from an authenticated endpoint (the pitch deck, the plan)
+export async function download(path, fallbackName) {
+  const res = await fetch(path, { headers: auth.token ? { Authorization: `Bearer ${auth.token}` } : {} });
+  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}

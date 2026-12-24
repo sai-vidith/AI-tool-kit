@@ -8,7 +8,8 @@ import SiteView from './pages/SiteView';
 import Metrics from './pages/Metrics';
 import Ideas from './pages/Ideas';
 import Workspace from './pages/Workspace';
-import { LogoMark, IdeaIcon, WebsiteIcon, MetricsIcon, LogoutIcon } from './components/Icons';
+import ChatSettings from './pages/ChatSettings';
+import { LogoMark, IdeaIcon, WebsiteIcon, MetricsIcon, LogoutIcon, ChatIcon } from './components/Icons';
 
 export function Brand() {
   return (
@@ -28,6 +29,7 @@ function Sidebar() {
       <nav className="side-links" aria-label="Main">
         <NavLink to="/app" end className={({ isActive }) => (isActive || /^#\/app\/ideas/.test(window.location.hash) ? 'active' : '')}><IdeaIcon /> Ideas</NavLink>
         <NavLink to="/app/sites" className={({ isActive }) => (isActive || /^#\/app\/(sites\/|new)/.test(window.location.hash) ? 'active' : '')}><WebsiteIcon /> Websites</NavLink>
+        <NavLink to="/app/chat"><ChatIcon /> Chat</NavLink>
         <NavLink to="/app/metrics"><MetricsIcon /> Metrics</NavLink>
       </nav>
       <div className="side-foot">
@@ -55,6 +57,7 @@ export default function App() {
         <Route path="/app/sites" element={<Private><Dashboard /></Private>} />
         <Route path="/app/new" element={<Private><NewSite /></Private>} />
         <Route path="/app/sites/:id" element={<Private><SiteView /></Private>} />
+        <Route path="/app/chat" element={<Private><ChatSettings /></Private>} />
         <Route path="/app/metrics" element={<Private><Metrics /></Private>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

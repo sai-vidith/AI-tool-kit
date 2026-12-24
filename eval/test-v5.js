@@ -1,0 +1,242 @@
+// End-to-end test of v5: the journey (stages, tracks, checkpoints, evidence), documents on demand,
+// and the Telegram and WhatsApp bots, through the real API with a fake Telegram/WhatsApp server.
+//   node eval/mock-groq.js 7071 &
+//   GROQ_API_KEY=x GROQ_BASE_URL=http://127.0.0.1:7071 PORT=5055 PUBLIC_URL=http://localhost:5055 \
+//   TELEGRAM_BOT_TOKEN=123456:TEST TELEGRAM_WEBHOOK_SECRET=tg-secret TELEGRAM_API_BASE=http://127.0.0.1:7081 \
+//   WHATSAPP_TOKEN=wa WHATSAPP_PHONE_ID=999 WHATSAPP_VERIFY_TOKEN=wa-verify WHATSAPP_APP_SECRET=wa-secret \
+//   WHATSAPP_API_BASE=http://127.0.0.1:7081 CHAT_MAX_PER_MIN=30 node server.js
+//   node eval/test-v5.js http://localhost:5055
+const http = require('http');
+const crypto = require('crypto');
+const BASE = process.argv[2] || 'http://localhost:5055';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let token = null, passed = 0, failed = 0;
+
+async function call(path, { method = 'GET', body, headers = {}, raw = false } = {}) {
+  const h = { 'Content-Type': 'application/json', ...headers };
+  if (token && !h.Authorization && !h.noauth) h.Authorization = `Bearer ${token}`;
+  delete h.noauth;
+  const r = await fetch(BASE + path, { method, headers: h, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  if (raw) return { status: r.status, buf: Buffer.from(await r.arrayBuffer()), headers: r.headers };
+  let data = null; try { data = await r.json(); } catch {}
+  return { status: r.status, data };
+}
+function check(name, ok, info = '') {
+  if (ok) passed++; else failed++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`);
+}
+async function until(fn, ms = 60000, every = 500) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await sleep(every); }
+  return null;
+}
+
+// ---- fake Telegram + WhatsApp Graph API: records what the bot sends ----
+const sent = [];
+const fake = http.createServer((req, res) => {
+  const chunks = [];
+  req.on('data', c => chunks.push(c));
+  req.on('end', () => {
+    const raw = Buffer.concat(chunks);
+    let json = null; try { json = JSON.parse(raw.toString()); } catch {}
+    sent.push({ url: req.url, json, raw: raw.toString('latin1') });
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(req.url.includes('getUpdates') ? { ok: true, result: [] } : { ok: true, result: {} }));
+  });
+}).listen(7081);
+
+let updateId = 1;
+const RUN = Date.now() % 1000000;
+async function tg(text, { chatId = 5000000 + RUN, type = 'private' } = {}) {
+  const before = sent.length;
+  const r = await call('/bots/telegram', { method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': 'tg-secret', noauth: true },
+    body: { update_id: updateId++, message: { message_id: 1, chat: { id: chatId, type }, from: { first_name: 'Sai' }, text } } });
+  const out = await until(async () => sent.length > before && sent.slice(before), 15000, 100);
+  await sleep(150);
+  return { status: r.status, out: sent.slice(before) };
+}
+const textOf = out => out.map(o => o.json?.text || o.json?.text?.body || '').join('\n');
+
+function waBody(from, text) {
+  return JSON.stringify({ object: 'whatsapp_business_account', entry: [{ changes: [{ value: { contacts: [{ wa_id: from, profile: { name: 'Sai' } }], messages: [{ from, type: 'text', text: { body: text } }] } }] }] });
+}
+async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
+  const body = waBody(from, text);
+  const sig = 'sha256=' + crypto.createHmac('sha256', secret).update(body).digest('hex');
+  const before = sent.length;
+  const r = await call('/bots/whatsapp', { method: 'POST', body, headers: { 'X-Hub-Signature-256': sig, noauth: true } });
+  if (r.status !== 200) return { status: r.status, out: [] };
+  await until(async () => sent.length > before, 15000, 100);
+  await sleep(150);
+  return { status: r.status, out: sent.slice(before) };
+}
+
+(async () => {
+  const email = `v5-${Date.now()}@test.local`;
+  const reg = await call('/api/auth/register', { method: 'POST', body: { name: 'V5 Tester', email, password: 'test-pass-123' } });
+  token = reg.data?.token;
+  check('register', !!token, reg.status);
+
+  // 1. Three very different starting points
+  const texts = [
+    'Agricultural spraying drones for paddy farmers in Telangana, sold to farmer groups with pilot training',
+    'I run a bakery in Habsiguda, Hyderabad since 2019 selling eggless cakes and cookies; I want more online orders',
+    'A mobile app that helps college students in Hyderabad find shared rooms near campus'
+  ];
+  const ideas = [];
+  for (const text of texts) ideas.push((await call('/api/ideas', { method: 'POST', body: { text } })).data?.idea);
+  const ready = await until(async () => {
+    const all = await Promise.all(ideas.map(i => call(`/api/ideas/${i._id}`)));
+    return all.every(r => r.data?.idea?.status === 'ready') && all.map(r => r.data.idea);
+  }, 90000);
+  check('3 ideas analysed', !!ready);
+  const [drone, bakery, app] = ideas.map(i => i._id);
+
+  // 2. Tracks and starting points are detected
+  const jd = (await call(`/api/journey/${drone}`)).data?.journey;
+  const jb = (await call(`/api/journey/${bakery}`)).data?.journey;
+  const ja = (await call(`/api/journey/${app}`)).data?.journey;
+  check('drone idea -> hardware track with drone flag', jd?.track === 'hardware' && jd.flags.includes('drone'), `${jd?.track} ${jd?.flags}`);
+  const protect = jd.stages.find(s => s.key === 'protect');
+  check('drone protect stage has DGCA type certificate and provisional patent, with official links',
+    protect.tasks.some(t => t.key === 'protect.dgca.tc' && t.links[0].url.includes('digitalsky.dgca.gov.in')) && protect.tasks.some(t => t.key === 'protect.provisional' && t.links[0].url.includes('ipindia.gov.in')));
+  check('existing bakery -> msme track, starts at launch, earlier stages skipped', jb?.track === 'msme' && jb.stages.find(s => s.status === 'active')?.key === 'launch' && jb.stages.slice(0, 5).every(s => s.status === 'skipped'), jb?.track);
+  check('bakery gets the FSSAI step', jb.stages.find(s => s.key === 'protect').tasks.some(t => t.key === 'protect.fssai'));
+  check('app idea -> software track', ja?.track === 'software', ja?.track);
+  check('next step for a new idea is the founder\'s problem statement', jd.next.kind === 'task' && jd.next.task === 'ideation.problem', jd.next.task);
+
+  // 3. Tasks, drafts, tailoring
+  let r = await call(`/api/journey/${drone}/tasks/ideation.problem`, { method: 'PATCH', body: { status: 'done', note: 'Farmers lose 2 days per spray round hiring labour' } });
+  check('mark a task done with a note', r.data?.journey?.stages[0].tasks[0].status === 'done' && r.data.journey.next.task !== 'ideation.problem', r.data?.journey?.next?.task);
+  r = await call(`/api/journey/${drone}/tasks/ideation.angles/draft`, { method: 'POST' });
+  check('agent drafts an agent task (LLM)', r.data?.task?.status === 'done' && r.data.task.outputSource === 'llm' && r.data.task.output.includes('Mock item'), `${r.status} ${r.data?.task?.outputSource} ${r.data?.message || ''}`);
+  r = await call(`/api/journey/${drone}/tasks/ideation.problem/draft`, { method: 'POST' });
+  check('a founder task cannot be drafted by the agent', r.status === 400);
+  const tailored = await until(async () => {
+    const j = (await call(`/api/journey/${drone}`)).data.journey;
+    return j.tailored !== 'none' && j;
+  }, 20000);
+  const custom = tailored?.stages.flatMap(s => s.tasks).filter(t => t.custom) || [];
+  check('LLM adds idea-specific tasks, and drops ones for unknown stages', tailored?.tailored === 'llm' && custom.length === 1 && custom[0].key === 'research.x1', custom.map(t => t.key).join(','));
+
+  // 4. Evidence and checkpoints
+  r = await call(`/api/journey/${drone}/evidence`, { method: 'POST', body: { assumption: 'Farmer groups will pay per acre', finding: '6 of 10 FPOs said yes at ₹400 per acre', result: 'supports' } });
+  check('add evidence', r.status === 201 && r.data.journey.evidence.length === 1);
+  r = await call(`/api/journey/${drone}/stages/research/decision`, { method: 'POST', body: { decision: 'go' } });
+  check('only the current stage can be decided', r.status === 409);
+  r = await call(`/api/journey/${drone}/stages/ideation/decision`, { method: 'POST', body: { decision: 'go', note: 'Problem is real' } });
+  check('go: ideation done, research active', r.data?.journey?.stages[0].status === 'done' && r.data.journey.stages[1].status === 'active');
+  await call(`/api/journey/${drone}/stages/research/decision`, { method: 'POST', body: { decision: 'go' } });
+  r = await call(`/api/journey/${drone}/stages/validate/decision`, { method: 'POST', body: { decision: 'pivot', note: 'Sell spraying as a service, not drones' } });
+  const st = r.data?.journey?.stages || [];
+  check('pivot at validate: back to research, validate locked, evidence kept', st[1]?.status === 'active' && st[2]?.status === 'locked' && r.data.journey.evidence.length === 1 && st[2].decision === 'pivot');
+  r = await call(`/api/journey/${drone}/stages/research/decision`, { method: 'POST', body: { decision: 'stop' } });
+  check('stop: journey stopped', r.data?.journey?.status === 'stopped' && r.data.journey.next.kind === 'stopped');
+  r = await call(`/api/journey/${drone}/reopen`, { method: 'POST' });
+  check('reopen', r.data?.journey?.status === 'active');
+
+  // 5. Change track keeps finished work
+  r = await call(`/api/journey/${app}/tasks/ideation.problem`, { method: 'PATCH', body: { status: 'done' } });
+  r = await call(`/api/journey/${app}`, { method: 'PUT', body: { track: 'hardware' } });
+  check('change track: build tasks change, done tasks kept', r.data?.journey?.track === 'hardware' && r.data.journey.stages.find(s => s.key === 'build').tasks.some(t => t.key === 'build.works') && r.data.journey.stages[0].tasks[0].status === 'done');
+  r = await call(`/api/journey/${app}`, { method: 'PUT', body: { track: 'spaceship' } });
+  check('unknown track rejected', r.status === 400);
+
+  // 6. Next steps for all ideas
+  r = await call('/api/journey');
+  check('next step for every idea', r.data?.journeys?.length === 3 && r.data.journeys.every(j => j.next?.text));
+
+  // 7. Documents
+  let f = await call(`/api/journey/${drone}/documents/deck`, { raw: true });
+  check('pitch deck is a real .pptx', f.status === 200 && f.buf.slice(0, 2).toString() === 'PK' && f.buf.length > 20000 && /\.pptx"/.test(f.headers.get('content-disposition')), `${f.buf.length} bytes`);
+  f = await call(`/api/journey/${drone}/documents/plan`, { raw: true });
+  check('plan is a real PDF', f.status === 200 && f.buf.slice(0, 4).toString() === '%PDF', `${f.buf.length} bytes`);
+  r = await call(`/api/journey/${drone}/documents/deck/link`, { method: 'POST' });
+  f = await call(r.data.url, { raw: true, headers: { noauth: true } });
+  check('signed link downloads without a login', f.status === 200 && f.buf.slice(0, 2).toString() === 'PK');
+  const bad = r.data.url.slice(0, -3) + (r.data.url.slice(-3) === 'AAA' ? 'BBB' : 'AAA');
+  f = await call(bad, { raw: true, headers: { noauth: true } });
+  check('tampered link refused', f.status === 410);
+  f = await call(`/api/journey/${bakery}/documents/deck`, { raw: true, headers: { Authorization: 'Bearer nope' } });
+  check('documents need the owner\'s login', f.status === 401);
+
+  // 8. Telegram
+  r = await call('/bots/telegram', { method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': 'wrong', noauth: true }, body: { update_id: 1 } });
+  check('telegram webhook rejects a wrong secret', r.status === 401);
+  let t = await tg('hello');
+  check('unlinked chat is told how to link', /Settings → Chat/.test(textOf(t.out)));
+  const code = (await call('/api/chat-links/code', { method: 'POST' })).data;
+  check('link code issued', /^\d{6}$/.test(code?.code || ''));
+  t = await tg('link 000000');
+  check('wrong code refused', /wrong or has expired/.test(textOf(t.out)));
+  t = await tg(`/start ${code.code}`);
+  check('telegram linked with the code (deep-link form)', /^Linked/.test(textOf(t.out)));
+  t = await tg(`link ${code.code}`);
+  check('code works only once', /wrong or has expired/.test(textOf(t.out)));
+  t = await tg('ideas');
+  const list = textOf(t.out);
+  check('ideas list', /1\. .*\n2\. .*\n3\. /.test(list));
+  const droneN = list.split('\n').findIndex(l => /drone|spray/i.test(l)) + 1;
+  t = await tg(`use ${droneN}`);
+  t = await tg('next');
+  check('next step over Telegram', /Next: /.test(textOf(t.out)), textOf(t.out).split('\n')[1]);
+  const evBefore = (await call(`/api/journey/${drone}`)).data.journey.evidence.length;
+  t = await tg('log yes: 3 FPO heads asked for a demo next week');
+  const evAfter = (await call(`/api/journey/${drone}`)).data.journey.evidence;
+  check('log from chat goes into the evidence log', evAfter.length === evBefore + 1 && evAfter.at(-1).result === 'supports');
+  t = await tg('draft');
+  check('agent draft from chat', /Mock item|•/.test(textOf(t.out)));
+  t = await tg('done');
+  check('done from chat marks the step and shows the next', /Marked done|Send "draft"|That one is the agent/.test(textOf(t.out)));
+  t = await tg('deck');
+  const doc = t.out.find(o => o.url.endsWith('/sendDocument'));
+  check('deck arrives as a .pptx file in Telegram', !!doc && /filename="[^"]+\.pptx"/.test(doc.raw) && doc.raw.includes('PK'));
+  t = await tg('plan');
+  check('plan arrives as a PDF in Telegram', t.out.some(o => o.url.endsWith('/sendDocument') && /\.pdf"/.test(o.raw) && o.raw.includes('%PDF')));
+  t = await tg('stages');
+  check('stages summary', /Ideation.*\n.*Brainstorm/.test(textOf(t.out)));
+  t = await tg('go');
+  check('go before the checkpoint is refused', /Finish this stage first/.test(textOf(t.out)));
+  t = await tg('How do I protect my drone design?');
+  check('free question answered from the idea (LLM)', /Mock mentor answer/.test(textOf(t.out)));
+  t = await tg('site');
+  check('site without a website explains', /No website yet/.test(textOf(t.out)));
+  t = await tg('hello group', { chatId: -100200, type: 'group' });
+  check('group chats are ignored', t.out.length === 0 || !t.out.some(o => String(o.json?.chat_id) === '-100200'));
+  t = await tg('idea A tiffin service for hostel students in Ameerpet');
+  check('new idea from chat', /reviewing the idea/.test(textOf(t.out)));
+
+  // 9. WhatsApp
+  r = await call('/bots/whatsapp?hub.mode=subscribe&hub.verify_token=wa-verify&hub.challenge=12345', { raw: true, headers: { noauth: true } });
+  check('whatsapp verification handshake', r.status === 200 && r.buf.toString() === '12345');
+  r = await call('/bots/whatsapp?hub.mode=subscribe&hub.verify_token=nope&hub.challenge=1', { raw: true, headers: { noauth: true } });
+  check('whatsapp verification with a wrong token refused', r.status === 403);
+  let w = await wa('hi', `9190${RUN}`, 'wrong-secret');
+  check('whatsapp POST with a bad signature refused', w.status === 401);
+  const code2 = (await call('/api/chat-links/code', { method: 'POST' })).data.code;
+  w = await wa(`link ${code2}`);
+  check('whatsapp linked', /Linked/.test(w.out.map(o => o.json?.text?.body).join('')) && w.out[0].url.includes('/999/messages'));
+  await wa(`use ${droneN}`);
+  w = await wa('deck');
+  const d = w.out[0]?.json;
+  check('whatsapp deck is sent as a document link', d?.type === 'document' && d.document.filename.endsWith('.pptx') && d.document.link.startsWith('http://localhost:5055/files/'));
+  f = await call(d.document.link.replace('http://localhost:5055', ''), { raw: true, headers: { noauth: true } });
+  check('the WhatsApp document link downloads the deck', f.status === 200 && f.buf.slice(0, 2).toString() === 'PK');
+
+  // 10. Linked chats in the app, unlink
+  r = await call('/api/chat-links');
+  check('app lists both linked chats', r.data?.chats?.length === 2 && r.data.telegram.enabled && r.data.whatsapp.enabled);
+  const tgChat = r.data.chats.find(c => c.channel === 'telegram');
+  await call(`/api/chat-links/${tgChat._id}`, { method: 'DELETE' });
+  t = await tg('next');
+  check('after unlink the chat no longer reaches the account', /Settings → Chat/.test(textOf(t.out)));
+
+  // 11. Per-chat rate limit
+  let limitedHit = false;
+  for (let i = 0; i < 32 && !limitedHit; i++) { t = await tg(`hi ${i}`, { chatId: 8000000 + RUN }); limitedHit = /Too many messages/.test(textOf(t.out)); }
+  check('per-chat rate limit', limitedHit);
+
+  console.log(`\n${passed} passed, ${failed} failed`);
+  fake.close();
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

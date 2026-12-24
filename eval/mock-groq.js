@@ -38,7 +38,10 @@ http.createServer((req, res) => {
     const r = rnd();
     setTimeout(() => {
       if (r < 0.08) { res.writeHead(500, { 'content-type': 'application/json' }); return res.end('{"error":"mock 500"}'); }
-      let content = prompt.includes('marketing plan') ? JSON.stringify(marketingJSON()) : JSON.stringify(websiteJSON(prompt));
+      let content = prompt.includes('Return {"items"') ? JSON.stringify({ items: ['Mock item one for this idea', 'Mock item two', 'Mock item three'] })
+        : prompt.includes('Return {"tasks"') ? JSON.stringify({ tasks: [{ stage: 'research', title: 'Visit 3 nearby offices at lunch time', why: 'Mock tailored task' }, { stage: 'nowhere', title: 'Ignored' }] })
+        : prompt.includes('Return {"answer"') ? JSON.stringify({ answer: 'Mock mentor answer: start with the provisional patent and check the official IP India page.' })
+        : prompt.includes('marketing plan') ? JSON.stringify(marketingJSON()) : JSON.stringify(websiteJSON(prompt));
       if (r < 0.15) content = content.slice(0, Math.floor(content.length / 2)); // broken JSON
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({
