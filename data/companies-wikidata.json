@@ -1,0 +1,7271 @@
+{
+ "about": "Imported from Wikidata (CC0) on 2026-12-24: Indian companies founded since 1990 with an industry and at least one Wikipedia article. Facts only; see each source link.",
+ "companies": [
+  {
+   "id": "wd-Q4111575",
+   "name": "Sify",
+   "sector": "Internet",
+   "city": "Tharamani",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian information technology company",
+   "tags": [
+    "Internet",
+    "indian",
+    "information",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4111575"
+   ]
+  },
+  {
+   "id": "wd-Q7856968",
+   "name": "TutorVista",
+   "sector": "Internet",
+   "city": "Bengaluru",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "Internet"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7856968"
+   ]
+  },
+  {
+   "id": "wd-Q19893816",
+   "name": "Matrimony.com",
+   "sector": "Internet",
+   "city": "Chennai",
+   "founded": 1997,
+   "outcome": "unknown",
+   "description": "network of matchmaking services",
+   "tags": [
+    "Internet",
+    "network",
+    "matchmaking",
+    "services"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19893816"
+   ]
+  },
+  {
+   "id": "wd-Q96382142",
+   "name": "Info Edge",
+   "sector": "Internet",
+   "city": "Noida",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian multinational technology company",
+   "tags": [
+    "Internet",
+    "indian",
+    "multinational",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q96382142"
+   ]
+  },
+  {
+   "id": "wd-Q110178483",
+   "name": "Abcence",
+   "sector": "Internet",
+   "city": "Kolkata",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "Indian information technology consulting company",
+   "tags": [
+    "Internet",
+    "indian",
+    "information",
+    "technology",
+    "consulting",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q110178483"
+   ]
+  },
+  {
+   "id": "wd-Q4901103",
+   "name": "Bharat Biotech International",
+   "sector": "Biotechnology",
+   "city": "Hyderabad",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "an Indian Biotechnology company, headquartered in Hyderabad, India.",
+   "tags": [
+    "biotechnology",
+    "indian",
+    "biotechnology",
+    "company",
+    "headquartered",
+    "hyderabad",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4901103"
+   ]
+  },
+  {
+   "id": "wd-Q16848935",
+   "name": "Intas Biopharmaceuticals",
+   "sector": "Biotechnology",
+   "city": "Ahmedabad",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian pharmaceutical company",
+   "tags": [
+    "biotechnology",
+    "indian",
+    "pharmaceutical",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16848935"
+   ]
+  },
+  {
+   "id": "wd-Q17087863",
+   "name": "UBiome",
+   "sector": "Biotechnology",
+   "city": "Kolkata",
+   "founded": 2021,
+   "outcome": "unknown",
+   "description": "Indian company",
+   "tags": [
+    "biotechnology",
+    "indian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17087863"
+   ]
+  },
+  {
+   "id": "wd-Q96387060",
+   "name": "Laurus Labs",
+   "sector": "Biotechnology",
+   "city": "Hyderabad",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Indian pharmaceutical company",
+   "tags": [
+    "biotechnology",
+    "indian",
+    "pharmaceutical",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q96387060"
+   ]
+  },
+  {
+   "id": "wd-Q136206433",
+   "name": "Parupalli Satyanarayana Pustakam Pudota",
+   "sector": "Library",
+   "city": "Khammam",
+   "founded": 2019,
+   "outcome": "unknown",
+   "description": "Private Civil Library",
+   "tags": [
+    "library",
+    "private",
+    "civil",
+    "library"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q136206433"
+   ]
+  },
+  {
+   "id": "wd-Q142570236",
+   "name": "Bangalore Metro Rail Corporation Limited",
+   "sector": "Rapid transit",
+   "city": "Bengaluru",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Namma Metro governing body in Bengaluru, Karnataka, India",
+   "tags": [
+    "rapid transit",
+    "namma",
+    "metro",
+    "governing",
+    "body",
+    "bengaluru",
+    "karnataka",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q142570236"
+   ]
+  },
+  {
+   "id": "wd-Q7230862",
+   "name": "Port Pipavav",
+   "sector": "Transport",
+   "city": "",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "port in India",
+   "tags": [
+    "transport",
+    "port",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7230862"
+   ]
+  },
+  {
+   "id": "wd-Q19893970",
+   "name": "Meru Cabs",
+   "sector": "Transport",
+   "city": "Mumbai",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian Ridesharing company",
+   "tags": [
+    "transport",
+    "indian",
+    "ridesharing",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19893970"
+   ]
+  },
+  {
+   "id": "wd-Q20539343",
+   "name": "Sakha Consulting Wings",
+   "sector": "Transport",
+   "city": "Delhi",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "taxi service provided by women for women in Delhi, India",
+   "tags": [
+    "transport",
+    "taxi",
+    "service",
+    "provided",
+    "women",
+    "women",
+    "delhi",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q20539343"
+   ]
+  },
+  {
+   "id": "wd-Q641659",
+   "name": "Fibre-Optic Link Around the Globe",
+   "sector": "Telecommunications",
+   "city": "",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "submarine communications cable",
+   "tags": [
+    "telecommunications",
+    "submarine",
+    "communications",
+    "cable"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q641659"
+   ]
+  },
+  {
+   "id": "wd-Q4849853",
+   "name": "Balaji Telefilms",
+   "sector": "Television",
+   "city": "Mumbai",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Indian company which produces soap operas, reality TV, comedy, game shows, entertainment and factual programming",
+   "tags": [
+    "television",
+    "indian",
+    "company",
+    "which",
+    "produces",
+    "soap",
+    "operas",
+    "reality",
+    "comedy",
+    "game",
+    "shows",
+    "entertainment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4849853"
+   ]
+  },
+  {
+   "id": "wd-Q5062440",
+   "name": "Centre for Excellence in Telecom Technology and Management",
+   "sector": "Telecommunications",
+   "city": "Powai",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "telecommunications"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5062440"
+   ]
+  },
+  {
+   "id": "wd-Q7924434",
+   "name": "Viacom18",
+   "sector": "Television",
+   "city": "Mumbai",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian media company",
+   "tags": [
+    "television",
+    "indian",
+    "media",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7924434"
+   ]
+  },
+  {
+   "id": "wd-Q17048740",
+   "name": "Sony India Private Limited",
+   "sector": "Television",
+   "city": "New Delhi",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Indian subsidiary of Japan's Sony corporation",
+   "tags": [
+    "television",
+    "indian",
+    "subsidiary",
+    "japan",
+    "sony",
+    "corporation"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17048740"
+   ]
+  },
+  {
+   "id": "wd-Q6751417",
+   "name": "Manorama Music",
+   "sector": "Music",
+   "city": "Kochi",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Indian record label",
+   "tags": [
+    "music",
+    "indian",
+    "record",
+    "label"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6751417"
+   ]
+  },
+  {
+   "id": "wd-Q7669310",
+   "name": "TANLA",
+   "sector": "Telecommunications",
+   "city": "Hyderabad",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Indian technology company",
+   "tags": [
+    "telecommunications",
+    "indian",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7669310"
+   ]
+  },
+  {
+   "id": "wd-Q19899158",
+   "name": "MyOperator",
+   "sector": "Telecommunications",
+   "city": "New Delhi",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "telecommunications"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19899158"
+   ]
+  },
+  {
+   "id": "wd-Q24949316",
+   "name": "Amara Muzik",
+   "sector": "Music",
+   "city": "Chennai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian Music Company",
+   "tags": [
+    "music",
+    "indian",
+    "music",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24949316"
+   ]
+  },
+  {
+   "id": "wd-Q104871276",
+   "name": "Yulu",
+   "sector": "Transport",
+   "city": "Bengaluru",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "Indian micromobility company",
+   "tags": [
+    "transport",
+    "indian",
+    "micromobility",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q104871276"
+   ]
+  },
+  {
+   "id": "wd-Q4691453",
+   "name": "Agastya International Foundation",
+   "sector": "Education",
+   "city": "Bengaluru",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Indian educational organisation",
+   "tags": [
+    "education",
+    "indian",
+    "educational",
+    "organisation"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4691453"
+   ]
+  },
+  {
+   "id": "wd-Q5636154",
+   "name": "HT Media",
+   "sector": "Mass media",
+   "city": "Delhi",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "Indian mass media company",
+   "tags": [
+    "mass media",
+    "indian",
+    "mass",
+    "media",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5636154"
+   ]
+  },
+  {
+   "id": "wd-Q5919785",
+   "name": "JioStar",
+   "sector": "Mass media",
+   "city": "Mumbai",
+   "founded": 1991,
+   "outcome": "unknown",
+   "description": "Indian company",
+   "tags": [
+    "mass media",
+    "indian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5919785"
+   ]
+  },
+  {
+   "id": "wd-Q12428554",
+   "name": "Zee Entertainment Enterprises",
+   "sector": "Mass media",
+   "city": "Mumbai",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "Indian media and entertainment company",
+   "tags": [
+    "mass media",
+    "indian",
+    "media",
+    "entertainment",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q12428554"
+   ]
+  },
+  {
+   "id": "wd-Q131838827",
+   "name": "LUCA Science Portal",
+   "sector": "Journalism",
+   "city": "",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Science Poral in Malayalam",
+   "tags": [
+    "journalism",
+    "science",
+    "poral",
+    "malayalam"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q131838827"
+   ]
+  },
+  {
+   "id": "wd-Q56487894",
+   "name": "KITE Kerala",
+   "sector": "Education",
+   "city": "Thiruvananthapuram",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "Special Purpose Vehicle Company of the Education Department of Kerala",
+   "tags": [
+    "education",
+    "special",
+    "purpose",
+    "vehicle",
+    "company",
+    "education",
+    "department",
+    "kerala"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q56487894"
+   ]
+  },
+  {
+   "id": "wd-Q103824308",
+   "name": "Earthinators",
+   "sector": "Education",
+   "city": "",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "youth-led global movement for planetary sustainability and open science",
+   "tags": [
+    "education",
+    "youth",
+    "global",
+    "movement",
+    "planetary",
+    "sustainability",
+    "open",
+    "science"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q103824308"
+   ]
+  },
+  {
+   "id": "wd-Q137944168",
+   "name": "Mathematics Research Foundation",
+   "sector": "Education",
+   "city": "New Delhi",
+   "founded": 2026,
+   "outcome": "unknown",
+   "description": "Educational Organization",
+   "tags": [
+    "education",
+    "educational",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q137944168"
+   ]
+  },
+  {
+   "id": "wd-Q17078993",
+   "name": "Network 18",
+   "sector": "Mass media",
+   "city": "Noida",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "company",
+   "tags": [
+    "mass media",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17078993"
+   ]
+  },
+  {
+   "id": "wd-Q28154188",
+   "name": "Asianet Mobile TV",
+   "sector": "Mass media",
+   "city": "Thiruvananthapuram",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian media company",
+   "tags": [
+    "mass media",
+    "indian",
+    "media",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28154188"
+   ]
+  },
+  {
+   "id": "wd-Q110252386",
+   "name": "BollyDad",
+   "sector": "Mass media",
+   "city": "New Delhi",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "Entertainment News Website",
+   "tags": [
+    "mass media",
+    "entertainment",
+    "news",
+    "website"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q110252386"
+   ]
+  },
+  {
+   "id": "wd-Q126905678",
+   "name": "TV9 Group",
+   "sector": "Mass media",
+   "city": "",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "mass media"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q126905678"
+   ]
+  },
+  {
+   "id": "wd-Q1023924",
+   "name": "CNN-News18",
+   "sector": "Journalism",
+   "city": "Noida",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Indian English-language news television channel",
+   "tags": [
+    "journalism",
+    "indian",
+    "english",
+    "language",
+    "news",
+    "television",
+    "channel"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1023924"
+   ]
+  },
+  {
+   "id": "wd-Q96418672",
+   "name": "Jio Platforms",
+   "sector": "Technology",
+   "city": "Mumbai",
+   "founded": 2019,
+   "outcome": "unknown",
+   "description": "Indian telecommunications and technology company",
+   "tags": [
+    "technology",
+    "indian",
+    "telecommunications",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q96418672"
+   ]
+  },
+  {
+   "id": "wd-Q4122006",
+   "name": "Tikona Digital Networks",
+   "sector": "Internet service provider",
+   "city": "Mumbai",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "This article is about the leading Internet Service Provider in various cities of India.",
+   "tags": [
+    "internet service provider",
+    "this",
+    "article",
+    "about",
+    "leading",
+    "internet",
+    "service",
+    "provider",
+    "various",
+    "cities",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4122006"
+   ]
+  },
+  {
+   "id": "wd-Q5307789",
+   "name": "Driptech",
+   "sector": "Agriculture",
+   "city": "Pune",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "irrigation equipment company in California",
+   "tags": [
+    "agriculture",
+    "irrigation",
+    "equipment",
+    "company",
+    "california"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5307789"
+   ]
+  },
+  {
+   "id": "wd-Q5396677",
+   "name": "Esagu",
+   "sector": "Agriculture",
+   "city": "",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Research project",
+   "tags": [
+    "agriculture",
+    "research",
+    "project"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5396677"
+   ]
+  },
+  {
+   "id": "wd-Q6509916",
+   "name": "Leap Motion",
+   "sector": "Artificial intelligence",
+   "city": "",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "American manufacturer of computer hardware sensor devices",
+   "tags": [
+    "artificial intelligence",
+    "american",
+    "manufacturer",
+    "computer",
+    "hardware",
+    "sensor",
+    "devices"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6509916"
+   ]
+  },
+  {
+   "id": "wd-Q139972566",
+   "name": "MosChip Technologies Limited",
+   "sector": "Artificial intelligence",
+   "city": "India",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Silicon Design and Product Engineering Services Company",
+   "tags": [
+    "artificial intelligence",
+    "silicon",
+    "design",
+    "product",
+    "engineering",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q139972566"
+   ]
+  },
+  {
+   "id": "wd-Q1050649",
+   "name": "iYogi",
+   "sector": "Information technology",
+   "city": "Gurgaon",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "technical support firm",
+   "tags": [
+    "information technology",
+    "technical",
+    "support",
+    "firm"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1050649"
+   ]
+  },
+  {
+   "id": "wd-Q5197825",
+   "name": "Cyberpark",
+   "sector": "Information technology",
+   "city": "",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Indian business",
+   "tags": [
+    "information technology",
+    "indian",
+    "business"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5197825"
+   ]
+  },
+  {
+   "id": "wd-Q5629103",
+   "name": "HCL Technologies",
+   "sector": "Information technology",
+   "city": "Noida",
+   "founded": 1991,
+   "outcome": "unknown",
+   "description": "information technology consulting, outsourcing services and software development company",
+   "tags": [
+    "information technology",
+    "information",
+    "technology",
+    "consulting",
+    "outsourcing",
+    "services",
+    "software",
+    "development",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5629103"
+   ]
+  },
+  {
+   "id": "wd-Q6491815",
+   "name": "LTM Limited",
+   "sector": "Information technology",
+   "city": "Mumbai",
+   "founded": 1997,
+   "outcome": "unknown",
+   "description": "Indian multinational IT services company",
+   "tags": [
+    "information technology",
+    "indian",
+    "multinational",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6491815"
+   ]
+  },
+  {
+   "id": "wd-Q19059388",
+   "name": "Ola Cabs",
+   "sector": "Information technology",
+   "city": "Bengaluru",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian online transportation network company",
+   "tags": [
+    "information technology",
+    "indian",
+    "online",
+    "transportation",
+    "network",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19059388"
+   ]
+  },
+  {
+   "id": "wd-Q19893712",
+   "name": "Manyata Embassy Business Park",
+   "sector": "Information technology",
+   "city": "Bengaluru",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Business park in Bangalore, India",
+   "tags": [
+    "information technology",
+    "business",
+    "park",
+    "bangalore",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19893712"
+   ]
+  },
+  {
+   "id": "wd-Q5370190",
+   "name": "Fully Promoted",
+   "sector": "Embroidery",
+   "city": "West Palm Beach",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "U.S based franchise specializing in custom embroidery and screen painting",
+   "tags": [
+    "embroidery",
+    "based",
+    "franchise",
+    "specializing",
+    "custom",
+    "embroidery",
+    "screen",
+    "painting"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5370190"
+   ]
+  },
+  {
+   "id": "wd-Q137757837",
+   "name": "AJAX Engineering",
+   "sector": "Concrete mixer truck",
+   "city": "Peenya Industrial Area",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "Indian concrete construction machinery company",
+   "tags": [
+    "concrete mixer truck",
+    "indian",
+    "concrete",
+    "construction",
+    "machinery",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q137757837"
+   ]
+  },
+  {
+   "id": "wd-Q110535357",
+   "name": "Hindi Olympiad Foundation",
+   "sector": "Information technology",
+   "city": "New Delhi",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "educational and non-profit organization",
+   "tags": [
+    "information technology",
+    "educational",
+    "profit",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q110535357"
+   ]
+  },
+  {
+   "id": "wd-Q110977336",
+   "name": "Mascot Press India",
+   "sector": "Information technology",
+   "city": "Delhi",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Educational Publisher",
+   "tags": [
+    "information technology",
+    "educational",
+    "publisher"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q110977336"
+   ]
+  },
+  {
+   "id": "wd-Q132224002",
+   "name": "iSpring",
+   "sector": "Information technology",
+   "city": "Alexandria",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Russian IT company",
+   "tags": [
+    "information technology",
+    "russian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q132224002"
+   ]
+  },
+  {
+   "id": "wd-Q113858405",
+   "name": "Hello Health Group",
+   "sector": "Health",
+   "city": "Singapore",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "digital health company based predominantly in Southeast Asia",
+   "tags": [
+    "health",
+    "digital",
+    "health",
+    "company",
+    "based",
+    "predominantly",
+    "southeast",
+    "asia"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q113858405"
+   ]
+  },
+  {
+   "id": "wd-Q116784682",
+   "name": "Astral",
+   "sector": "Architecture",
+   "city": "Ahmedabad",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian company",
+   "tags": [
+    "architecture",
+    "indian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q116784682"
+   ]
+  },
+  {
+   "id": "wd-Q126974705",
+   "name": "Akhand Jyoti Eye Hospital",
+   "sector": "Health",
+   "city": "Saran District",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Eye Hospital",
+   "tags": [
+    "health",
+    "hospital"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q126974705"
+   ]
+  },
+  {
+   "id": "wd-Q124079911",
+   "name": "Kanchan Fashion",
+   "sector": "Fashion",
+   "city": "Chandni Chowk",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Indian Ethnic Wear Brand for Women",
+   "tags": [
+    "fashion",
+    "indian",
+    "ethnic",
+    "wear",
+    "brand",
+    "women"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q124079911"
+   ]
+  },
+  {
+   "id": "wd-Q139964388",
+   "name": "Zudio",
+   "sector": "Fashion",
+   "city": "",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian fast fashion retailer",
+   "tags": [
+    "fashion",
+    "indian",
+    "fast",
+    "fashion",
+    "retailer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q139964388"
+   ]
+  },
+  {
+   "id": "wd-Q28173964",
+   "name": "ESAF Small Finance Bank",
+   "sector": "Bank",
+   "city": "Thrissur",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "Indian small finance bank",
+   "tags": [
+    "bank",
+    "indian",
+    "small",
+    "finance",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28173964"
+   ]
+  },
+  {
+   "id": "wd-Q4780319",
+   "name": "Apollo Hospital, Indraprastha",
+   "sector": "Health care",
+   "city": "Sarita Vihar",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Hospital in New Delhi, India",
+   "tags": [
+    "health care",
+    "hospital",
+    "delhi",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4780319"
+   ]
+  },
+  {
+   "id": "wd-Q5017235",
+   "name": "Café Coffee Day",
+   "sector": "Café",
+   "city": "Bengaluru",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian coffee company",
+   "tags": [
+    "café",
+    "indian",
+    "coffee",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5017235"
+   ]
+  },
+  {
+   "id": "wd-Q5149612",
+   "name": "Columbia Asia",
+   "sector": "Health care",
+   "city": "Kuala Lumpur",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "hospital chain located in Asia",
+   "tags": [
+    "health care",
+    "hospital",
+    "chain",
+    "located",
+    "asia"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5149612"
+   ]
+  },
+  {
+   "id": "wd-Q5284705",
+   "name": "Divya Prabha Eye Hospital",
+   "sector": "Health care",
+   "city": "Thiruvananthapuram",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "eye care hospital in Kerala",
+   "tags": [
+    "health care",
+    "care",
+    "hospital",
+    "kerala"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5284705"
+   ]
+  },
+  {
+   "id": "wd-Q6794859",
+   "name": "Max Healthcare",
+   "sector": "Health care",
+   "city": "",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "hospital chain in India",
+   "tags": [
+    "health care",
+    "hospital",
+    "chain",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6794859"
+   ]
+  },
+  {
+   "id": "wd-Q6805136",
+   "name": "Medanta",
+   "sector": "Health care",
+   "city": "",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Indian multi-specialty medical institute",
+   "tags": [
+    "health care",
+    "indian",
+    "multi",
+    "specialty",
+    "medical",
+    "institute"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6805136"
+   ]
+  },
+  {
+   "id": "wd-Q7611428",
+   "name": "Sterling Hospitals",
+   "sector": "Health care",
+   "city": "Ahmedabad",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian Hospital",
+   "tags": [
+    "health care",
+    "indian",
+    "hospital"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7611428"
+   ]
+  },
+  {
+   "id": "wd-Q7810035",
+   "name": "Fortis Healthcare",
+   "sector": "Health care",
+   "city": "Delhi",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "chain of hospitals in India",
+   "tags": [
+    "health care",
+    "chain",
+    "hospitals",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7810035"
+   ]
+  },
+  {
+   "id": "wd-Q12435508",
+   "name": "Narayana Hrudayalaya",
+   "sector": "Health care",
+   "city": "Bengaluru",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "hospital in India",
+   "tags": [
+    "health care",
+    "hospital",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q12435508"
+   ]
+  },
+  {
+   "id": "wd-Q19895624",
+   "name": "Rainbow Hospitals",
+   "sector": "Health care",
+   "city": "Hyderabad",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "healthcare organization in Hyderabad, India",
+   "tags": [
+    "health care",
+    "healthcare",
+    "organization",
+    "hyderabad",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19895624"
+   ]
+  },
+  {
+   "id": "wd-Q22031522",
+   "name": "Indegene, Inc.",
+   "sector": "Health care",
+   "city": "",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "research and development company offering services to pharmaceutical companies",
+   "tags": [
+    "health care",
+    "research",
+    "development",
+    "company",
+    "offering",
+    "services",
+    "pharmaceutical",
+    "companies"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22031522"
+   ]
+  },
+  {
+   "id": "wd-Q24940016",
+   "name": "ZO Rooms",
+   "sector": "Hotel",
+   "city": "New Delhi",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian Budget Hotel Chain",
+   "tags": [
+    "hotel",
+    "indian",
+    "budget",
+    "hotel",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24940016"
+   ]
+  },
+  {
+   "id": "wd-Q27863816",
+   "name": "Brihans Natural Products",
+   "sector": "Health care",
+   "city": "Pune",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian consumer goods company",
+   "tags": [
+    "health care",
+    "indian",
+    "consumer",
+    "goods",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q27863816"
+   ]
+  },
+  {
+   "id": "wd-Q30280515",
+   "name": "Krishna Institute of Medical Sciences",
+   "sector": "Health care",
+   "city": "",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "healthcare organization in Secunderabad, India",
+   "tags": [
+    "health care",
+    "healthcare",
+    "organization",
+    "secunderabad",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q30280515"
+   ]
+  },
+  {
+   "id": "wd-Q55629164",
+   "name": "Parvathy Hospital",
+   "sector": "Health care",
+   "city": "",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "hospital",
+   "tags": [
+    "health care",
+    "hospital"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q55629164"
+   ]
+  },
+  {
+   "id": "wd-Q56279505",
+   "name": "Lybrate",
+   "sector": "Health care",
+   "city": "New Delhi",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "mobile healthcare technology company",
+   "tags": [
+    "health care",
+    "mobile",
+    "healthcare",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q56279505"
+   ]
+  },
+  {
+   "id": "wd-Q107144226",
+   "name": "Tata 1mg",
+   "sector": "Health care",
+   "city": "Gurgaon",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "healthcare platform in Gurugram, India",
+   "tags": [
+    "health care",
+    "healthcare",
+    "platform",
+    "gurugram",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q107144226"
+   ]
+  },
+  {
+   "id": "wd-Q108597659",
+   "name": "Theranautilus",
+   "sector": "Health care",
+   "city": "Bengaluru",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "Indian private, deep-tech, nanotechnology and healthcare company",
+   "tags": [
+    "health care",
+    "indian",
+    "private",
+    "deep",
+    "tech",
+    "nanotechnology",
+    "healthcare",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q108597659"
+   ]
+  },
+  {
+   "id": "wd-Q126049553",
+   "name": "Vaidam Health",
+   "sector": "Health care",
+   "city": "Gurgaon",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Medical tourism company",
+   "tags": [
+    "health care",
+    "medical",
+    "tourism",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q126049553"
+   ]
+  },
+  {
+   "id": "wd-Q137900003",
+   "name": "behindwoods.com",
+   "sector": "News",
+   "city": "Chennai",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Indian movie news website",
+   "tags": [
+    "news",
+    "indian",
+    "movie",
+    "news",
+    "website"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q137900003"
+   ]
+  },
+  {
+   "id": "wd-Q8037446",
+   "name": "Wow! Momo",
+   "sector": "Food service",
+   "city": "Kolkata",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian quick-service restaurant",
+   "tags": [
+    "food service",
+    "indian",
+    "quick",
+    "service",
+    "restaurant"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q8037446"
+   ]
+  },
+  {
+   "id": "wd-Q4044681",
+   "name": "Harris myCFO",
+   "sector": "Finance",
+   "city": "Mumbai",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "wealth management service",
+   "tags": [
+    "finance",
+    "wealth",
+    "management",
+    "service"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4044681"
+   ]
+  },
+  {
+   "id": "wd-Q5969591",
+   "name": "ICICI Lombard",
+   "sector": "Insurance",
+   "city": "Mumbai",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "General insurance products and services provider",
+   "tags": [
+    "insurance",
+    "general",
+    "insurance",
+    "products",
+    "services",
+    "provider"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5969591"
+   ]
+  },
+  {
+   "id": "wd-Q7388955",
+   "name": "SBI Life Insurance Company Limited",
+   "sector": "Insurance",
+   "city": "Mumbai",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian life insurance company",
+   "tags": [
+    "insurance",
+    "indian",
+    "life",
+    "insurance",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7388955"
+   ]
+  },
+  {
+   "id": "wd-Q34571686",
+   "name": "Aegon Life Insurance Company",
+   "sector": "Insurance",
+   "city": "Mumbai",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Insurance Company",
+   "tags": [
+    "insurance",
+    "insurance",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q34571686"
+   ]
+  },
+  {
+   "id": "wd-Q16058076",
+   "name": "Adani Ports & SEZ",
+   "sector": "Port",
+   "city": "Ahmedabad",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "Indian private multi-port operator",
+   "tags": [
+    "port",
+    "indian",
+    "private",
+    "multi",
+    "port",
+    "operator"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16058076"
+   ]
+  },
+  {
+   "id": "wd-Q124374596",
+   "name": "California Burrito",
+   "sector": "Fast food",
+   "city": "Bengaluru",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian fast casual restaurant chain",
+   "tags": [
+    "fast food",
+    "indian",
+    "fast",
+    "casual",
+    "restaurant",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q124374596"
+   ]
+  },
+  {
+   "id": "wd-Q109594997",
+   "name": "mybest",
+   "sector": "Tertiary sector of the economy",
+   "city": "Tokyo",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Japanese company and product review website",
+   "tags": [
+    "tertiary sector of the economy",
+    "japanese",
+    "company",
+    "product",
+    "review",
+    "website"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q109594997"
+   ]
+  },
+  {
+   "id": "wd-Q3631008",
+   "name": "Smart Bazaar",
+   "sector": "Retail",
+   "city": "Mumbai",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian retail chain",
+   "tags": [
+    "retail",
+    "indian",
+    "retail",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3631008"
+   ]
+  },
+  {
+   "id": "wd-Q5188909",
+   "name": "Crossword Bookstores",
+   "sector": "Retail",
+   "city": "Mumbai",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "chain of bookstores in India based in Mumbai",
+   "tags": [
+    "retail",
+    "chain",
+    "bookstores",
+    "india",
+    "based",
+    "mumbai"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5188909"
+   ]
+  },
+  {
+   "id": "wd-Q5957555",
+   "name": "HyperCity",
+   "sector": "Retail",
+   "city": "Mumbai",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "Indian supermarket chain",
+   "tags": [
+    "retail",
+    "indian",
+    "supermarket",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5957555"
+   ]
+  },
+  {
+   "id": "wd-Q122575",
+   "name": "Saregama",
+   "sector": "Retail",
+   "city": "Kolkata",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "India’s oldest music label",
+   "tags": [
+    "retail",
+    "india",
+    "oldest",
+    "music",
+    "label"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q122575"
+   ]
+  },
+  {
+   "id": "wd-Q2336948",
+   "name": "Trent Limited",
+   "sector": "Retail",
+   "city": "Mumbai",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "Indian retail company",
+   "tags": [
+    "retail",
+    "indian",
+    "retail",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2336948"
+   ]
+  },
+  {
+   "id": "wd-Q6714468",
+   "name": "MARG",
+   "sector": "Infrastructure",
+   "city": "Chennai",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Company of India",
+   "tags": [
+    "infrastructure",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6714468"
+   ]
+  },
+  {
+   "id": "wd-Q24906315",
+   "name": "OYO Rooms",
+   "sector": "Hospitality service",
+   "city": "Gurgaon",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Indian hotel chain",
+   "tags": [
+    "hospitality service",
+    "indian",
+    "hotel",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24906315"
+   ]
+  },
+  {
+   "id": "wd-Q65079850",
+   "name": "Indo-Russia Rifles",
+   "sector": "Rifle",
+   "city": "",
+   "founded": 2019,
+   "outcome": "unknown",
+   "description": "Indian rife factory",
+   "tags": [
+    "rifle",
+    "indian",
+    "rife",
+    "factory"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q65079850"
+   ]
+  },
+  {
+   "id": "wd-Q6910891",
+   "name": "More",
+   "sector": "Retail",
+   "city": "Mumbai",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian supermarket chain of retail stores",
+   "tags": [
+    "retail",
+    "indian",
+    "supermarket",
+    "chain",
+    "retail",
+    "stores"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6910891"
+   ]
+  },
+  {
+   "id": "wd-Q7078417",
+   "name": "Odyssey",
+   "sector": "Retail",
+   "city": "Chennai",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "chain of bookstores in India",
+   "tags": [
+    "retail",
+    "chain",
+    "bookstores",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7078417"
+   ]
+  },
+  {
+   "id": "wd-Q7575959",
+   "name": "Spencer's",
+   "sector": "Retail",
+   "city": "Kolkata",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian convenience store and hypermarket chain",
+   "tags": [
+    "retail",
+    "indian",
+    "convenience",
+    "store",
+    "hypermarket",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7575959"
+   ]
+  },
+  {
+   "id": "wd-Q19898598",
+   "name": "Telangana State Beverages Corporation",
+   "sector": "Retail",
+   "city": "Hyderabad",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "retail"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19898598"
+   ]
+  },
+  {
+   "id": "wd-Q17104245",
+   "name": "Mu Sigma Inc.",
+   "sector": "Business and other management consultancy activities",
+   "city": "Bengaluru",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "American data analytics company",
+   "tags": [
+    "business and other management consultancy activities",
+    "american",
+    "data",
+    "analytics",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17104245"
+   ]
+  },
+  {
+   "id": "wd-Q96377962",
+   "name": "FirstCry",
+   "sector": "Retail",
+   "city": "Pune",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian online retailer for baby and kids products",
+   "tags": [
+    "retail",
+    "indian",
+    "online",
+    "retailer",
+    "baby",
+    "kids",
+    "products"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q96377962"
+   ]
+  },
+  {
+   "id": "wd-Q16345780",
+   "name": "Vasireddy Venkatadri Institute of Technology",
+   "sector": "Higher education",
+   "city": "",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "state private university in Guntur, Andhra Pradesh, India",
+   "tags": [
+    "higher education",
+    "state",
+    "private",
+    "university",
+    "guntur",
+    "andhra",
+    "pradesh",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16345780"
+   ]
+  },
+  {
+   "id": "wd-Q15707310",
+   "name": "Pension Fund Regulatory and Development Authority",
+   "sector": "Pension",
+   "city": "New Delhi",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "Indian regulator for pensions",
+   "tags": [
+    "pension",
+    "indian",
+    "regulator",
+    "pensions"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15707310"
+   ]
+  },
+  {
+   "id": "wd-Q765398",
+   "name": "Tata Starbucks",
+   "sector": "Gastronomy",
+   "city": "Mumbai",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "company",
+   "tags": [
+    "gastronomy",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q765398"
+   ]
+  },
+  {
+   "id": "wd-Q4859568",
+   "name": "Barbeque Nation",
+   "sector": "Gastronomy",
+   "city": "",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "Indian restaurant chain",
+   "tags": [
+    "gastronomy",
+    "indian",
+    "restaurant",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4859568"
+   ]
+  },
+  {
+   "id": "wd-Q6354854",
+   "name": "Kalyan Jewellers",
+   "sector": "Jewelry",
+   "city": "Thrissur",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "Indian jewellery retail chain",
+   "tags": [
+    "jewelry",
+    "indian",
+    "jewellery",
+    "retail",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6354854"
+   ]
+  },
+  {
+   "id": "wd-Q13117711",
+   "name": "Tanishq",
+   "sector": "Jewelry",
+   "city": "Bengaluru",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Indian jewelry company",
+   "tags": [
+    "jewelry",
+    "indian",
+    "jewelry",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q13117711"
+   ]
+  },
+  {
+   "id": "wd-Q18393981",
+   "name": "Reliance Foundation",
+   "sector": "Nonprofit organization",
+   "city": "",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "private non-profit organization by Reliance Industries Ltd",
+   "tags": [
+    "nonprofit organization",
+    "private",
+    "profit",
+    "organization",
+    "reliance",
+    "industries"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18393981"
+   ]
+  },
+  {
+   "id": "wd-Q132449697",
+   "name": "Muslim Welfare Association",
+   "sector": "Nonprofit organization",
+   "city": "Mumbai",
+   "founded": 2024,
+   "outcome": "unknown",
+   "description": "Organisation based in Maharashtra",
+   "tags": [
+    "nonprofit organization",
+    "organisation",
+    "based",
+    "maharashtra"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q132449697"
+   ]
+  },
+  {
+   "id": "wd-Q134971851",
+   "name": "GoldHartz",
+   "sector": "Jewelry",
+   "city": "Jaipur district",
+   "founded": 2022,
+   "outcome": "unknown",
+   "description": "Indian jewellery company",
+   "tags": [
+    "jewelry",
+    "indian",
+    "jewellery",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q134971851"
+   ]
+  },
+  {
+   "id": "wd-Q3349794",
+   "name": "Red Chillies Entertainment",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Indian motion picture production and distribution company, based in Mumbai",
+   "tags": [
+    "entertainment",
+    "indian",
+    "motion",
+    "picture",
+    "production",
+    "distribution",
+    "company",
+    "based",
+    "mumbai"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3349794"
+   ]
+  },
+  {
+   "id": "wd-Q4746909",
+   "name": "Amitabh Bachchan Corporation",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian entertainment company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "entertainment",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4746909"
+   ]
+  },
+  {
+   "id": "wd-Q5508647",
+   "name": "Fun Cinemas",
+   "sector": "Entertainment",
+   "city": "Jaipur",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "Indian multiplex cinema chain",
+   "tags": [
+    "entertainment",
+    "indian",
+    "multiplex",
+    "cinema",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5508647"
+   ]
+  },
+  {
+   "id": "wd-Q7238322",
+   "name": "Pranavam Arts",
+   "sector": "Entertainment",
+   "city": "Thiruvananthapuram",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "Production company",
+   "tags": [
+    "entertainment",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7238322"
+   ]
+  },
+  {
+   "id": "wd-Q7490562",
+   "name": "Shashi Sumeet Productions",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Indian company which produces television programming",
+   "tags": [
+    "entertainment",
+    "indian",
+    "company",
+    "which",
+    "produces",
+    "television",
+    "programming"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7490562"
+   ]
+  },
+  {
+   "id": "wd-Q7564884",
+   "name": "Soundrya Production",
+   "sector": "Entertainment",
+   "city": "Delhi",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7564884"
+   ]
+  },
+  {
+   "id": "wd-Q7908876",
+   "name": "Vaishno Academy",
+   "sector": "Entertainment",
+   "city": "Hyderabad",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Indian film production house",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "house"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7908876"
+   ]
+  },
+  {
+   "id": "wd-Q16875596",
+   "name": "Grass Root Film Company",
+   "sector": "Entertainment",
+   "city": "Chennai",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian film production and distribution company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16875596"
+   ]
+  },
+  {
+   "id": "wd-Q16966555",
+   "name": "Parameswara Art Productions",
+   "sector": "Entertainment",
+   "city": "Hyderabad",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Indian motion picture company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "motion",
+    "picture",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16966555"
+   ]
+  },
+  {
+   "id": "wd-Q17074818",
+   "name": "MovieTime Cinemas",
+   "sector": "Entertainment",
+   "city": "",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "Indian multiplex chain",
+   "tags": [
+    "entertainment",
+    "indian",
+    "multiplex",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17074818"
+   ]
+  },
+  {
+   "id": "wd-Q17082833",
+   "name": "Phantom Films",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "Indian production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17082833"
+   ]
+  },
+  {
+   "id": "wd-Q17083648",
+   "name": "SRS Cinemas",
+   "sector": "Entertainment",
+   "city": "Faridabad",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "defunct Indian multiplex cinema chain",
+   "tags": [
+    "entertainment",
+    "defunct",
+    "indian",
+    "multiplex",
+    "cinema",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17083648"
+   ]
+  },
+  {
+   "id": "wd-Q18128277",
+   "name": "Mukta A2 Cinemas",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "Indian cinema chain",
+   "tags": [
+    "entertainment",
+    "indian",
+    "cinema",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18128277"
+   ]
+  },
+  {
+   "id": "wd-Q19839127",
+   "name": "Neela Tele Films",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian production house",
+   "tags": [
+    "entertainment",
+    "indian",
+    "production",
+    "house"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19839127"
+   ]
+  },
+  {
+   "id": "wd-Q20539271",
+   "name": "G. Mahesh Babu Entertainment",
+   "sector": "Entertainment",
+   "city": "Hyderabad",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q20539271"
+   ]
+  },
+  {
+   "id": "wd-Q20650027",
+   "name": "Vishal Film Factory",
+   "sector": "Entertainment",
+   "city": "Chennai",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Served by Vishal",
+   "tags": [
+    "entertainment",
+    "served",
+    "vishal"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q20650027"
+   ]
+  },
+  {
+   "id": "wd-Q22080491",
+   "name": "KR Movies and Entertainment",
+   "sector": "Entertainment",
+   "city": "Kolkata",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "entertainment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22080491"
+   ]
+  },
+  {
+   "id": "wd-Q24896365",
+   "name": "Bhagirathi Films",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24896365"
+   ]
+  },
+  {
+   "id": "wd-Q24910225",
+   "name": "Rasika Productions",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "entertainment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24910225"
+   ]
+  },
+  {
+   "id": "wd-Q25344648",
+   "name": "Tarang Cine Productions",
+   "sector": "Entertainment",
+   "city": "Bhubaneswar",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian film company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q25344648"
+   ]
+  },
+  {
+   "id": "wd-Q26703733",
+   "name": "CineMan Productions",
+   "sector": "Entertainment",
+   "city": "Ahmedabad",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Film production company",
+   "tags": [
+    "entertainment",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q26703733"
+   ]
+  },
+  {
+   "id": "wd-Q27958422",
+   "name": "Abhishek Pictures",
+   "sector": "Entertainment",
+   "city": "Hyderabad",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian film distribution company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q27958422"
+   ]
+  },
+  {
+   "id": "wd-Q28153733",
+   "name": "Shanmukha Films",
+   "sector": "Entertainment",
+   "city": "Hyderabad",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "entertainment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28153733"
+   ]
+  },
+  {
+   "id": "wd-Q28173450",
+   "name": "Carnival Cinemas",
+   "sector": "Entertainment",
+   "city": "Malad",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian entertainment company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "entertainment",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28173450"
+   ]
+  },
+  {
+   "id": "wd-Q48697860",
+   "name": "Red Giant Movies",
+   "sector": "Entertainment",
+   "city": "",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q48697860"
+   ]
+  },
+  {
+   "id": "wd-Q48989713",
+   "name": "Pooja Entertainment",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q48989713"
+   ]
+  },
+  {
+   "id": "wd-Q60745107",
+   "name": "Luv Films",
+   "sector": "Entertainment",
+   "city": "Mumbai",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q60745107"
+   ]
+  },
+  {
+   "id": "wd-Q115267688",
+   "name": "S3 Movies",
+   "sector": "Entertainment",
+   "city": "Bhubaneswar",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "film production company in India",
+   "tags": [
+    "entertainment",
+    "film",
+    "production",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q115267688"
+   ]
+  },
+  {
+   "id": "wd-Q134692567",
+   "name": "DAG Creative Media",
+   "sector": "Entertainment",
+   "city": "West Bengal",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian film & Entertainment Company",
+   "tags": [
+    "entertainment",
+    "indian",
+    "film",
+    "entertainment",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q134692567"
+   ]
+  },
+  {
+   "id": "wd-Q17077649",
+   "name": "National Capital Region Transport Corporation",
+   "sector": "Public transport",
+   "city": "New Delhi",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "joint venture company in India",
+   "tags": [
+    "public transport",
+    "joint",
+    "venture",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17077649"
+   ]
+  },
+  {
+   "id": "wd-Q117856926",
+   "name": "Kochi Water Metro Limited",
+   "sector": "Public transport",
+   "city": "Kochi",
+   "founded": 2021,
+   "outcome": "unknown",
+   "description": "company based in Kochi dealing with water transportation",
+   "tags": [
+    "public transport",
+    "company",
+    "based",
+    "kochi",
+    "dealing",
+    "with",
+    "water",
+    "transportation"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q117856926"
+   ]
+  },
+  {
+   "id": "wd-Q188514",
+   "name": "Tata Motors Limited",
+   "sector": "Automotive industry",
+   "city": "Bombay House",
+   "founded": 2024,
+   "outcome": "unknown",
+   "description": "Indian multinational commercial vehicle manufacturer",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "multinational",
+    "commercial",
+    "vehicle",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q188514"
+   ]
+  },
+  {
+   "id": "wd-Q15275579",
+   "name": "Honda Cars India",
+   "sector": "Automotive industry",
+   "city": "Greater Noida",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian subsidiary of Honda Cars",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "subsidiary",
+    "honda",
+    "cars"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15275579"
+   ]
+  },
+  {
+   "id": "wd-Q1107991",
+   "name": "BharatBenz",
+   "sector": "Automotive industry",
+   "city": "Chennai",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "Daimler Truck's subsidiary under Daimler India Commercial Vehicles",
+   "tags": [
+    "automotive industry",
+    "daimler",
+    "truck",
+    "subsidiary",
+    "under",
+    "daimler",
+    "india",
+    "commercial",
+    "vehicles"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1107991"
+   ]
+  },
+  {
+   "id": "wd-Q2600450",
+   "name": "Škoda Auto India Private Limited",
+   "sector": "Automotive industry",
+   "city": "Aurangabad",
+   "founded": 2001,
+   "outcome": "shut down",
+   "description": "former Indian automobile manufacturer",
+   "tags": [
+    "automotive industry",
+    "former",
+    "indian",
+    "automobile",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2600450"
+   ]
+  },
+  {
+   "id": "wd-Q4806394",
+   "name": "Asia MotorWorks",
+   "sector": "Automotive industry",
+   "city": "Mumbai",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Indian automotive company",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "automotive",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4806394"
+   ]
+  },
+  {
+   "id": "wd-Q4836047",
+   "name": "BMW India",
+   "sector": "Automotive industry",
+   "city": "Gurgaon",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "Indian operation of BMW",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "operation"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4836047"
+   ]
+  },
+  {
+   "id": "wd-Q5101089",
+   "name": "Chinkara Motors",
+   "sector": "Automotive industry",
+   "city": "Mumbai",
+   "founded": 2006,
+   "outcome": "shut down",
+   "description": "Indian transport vehicle manufacturer",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "transport",
+    "vehicle",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5101089"
+   ]
+  },
+  {
+   "id": "wd-Q5532048",
+   "name": "General Motors India Private Limited",
+   "sector": "Automotive industry",
+   "city": "Halol",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "partnership between General Motors and SAIC",
+   "tags": [
+    "automotive industry",
+    "partnership",
+    "between",
+    "general",
+    "motors",
+    "saic"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5532048"
+   ]
+  },
+  {
+   "id": "wd-Q7312733",
+   "name": "Renault India Private Limited",
+   "sector": "Automotive industry",
+   "city": "Chennai",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Indian affiliate of the Renault-Nissan-Mitsubishi alliance",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "affiliate",
+    "renault",
+    "nissan",
+    "mitsubishi",
+    "alliance"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7312733"
+   ]
+  },
+  {
+   "id": "wd-Q7391257",
+   "name": "SML Mahindra",
+   "sector": "Automotive industry",
+   "city": "Chandigarh",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "Indian vehicle manufacturer",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "vehicle",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7391257"
+   ]
+  },
+  {
+   "id": "wd-Q7940322",
+   "name": "Skoda Auto Volkswagen India",
+   "sector": "Automotive industry",
+   "city": "Pune",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian company",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7940322"
+   ]
+  },
+  {
+   "id": "wd-Q7940325",
+   "name": "Volkswagen India",
+   "sector": "Automotive industry",
+   "city": "Pune",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "automotive industry"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7940325"
+   ]
+  },
+  {
+   "id": "wd-Q7984447",
+   "name": "West Bengal State Electricity Transmission Company",
+   "sector": "Electric power transmission",
+   "city": "Bidhannagar",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "electric power transmission"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7984447"
+   ]
+  },
+  {
+   "id": "wd-Q17072101",
+   "name": "West Bengal State Electricity Distribution Company",
+   "sector": "Electric power transmission",
+   "city": "Bidhannagar",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian utility company",
+   "tags": [
+    "electric power transmission",
+    "indian",
+    "utility",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17072101"
+   ]
+  },
+  {
+   "id": "wd-Q24946444",
+   "name": "Ather Energy",
+   "sector": "Automotive industry",
+   "city": "Bengaluru",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Indian electric vehicle manufacturer company",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "electric",
+    "vehicle",
+    "manufacturer",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24946444"
+   ]
+  },
+  {
+   "id": "wd-Q55504379",
+   "name": "Action Construction Equipment Limited",
+   "sector": "Automotive industry",
+   "city": "Palwal district",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "tractors manufacturing company from India",
+   "tags": [
+    "automotive industry",
+    "tractors",
+    "manufacturing",
+    "company",
+    "from",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q55504379"
+   ]
+  },
+  {
+   "id": "wd-Q58047909",
+   "name": "Isuzu Motors India",
+   "sector": "Automotive industry",
+   "city": "Chennai",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian car manufacturer and seller",
+   "tags": [
+    "automotive industry",
+    "indian",
+    "manufacturer",
+    "seller"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q58047909"
+   ]
+  },
+  {
+   "id": "wd-Q65071926",
+   "name": "MG Motor India",
+   "sector": "Automotive industry",
+   "city": "Gurugram district",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "automotive company",
+   "tags": [
+    "automotive industry",
+    "automotive",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q65071926"
+   ]
+  },
+  {
+   "id": "wd-Q104844987",
+   "name": "CARS24",
+   "sector": "Automotive industry",
+   "city": "Gurgaon",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Used car company",
+   "tags": [
+    "automotive industry",
+    "used",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q104844987"
+   ]
+  },
+  {
+   "id": "wd-Q108337007",
+   "name": "Ola Electric",
+   "sector": "Automotive industry",
+   "city": "Bengaluru",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "electric motor scooter manufacturer India",
+   "tags": [
+    "automotive industry",
+    "electric",
+    "motor",
+    "scooter",
+    "manufacturer",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q108337007"
+   ]
+  },
+  {
+   "id": "wd-Q3030355",
+   "name": "Disney Artist",
+   "sector": "Shop",
+   "city": "",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Disney stationery store in India",
+   "tags": [
+    "shop",
+    "disney",
+    "stationery",
+    "store",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3030355"
+   ]
+  },
+  {
+   "id": "wd-Q3518953",
+   "name": "Tata Play",
+   "sector": "Satellite television",
+   "city": "New Delhi",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian direct broadcast satellite service provider",
+   "tags": [
+    "satellite television",
+    "indian",
+    "direct",
+    "broadcast",
+    "satellite",
+    "service",
+    "provider"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3518953"
+   ]
+  },
+  {
+   "id": "wd-Q5514847",
+   "name": "GVK",
+   "sector": "Conglomerate",
+   "city": "Hyderabad",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian conglomerate",
+   "tags": [
+    "Conglomerate",
+    "indian",
+    "conglomerate"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5514847"
+   ]
+  },
+  {
+   "id": "wd-Q7681307",
+   "name": "Tamil Nadu Physical Education and Sports University",
+   "sector": "Physical education",
+   "city": "",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "state public university in Chengalpattu, Tamil Nadu, India",
+   "tags": [
+    "physical education",
+    "state",
+    "public",
+    "university",
+    "chengalpattu",
+    "tamil",
+    "nadu",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7681307"
+   ]
+  },
+  {
+   "id": "wd-Q138356860",
+   "name": "Velvex",
+   "sector": "Lubricant",
+   "city": "Mumbai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian automotive lubricants and adBlue manufacturing company",
+   "tags": [
+    "lubricant",
+    "indian",
+    "automotive",
+    "lubricants",
+    "adblue",
+    "manufacturing",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q138356860"
+   ]
+  },
+  {
+   "id": "wd-Q419649",
+   "name": "Bhavini",
+   "sector": "Electricity generation",
+   "city": "Egmore",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "company",
+   "tags": [
+    "electricity generation",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q419649"
+   ]
+  },
+  {
+   "id": "wd-Q132198288",
+   "name": "Abcence C&T Corporation",
+   "sector": "Construction",
+   "city": "Malda",
+   "founded": 2024,
+   "outcome": "unknown",
+   "description": "Indian Construction & Trading Company",
+   "tags": [
+    "construction",
+    "indian",
+    "construction",
+    "trading",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q132198288"
+   ]
+  },
+  {
+   "id": "wd-Q19803592",
+   "name": "Agaram Foundation",
+   "sector": "Educational system",
+   "city": "Chennai",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "Educational Foundation in Tamilnadu, India",
+   "tags": [
+    "educational system",
+    "educational",
+    "foundation",
+    "tamilnadu",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19803592"
+   ]
+  },
+  {
+   "id": "wd-Q5251395",
+   "name": "Defense Land Systems",
+   "sector": "Arms industry",
+   "city": "New Delhi",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian company making military vehicles",
+   "tags": [
+    "arms industry",
+    "indian",
+    "company",
+    "making",
+    "military",
+    "vehicles"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5251395"
+   ]
+  },
+  {
+   "id": "wd-Q5738817",
+   "name": "Heritage Foods",
+   "sector": "Agribusiness",
+   "city": "Hyderabad",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "Indian food and agriculture company",
+   "tags": [
+    "agribusiness",
+    "indian",
+    "food",
+    "agriculture",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5738817"
+   ]
+  },
+  {
+   "id": "wd-Q7687789",
+   "name": "Tata Advanced Systems",
+   "sector": "Arms industry",
+   "city": "Hyderabad",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian aerospace and military manufacturer",
+   "tags": [
+    "arms industry",
+    "indian",
+    "aerospace",
+    "military",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7687789"
+   ]
+  },
+  {
+   "id": "wd-Q17070154",
+   "name": "Western India Shipyard",
+   "sector": "Shipbuilding",
+   "city": "Mormugao",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "composite ship repair company in Goa, India",
+   "tags": [
+    "shipbuilding",
+    "composite",
+    "ship",
+    "repair",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17070154"
+   ]
+  },
+  {
+   "id": "wd-Q1381966",
+   "name": "Flipkart",
+   "sector": "E-commerce",
+   "city": "Bengaluru",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian electronic commerce company",
+   "tags": [
+    "e-commerce",
+    "indian",
+    "electronic",
+    "commerce",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1381966"
+   ]
+  },
+  {
+   "id": "wd-Q6947830",
+   "name": "Myntra",
+   "sector": "E-commerce",
+   "city": "Bengaluru",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "E-commerce company of fashion & lifestyle products in India",
+   "tags": [
+    "e-commerce",
+    "commerce",
+    "company",
+    "fashion",
+    "lifestyle",
+    "products",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6947830"
+   ]
+  },
+  {
+   "id": "wd-Q7547283",
+   "name": "Snapdeal",
+   "sector": "E-commerce",
+   "city": "New Delhi",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian e-commerce company",
+   "tags": [
+    "e-commerce",
+    "indian",
+    "commerce",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7547283"
+   ]
+  },
+  {
+   "id": "wd-Q17053129",
+   "name": "Freecharge",
+   "sector": "E-commerce",
+   "city": "Mumbai",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "e-commerce website",
+   "tags": [
+    "e-commerce",
+    "commerce",
+    "website"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17053129"
+   ]
+  },
+  {
+   "id": "wd-Q17080523",
+   "name": "ShopClues",
+   "sector": "E-commerce",
+   "city": "Gurgaon Lok Sabha constituency",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "Indian Online Shopping Portal",
+   "tags": [
+    "e-commerce",
+    "indian",
+    "online",
+    "shopping",
+    "portal"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17080523"
+   ]
+  },
+  {
+   "id": "wd-Q19891628",
+   "name": "Grofers",
+   "sector": "E-commerce",
+   "city": "Gurgaon",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "an Indian online grocery delivery company",
+   "tags": [
+    "e-commerce",
+    "indian",
+    "online",
+    "grocery",
+    "delivery",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19891628"
+   ]
+  },
+  {
+   "id": "wd-Q22907412",
+   "name": "Nykaa",
+   "sector": "E-commerce",
+   "city": "Mumbai",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "online beauty retailer",
+   "tags": [
+    "e-commerce",
+    "online",
+    "beauty",
+    "retailer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22907412"
+   ]
+  },
+  {
+   "id": "wd-Q97486409",
+   "name": "One97 Communications",
+   "sector": "E-commerce",
+   "city": "Delhi",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian multinational technology company",
+   "tags": [
+    "e-commerce",
+    "indian",
+    "multinational",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q97486409"
+   ]
+  },
+  {
+   "id": "wd-Q6750540",
+   "name": "Human kind Pharma",
+   "sector": "Pharmaceutical industry",
+   "city": "Okhla",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian multinational pharmaceutical company",
+   "tags": [
+    "pharmaceutical industry",
+    "indian",
+    "multinational",
+    "pharmaceutical",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6750540"
+   ]
+  },
+  {
+   "id": "wd-Q15628633",
+   "name": "AEKAM PHARMA LTD",
+   "sector": "Pharmaceutical industry",
+   "city": "Ubha",
+   "founded": 2022,
+   "outcome": "unknown",
+   "description": "Pharmaceutical Company",
+   "tags": [
+    "pharmaceutical industry",
+    "pharmaceutical",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15628633"
+   ]
+  },
+  {
+   "id": "wd-Q52751473",
+   "name": "Divi's Laboratories",
+   "sector": "Pharmaceutical industry",
+   "city": "Hyderabad",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "Indian pharmaceutical stock company",
+   "tags": [
+    "pharmaceutical industry",
+    "indian",
+    "pharmaceutical",
+    "stock",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q52751473"
+   ]
+  },
+  {
+   "id": "wd-Q110269458",
+   "name": "Hearty Mart",
+   "sector": "Retail chain",
+   "city": "Ahmedabad",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Rural and Semi-urban Retail Chain",
+   "tags": [
+    "retail chain",
+    "rural",
+    "semi",
+    "urban",
+    "retail",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q110269458"
+   ]
+  },
+  {
+   "id": "wd-Q25245717",
+   "name": "Milk Mantra",
+   "sector": "Food industry",
+   "city": "Odisha",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "dairy foods company based in Odisha, India",
+   "tags": [
+    "food industry",
+    "dairy",
+    "foods",
+    "company",
+    "based",
+    "odisha",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q25245717"
+   ]
+  },
+  {
+   "id": "wd-Q7196493",
+   "name": "Pinstorm",
+   "sector": "Online advertising",
+   "city": "",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "digital advertising firm headquartered in Mumbai, India",
+   "tags": [
+    "online advertising",
+    "digital",
+    "advertising",
+    "firm",
+    "headquartered",
+    "mumbai",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7196493"
+   ]
+  },
+  {
+   "id": "wd-Q5476977",
+   "name": "Star Studio18",
+   "sector": "Cinematography",
+   "city": "Mumbai",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian Motion Picture Studio",
+   "tags": [
+    "cinematography",
+    "indian",
+    "motion",
+    "picture",
+    "studio"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5476977"
+   ]
+  },
+  {
+   "id": "wd-Q7292576",
+   "name": "Rang De",
+   "sector": "Peer-to-peer lending",
+   "city": "Bengaluru",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "organization",
+   "tags": [
+    "peer-to-peer lending",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7292576"
+   ]
+  },
+  {
+   "id": "wd-Q27593967",
+   "name": "Oswald Labs",
+   "sector": "Accessibility",
+   "city": "New Delhi",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Accessibility technology company",
+   "tags": [
+    "accessibility",
+    "accessibility",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q27593967"
+   ]
+  },
+  {
+   "id": "wd-Q109979847",
+   "name": "Adani Wilmar",
+   "sector": "Food processing",
+   "city": "Ahmedabad",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Indian food processing company",
+   "tags": [
+    "food processing",
+    "indian",
+    "food",
+    "processing",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q109979847"
+   ]
+  },
+  {
+   "id": "wd-Q19903747",
+   "name": "TYKA Sports",
+   "sector": "Sportswear",
+   "city": "India",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian brand of sportswear and sports equipment",
+   "tags": [
+    "sportswear",
+    "indian",
+    "brand",
+    "sportswear",
+    "sports",
+    "equipment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19903747"
+   ]
+  },
+  {
+   "id": "wd-Q6360353",
+   "name": "Kanak TV",
+   "sector": "Subscription television",
+   "city": "Bhubaneswar",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Kanak News, an one of leading odia news channel in Odisha.",
+   "tags": [
+    "subscription television",
+    "kanak",
+    "news",
+    "leading",
+    "odia",
+    "news",
+    "channel",
+    "odisha"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6360353"
+   ]
+  },
+  {
+   "id": "wd-Q135394672",
+   "name": "S8UL Esports",
+   "sector": "Gaming",
+   "city": "Mumbai",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "Indian esports organization",
+   "tags": [
+    "Gaming",
+    "indian",
+    "esports",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q135394672"
+   ]
+  },
+  {
+   "id": "wd-Q3630199",
+   "name": "Airports Authority of India",
+   "sector": "Aviation",
+   "city": "New Delhi",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "agency that runs airports in India",
+   "tags": [
+    "aviation",
+    "agency",
+    "that",
+    "runs",
+    "airports",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3630199"
+   ]
+  },
+  {
+   "id": "wd-Q16002202",
+   "name": "Aircraft Accident Investigation Bureau",
+   "sector": "Aviation",
+   "city": "New Delhi",
+   "founded": 2011,
+   "outcome": "unknown",
+   "description": "investigates aircraft accidents and incidents in India",
+   "tags": [
+    "aviation",
+    "investigates",
+    "aircraft",
+    "accidents",
+    "incidents",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16002202"
+   ]
+  },
+  {
+   "id": "wd-Q110062787",
+   "name": "ICICIdirect",
+   "sector": "Capital market",
+   "city": "Mumbai",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian brokerage firm",
+   "tags": [
+    "capital market",
+    "indian",
+    "brokerage",
+    "firm"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q110062787"
+   ]
+  },
+  {
+   "id": "wd-Q4827691",
+   "name": "Avantha Group",
+   "sector": "Conglomerate",
+   "city": "New Delhi",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "Indian business conglomerate",
+   "tags": [
+    "conglomerate",
+    "indian",
+    "business",
+    "conglomerate"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4827691"
+   ]
+  },
+  {
+   "id": "wd-Q19856023",
+   "name": "Patanjali Ayurved",
+   "sector": "Conglomerate",
+   "city": "Haridwar district",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "Indian consumer goods company",
+   "tags": [
+    "conglomerate",
+    "indian",
+    "consumer",
+    "goods",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19856023"
+   ]
+  },
+  {
+   "id": "wd-Q631047",
+   "name": "HDFC Bank",
+   "sector": "Economics of banking",
+   "city": "Mumbai",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Indian private sector bank",
+   "tags": [
+    "economics of banking",
+    "indian",
+    "private",
+    "sector",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q631047"
+   ]
+  },
+  {
+   "id": "wd-Q1653258",
+   "name": "ICICI Bank",
+   "sector": "Economics of banking",
+   "city": "Mumbai City district",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Indian multinational Bank",
+   "tags": [
+    "economics of banking",
+    "indian",
+    "multinational",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1653258"
+   ]
+  },
+  {
+   "id": "wd-Q2003549",
+   "name": "Axis Bank",
+   "sector": "Economics of banking",
+   "city": "Mumbai",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "Indian private sector bank",
+   "tags": [
+    "economics of banking",
+    "indian",
+    "private",
+    "sector",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2003549"
+   ]
+  },
+  {
+   "id": "wd-Q19757718",
+   "name": "Paytm",
+   "sector": "Economics of banking",
+   "city": "Noida",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian e-commerce payment system and financial technology company",
+   "tags": [
+    "economics of banking",
+    "indian",
+    "commerce",
+    "payment",
+    "system",
+    "financial",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19757718"
+   ]
+  },
+  {
+   "id": "wd-Q3633394",
+   "name": "RuPay",
+   "sector": "Financial services",
+   "city": "",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "financial services",
+   "tags": [
+    "financial services",
+    "financial",
+    "services"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3633394"
+   ]
+  },
+  {
+   "id": "wd-Q6019346",
+   "name": "India Infoline",
+   "sector": "Financial services",
+   "city": "Mumbai",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "company",
+   "tags": [
+    "financial services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6019346"
+   ]
+  },
+  {
+   "id": "wd-Q8069628",
+   "name": "Zerodha",
+   "sector": "Financial services",
+   "city": "Bengaluru",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian financial services company",
+   "tags": [
+    "financial services",
+    "indian",
+    "financial",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q8069628"
+   ]
+  },
+  {
+   "id": "wd-Q24884920",
+   "name": "Voot",
+   "sector": "Over-the-top media service",
+   "city": "Mumbai",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Indian subscription video on demand service",
+   "tags": [
+    "over-the-top media service",
+    "indian",
+    "subscription",
+    "video",
+    "demand",
+    "service"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24884920"
+   ]
+  },
+  {
+   "id": "wd-Q24908128",
+   "name": "Carriage Repair Workshop, Harnaut",
+   "sector": "Indian Railways",
+   "city": "",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "Indian rail repair facility",
+   "tags": [
+    "Indian Railways",
+    "indian",
+    "rail",
+    "repair",
+    "facility"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24908128"
+   ]
+  },
+  {
+   "id": "wd-Q31708691",
+   "name": "Friends of Snakes Society",
+   "sector": "Environmental protection",
+   "city": "",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "organization",
+   "tags": [
+    "environmental protection",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q31708691"
+   ]
+  },
+  {
+   "id": "wd-Q130642374",
+   "name": "IppoPay",
+   "sector": "Economics of banking",
+   "city": "Chennai",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "Indian e-commerce payment system and financial technology company",
+   "tags": [
+    "economics of banking",
+    "indian",
+    "commerce",
+    "payment",
+    "system",
+    "financial",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q130642374"
+   ]
+  },
+  {
+   "id": "wd-Q18636352",
+   "name": "Bajaj Finserv",
+   "sector": "Financial services",
+   "city": "Pune",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian financial services company",
+   "tags": [
+    "financial services",
+    "indian",
+    "financial",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18636352"
+   ]
+  },
+  {
+   "id": "wd-Q24041756",
+   "name": "Assam Gramin Bank",
+   "sector": "Financial services",
+   "city": "Guwahati",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "regional rural bank in India",
+   "tags": [
+    "financial services",
+    "regional",
+    "rural",
+    "bank",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24041756"
+   ]
+  },
+  {
+   "id": "wd-Q48729722",
+   "name": "AU Small Finance Bank",
+   "sector": "Financial services",
+   "city": "Jaipur",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian small finance commercial bank",
+   "tags": [
+    "financial services",
+    "indian",
+    "small",
+    "finance",
+    "commercial",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q48729722"
+   ]
+  },
+  {
+   "id": "wd-Q76383664",
+   "name": "Capital Small Finance Bank",
+   "sector": "Financial services",
+   "city": "Jalandhar",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "bank in India",
+   "tags": [
+    "financial services",
+    "bank",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q76383664"
+   ]
+  },
+  {
+   "id": "wd-Q85764693",
+   "name": "Groww",
+   "sector": "Financial services",
+   "city": "Bengaluru",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Indian fintech company",
+   "tags": [
+    "financial services",
+    "indian",
+    "fintech",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q85764693"
+   ]
+  },
+  {
+   "id": "wd-Q7131186",
+   "name": "Panipat Refinery",
+   "sector": "Petroleum industry",
+   "city": "",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "located at the Grand Trunk Road Highway in Panipat",
+   "tags": [
+    "petroleum industry",
+    "located",
+    "grand",
+    "trunk",
+    "road",
+    "highway",
+    "panipat"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7131186"
+   ]
+  },
+  {
+   "id": "wd-Q122891465",
+   "name": "Doms",
+   "sector": "Stationery",
+   "city": "Valsad",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Indian stationery brand",
+   "tags": [
+    "stationery",
+    "indian",
+    "stationery",
+    "brand"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q122891465"
+   ]
+  },
+  {
+   "id": "wd-Q6840143",
+   "name": "Microsoft India",
+   "sector": "Software industry",
+   "city": "Gurgaon",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "division of Microsoft in India",
+   "tags": [
+    "software industry",
+    "division",
+    "microsoft",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6840143"
+   ]
+  },
+  {
+   "id": "wd-Q7621233",
+   "name": "Strand Life Sciences",
+   "sector": "Software industry",
+   "city": "Bengaluru",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian technology company",
+   "tags": [
+    "software industry",
+    "indian",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7621233"
+   ]
+  },
+  {
+   "id": "wd-Q8063247",
+   "name": "Zoho Corporation",
+   "sector": "Software industry",
+   "city": "India",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian software development company",
+   "tags": [
+    "software industry",
+    "indian",
+    "software",
+    "development",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q8063247"
+   ]
+  },
+  {
+   "id": "wd-Q12014467",
+   "name": "Gluster",
+   "sector": "Software industry",
+   "city": "Bengaluru",
+   "founded": 2005,
+   "outcome": "shut down",
+   "description": "Indian start-up acquired by Red Hat",
+   "tags": [
+    "software industry",
+    "indian",
+    "start",
+    "acquired"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q12014467"
+   ]
+  },
+  {
+   "id": "wd-Q17069993",
+   "name": "LogicBoxes",
+   "sector": "Software industry",
+   "city": "Mumbai",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "software company",
+   "tags": [
+    "software industry",
+    "software",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17069993"
+   ]
+  },
+  {
+   "id": "wd-Q17092616",
+   "name": "Quick Heal",
+   "sector": "Software industry",
+   "city": "Pune",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "cybersecurity software/antivirus",
+   "tags": [
+    "software industry",
+    "cybersecurity",
+    "software",
+    "antivirus"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17092616"
+   ]
+  },
+  {
+   "id": "wd-Q30525109",
+   "name": "Kissflow",
+   "sector": "Software industry",
+   "city": "Chennai",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "low-code development platform",
+   "tags": [
+    "software industry",
+    "code",
+    "development",
+    "platform"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q30525109"
+   ]
+  },
+  {
+   "id": "wd-Q109985545",
+   "name": "Razorpay",
+   "sector": "Software industry",
+   "city": "Bengaluru",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian payment gateway company",
+   "tags": [
+    "software industry",
+    "indian",
+    "payment",
+    "gateway",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q109985545"
+   ]
+  },
+  {
+   "id": "wd-Q17152303",
+   "name": "VB Pictures",
+   "sector": "Film production",
+   "city": "Mumbai",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "film production",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17152303"
+   ]
+  },
+  {
+   "id": "wd-Q18128613",
+   "name": "ND Studios, Karjat",
+   "sector": "Film production",
+   "city": "Karjat",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Film studio in Mumbai, India",
+   "tags": [
+    "film production",
+    "film",
+    "studio",
+    "mumbai",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18128613"
+   ]
+  },
+  {
+   "id": "wd-Q22080360",
+   "name": "Friday Film House",
+   "sector": "Film production",
+   "city": "India",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "film production",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22080360"
+   ]
+  },
+  {
+   "id": "wd-Q28154233",
+   "name": "Plan C Studios",
+   "sector": "Film production",
+   "city": "Mumbai",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Film production company",
+   "tags": [
+    "film production",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28154233"
+   ]
+  },
+  {
+   "id": "wd-Q60741007",
+   "name": "Junglee Pictures",
+   "sector": "Film production",
+   "city": "Mumbai",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian film production and distribution company established in 2014",
+   "tags": [
+    "film production",
+    "indian",
+    "film",
+    "production",
+    "distribution",
+    "company",
+    "established"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q60741007"
+   ]
+  },
+  {
+   "id": "wd-Q688864",
+   "name": "Evalueserve",
+   "sector": "Market research",
+   "city": "Schaffhausen",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "company",
+   "tags": [
+    "market research",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q688864"
+   ]
+  },
+  {
+   "id": "wd-Q3547550",
+   "name": "UTV Motion Pictures",
+   "sector": "Film production",
+   "city": "Mumbai",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian motion picture company",
+   "tags": [
+    "film production",
+    "indian",
+    "motion",
+    "picture",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3547550"
+   ]
+  },
+  {
+   "id": "wd-Q15070318",
+   "name": "Dhruva Interactive",
+   "sector": "Video game industry",
+   "city": "Bengaluru",
+   "founded": 1997,
+   "outcome": "shut down",
+   "description": "Indian video game developer",
+   "tags": [
+    "video game industry",
+    "indian",
+    "video",
+    "game",
+    "developer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15070318"
+   ]
+  },
+  {
+   "id": "wd-Q15635619",
+   "name": "Ubisoft Pune",
+   "sector": "Video game industry",
+   "city": "Pune",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian video game development company",
+   "tags": [
+    "video game industry",
+    "indian",
+    "video",
+    "game",
+    "development",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15635619"
+   ]
+  },
+  {
+   "id": "wd-Q26254820",
+   "name": "Thomas Patrick Pearl",
+   "sector": "Video game industry",
+   "city": "Bengaluru",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Indian video game developer",
+   "tags": [
+    "video game industry",
+    "indian",
+    "video",
+    "game",
+    "developer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q26254820"
+   ]
+  },
+  {
+   "id": "wd-Q142646475",
+   "name": "Yadu Forge",
+   "sector": "Metalworking",
+   "city": "Lumding",
+   "founded": 2025,
+   "outcome": "unknown",
+   "description": "blacksmithing and metal fabrication workshop in Lumding, Assam, India",
+   "tags": [
+    "metalworking",
+    "blacksmithing",
+    "metal",
+    "fabrication",
+    "workshop",
+    "lumding",
+    "assam",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q142646475"
+   ]
+  },
+  {
+   "id": "wd-Q6974841",
+   "name": "National Payments Corporation of India",
+   "sector": "Payment system",
+   "city": "Mumbai",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "NPCI payment system",
+   "tags": [
+    "payment system",
+    "npci",
+    "payment",
+    "system"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6974841"
+   ]
+  },
+  {
+   "id": "wd-Q5253832",
+   "name": "Delhi University Community Radio",
+   "sector": "Community radio",
+   "city": "New Delhi",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "community radio"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5253832"
+   ]
+  },
+  {
+   "id": "wd-Q18390821",
+   "name": "MobiKwik",
+   "sector": "Digital wallet",
+   "city": "Gurgaon",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "fully Indian payment app",
+   "tags": [
+    "digital wallet",
+    "fully",
+    "indian",
+    "payment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18390821"
+   ]
+  },
+  {
+   "id": "wd-Q22073382",
+   "name": "EagleView Technologies",
+   "sector": "Information industry",
+   "city": "Rochester",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "multinational company headquartered in Rochester, New York",
+   "tags": [
+    "information industry",
+    "multinational",
+    "company",
+    "headquartered",
+    "rochester",
+    "york"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22073382"
+   ]
+  },
+  {
+   "id": "wd-Q28173816",
+   "name": "Coca-Cola India",
+   "sector": "Fast-moving consumer goods",
+   "city": "Atlanta",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "Indian Coca-Cola company",
+   "tags": [
+    "fast-moving consumer goods",
+    "indian",
+    "coca",
+    "cola",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28173816"
+   ]
+  },
+  {
+   "id": "wd-Q22909616",
+   "name": "Vedantu",
+   "sector": "Educational technology",
+   "city": "Bengaluru",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian online tutoring platform",
+   "tags": [
+    "educational technology",
+    "indian",
+    "online",
+    "tutoring",
+    "platform"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22909616"
+   ]
+  },
+  {
+   "id": "wd-Q111487437",
+   "name": "Physics Wallah",
+   "sector": "Educational technology",
+   "city": "Noida",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian education company",
+   "tags": [
+    "educational technology",
+    "indian",
+    "education",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q111487437"
+   ]
+  },
+  {
+   "id": "wd-Q162852",
+   "name": "SurveyMonkey",
+   "sector": "Software as a service",
+   "city": "San Mateo",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Global online survey, forms and feedback SaaS platform used by businesses, researchers (and students) and individuals",
+   "tags": [
+    "software as a service",
+    "global",
+    "online",
+    "survey",
+    "forms",
+    "feedback",
+    "saas",
+    "platform",
+    "used",
+    "businesses",
+    "researchers",
+    "students"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q162852"
+   ]
+  },
+  {
+   "id": "wd-Q4636612",
+   "name": "3i Infotech Limited",
+   "sector": "Quaternary sector of the economy",
+   "city": "",
+   "founded": 1997,
+   "outcome": "unknown",
+   "description": "Indian IT company",
+   "tags": [
+    "quaternary sector of the economy",
+    "indian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4636612"
+   ]
+  },
+  {
+   "id": "wd-Q24264203",
+   "name": "Arré",
+   "sector": "Content",
+   "city": "Mumbai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Mumbai-based Indian entertainment content platform",
+   "tags": [
+    "content",
+    "mumbai",
+    "based",
+    "indian",
+    "entertainment",
+    "content",
+    "platform"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24264203"
+   ]
+  },
+  {
+   "id": "wd-Q104876658",
+   "name": "Dixon Technologies",
+   "sector": "Electronics manufacturing services",
+   "city": "Noida",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "Indian electronics manufacturing services company",
+   "tags": [
+    "electronics manufacturing services",
+    "indian",
+    "electronics",
+    "manufacturing",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q104876658"
+   ]
+  },
+  {
+   "id": "wd-Q51031692",
+   "name": "Bajaj Nomarks",
+   "sector": "Skin care",
+   "city": "Mumbai",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian beauty brand of skin-care products",
+   "tags": [
+    "skin care",
+    "indian",
+    "beauty",
+    "brand",
+    "skin",
+    "care",
+    "products"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q51031692"
+   ]
+  },
+  {
+   "id": "wd-Q2142624",
+   "name": "Reliance Power",
+   "sector": "Electricity supply company",
+   "city": "Navi Mumbai",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian energy company",
+   "tags": [
+    "electricity supply company",
+    "indian",
+    "energy",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2142624"
+   ]
+  },
+  {
+   "id": "wd-Q7289308",
+   "name": "Ramco Systems",
+   "sector": "Enterprise software",
+   "city": "Chennai",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "Indian IT Services company",
+   "tags": [
+    "enterprise software",
+    "indian",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7289308"
+   ]
+  },
+  {
+   "id": "wd-Q17074901",
+   "name": "Tamil Nadu Generation and Distribution Corporation",
+   "sector": "Electricity supply company",
+   "city": "Chennai",
+   "founded": 2010,
+   "outcome": "shut down",
+   "description": "public sector undertaking of Tamil Nadu, India",
+   "tags": [
+    "electricity supply company",
+    "public",
+    "sector",
+    "undertaking",
+    "tamil",
+    "nadu",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17074901"
+   ]
+  },
+  {
+   "id": "wd-Q17074936",
+   "name": "Tamil Nadu Transmission Corporation",
+   "sector": "Electricity supply company",
+   "city": "Chennai",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "government owned electric power transmission system",
+   "tags": [
+    "electricity supply company",
+    "government",
+    "owned",
+    "electric",
+    "power",
+    "transmission",
+    "system"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17074936"
+   ]
+  },
+  {
+   "id": "wd-Q19898586",
+   "name": "Tata Power Delhi Distribution",
+   "sector": "Electricity supply company",
+   "city": "New Delhi",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Indian public-private utility company",
+   "tags": [
+    "electricity supply company",
+    "indian",
+    "public",
+    "private",
+    "utility",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19898586"
+   ]
+  },
+  {
+   "id": "wd-Q83472792",
+   "name": "Adani Energy Solutions",
+   "sector": "Electricity supply company",
+   "city": "Ahmedabad",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Adani Energy Solutions Limited is an India-based holding company. The Company is a private utility providing end-to-end energy solutions.",
+   "tags": [
+    "electricity supply company",
+    "adani",
+    "energy",
+    "solutions",
+    "limited",
+    "india",
+    "based",
+    "holding",
+    "company",
+    "company",
+    "private",
+    "utility"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q83472792"
+   ]
+  },
+  {
+   "id": "wd-Q85784668",
+   "name": "Media Dreams",
+   "sector": "Film industry",
+   "city": "Chennai",
+   "founded": 1997,
+   "outcome": "unknown",
+   "description": "Indian film production and distribution company",
+   "tags": [
+    "film industry",
+    "indian",
+    "film",
+    "production",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q85784668"
+   ]
+  },
+  {
+   "id": "wd-Q104843493",
+   "name": "Working Class Hero",
+   "sector": "Film industry",
+   "city": "",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "Indian film studio",
+   "tags": [
+    "film industry",
+    "indian",
+    "film",
+    "studio"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q104843493"
+   ]
+  },
+  {
+   "id": "wd-Q22907148",
+   "name": "MyPoolin",
+   "sector": "Mobile payment",
+   "city": "Dwarka",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "mobile payment"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22907148"
+   ]
+  },
+  {
+   "id": "wd-Q1786944",
+   "name": "Ramoji Film City",
+   "sector": "Film industry",
+   "city": "Hyderabad",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "film studio in Hyderabad, India",
+   "tags": [
+    "film industry",
+    "film",
+    "studio",
+    "hyderabad",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1786944"
+   ]
+  },
+  {
+   "id": "wd-Q17072554",
+   "name": "Maxlab Cinemas and Entertainments",
+   "sector": "Film distribution",
+   "city": "Kochi",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Indian film production and distribution company",
+   "tags": [
+    "film distribution",
+    "indian",
+    "film",
+    "production",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17072554"
+   ]
+  },
+  {
+   "id": "wd-Q3521079",
+   "name": "Mindtree",
+   "sector": "IT service management",
+   "city": "Bengaluru",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "India Based information technology company",
+   "tags": [
+    "IT service management",
+    "india",
+    "based",
+    "information",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3521079"
+   ]
+  },
+  {
+   "id": "wd-Q3764687",
+   "name": "Mphasis",
+   "sector": "IT service management",
+   "city": "Bengaluru",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "IT services company based in Bangalore, India",
+   "tags": [
+    "IT service management",
+    "services",
+    "company",
+    "based",
+    "bangalore",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3764687"
+   ]
+  },
+  {
+   "id": "wd-Q6521344",
+   "name": "Lemon Tree Hotels",
+   "sector": "Hospitality industry",
+   "city": "New Delhi",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Hotel chain in india",
+   "tags": [
+    "hospitality industry",
+    "hotel",
+    "chain",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6521344"
+   ]
+  },
+  {
+   "id": "wd-Q7170401",
+   "name": "Persistent Systems",
+   "sector": "IT service management",
+   "city": "Pune",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "india-headquartered technology company",
+   "tags": [
+    "IT service management",
+    "india",
+    "headquartered",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7170401"
+   ]
+  },
+  {
+   "id": "wd-Q15822351",
+   "name": "KPIT Technologies",
+   "sector": "IT service management",
+   "city": "Hyderabad",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "Indian multinational corporation",
+   "tags": [
+    "IT service management",
+    "indian",
+    "multinational",
+    "corporation"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15822351"
+   ]
+  },
+  {
+   "id": "wd-Q28171782",
+   "name": "Indosolar",
+   "sector": "Solar power",
+   "city": "New Delhi",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "an Indian photovoltaic cell and solar panel manufacturer",
+   "tags": [
+    "solar power",
+    "indian",
+    "photovoltaic",
+    "cell",
+    "solar",
+    "panel",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28171782"
+   ]
+  },
+  {
+   "id": "wd-Q17145804",
+   "name": "Notion Press",
+   "sector": "Self-publishing",
+   "city": "Chennai",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "publisher based in India",
+   "tags": [
+    "self-publishing",
+    "publisher",
+    "based",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17145804"
+   ]
+  },
+  {
+   "id": "wd-Q28170112",
+   "name": "Broadcast Audience Research Council",
+   "sector": "Media",
+   "city": "",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "darjaji rajpurohit tanwari",
+   "tags": [
+    "Media",
+    "darjaji",
+    "rajpurohit",
+    "tanwari"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28170112"
+   ]
+  },
+  {
+   "id": "wd-Q1852211",
+   "name": "Adani Power",
+   "sector": "Energy industry",
+   "city": "Ahmedabad",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "power business arm of Indian business conglomerate Adani Group",
+   "tags": [
+    "energy industry",
+    "power",
+    "business",
+    "indian",
+    "business",
+    "conglomerate",
+    "adani",
+    "group"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1852211"
+   ]
+  },
+  {
+   "id": "wd-Q5949332",
+   "name": "Husk Power Systems",
+   "sector": "Energy industry",
+   "city": "Patna",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "electrical energy producer",
+   "tags": [
+    "energy industry",
+    "electrical",
+    "energy",
+    "producer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5949332"
+   ]
+  },
+  {
+   "id": "wd-Q7141803",
+   "name": "Paschim Gujarat Vij Company Limited",
+   "sector": "Energy industry",
+   "city": "Rajkot",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "electricity distribution company",
+   "tags": [
+    "energy industry",
+    "electricity",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7141803"
+   ]
+  },
+  {
+   "id": "wd-Q7295845",
+   "name": "Ratnagiri Gas and Power",
+   "sector": "Energy industry",
+   "city": "Ratnagiri",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Indian Renewal Energy Plant",
+   "tags": [
+    "energy industry",
+    "indian",
+    "renewal",
+    "energy",
+    "plant"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7295845"
+   ]
+  },
+  {
+   "id": "wd-Q7827044",
+   "name": "Torrent Power",
+   "sector": "Energy industry",
+   "city": "Ahmedabad",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian Power distribution company",
+   "tags": [
+    "energy industry",
+    "indian",
+    "power",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7827044"
+   ]
+  },
+  {
+   "id": "wd-Q3523273",
+   "name": "Disney India",
+   "sector": "Media conglomerate",
+   "city": "Mumbai",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Indian regional subsidiary of the Walt Disney Company",
+   "tags": [
+    "media conglomerate",
+    "indian",
+    "regional",
+    "subsidiary",
+    "walt",
+    "disney",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3523273"
+   ]
+  },
+  {
+   "id": "wd-Q107304807",
+   "name": "Wonder cement",
+   "sector": "Cement industry",
+   "city": "Udaipur",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian cement producing company",
+   "tags": [
+    "cement industry",
+    "indian",
+    "cement",
+    "producing",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q107304807"
+   ]
+  },
+  {
+   "id": "wd-Q116331",
+   "name": "Reliance Infrastructure",
+   "sector": "Public utility",
+   "city": "Mumbai",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "engineering, construction conglomerate based in India",
+   "tags": [
+    "public utility",
+    "engineering",
+    "construction",
+    "conglomerate",
+    "based",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q116331"
+   ]
+  },
+  {
+   "id": "wd-Q6433849",
+   "name": "Kotak Securities",
+   "sector": "Brokerage firm",
+   "city": "Mumbai",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "subsidiary of Kotak Mahindra Bank",
+   "tags": [
+    "brokerage firm",
+    "subsidiary",
+    "kotak",
+    "mahindra",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6433849"
+   ]
+  },
+  {
+   "id": "wd-Q5249795",
+   "name": "Dedicated Freight Corridor Corporation of India",
+   "sector": "Rail freight transport",
+   "city": "New Delhi",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "company",
+   "tags": [
+    "rail freight transport",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5249795"
+   ]
+  },
+  {
+   "id": "wd-Q16943596",
+   "name": "Kesco",
+   "sector": "Electric power industry",
+   "city": "Kanpur",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "energy company in Uttar Pradesh, India",
+   "tags": [
+    "electric power industry",
+    "energy",
+    "company",
+    "uttar",
+    "pradesh",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16943596"
+   ]
+  },
+  {
+   "id": "wd-Q3220258",
+   "name": "Antrix Corporation",
+   "sector": "Space industry",
+   "city": "Bengaluru",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "commercial division of the Indian Space Research Organization",
+   "tags": [
+    "space industry",
+    "commercial",
+    "division",
+    "indian",
+    "space",
+    "research",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3220258"
+   ]
+  },
+  {
+   "id": "wd-Q7311015",
+   "name": "Reliance General Insurance",
+   "sector": "General insurance",
+   "city": "Mumbai",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian insurance company",
+   "tags": [
+    "general insurance",
+    "indian",
+    "insurance",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7311015"
+   ]
+  },
+  {
+   "id": "wd-Q22084825",
+   "name": "Dhruva Space",
+   "sector": "Space industry",
+   "city": "Hyderabad",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian aerospace company",
+   "tags": [
+    "space industry",
+    "indian",
+    "aerospace",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22084825"
+   ]
+  },
+  {
+   "id": "wd-Q60750850",
+   "name": "Acko General Insurance",
+   "sector": "General insurance",
+   "city": "",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Acko General Insurance is a private sector general insurance company in India",
+   "tags": [
+    "general insurance",
+    "acko",
+    "general",
+    "insurance",
+    "private",
+    "sector",
+    "general",
+    "insurance",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q60750850"
+   ]
+  },
+  {
+   "id": "wd-Q85746469",
+   "name": "Bellatrix Aerospace",
+   "sector": "Space industry",
+   "city": "Bengaluru",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian aerospace company",
+   "tags": [
+    "space industry",
+    "indian",
+    "aerospace",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q85746469"
+   ]
+  },
+  {
+   "id": "wd-Q12417027",
+   "name": "Airtel India",
+   "sector": "Telecommunications industry",
+   "city": "New Delhi",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q12417027"
+   ]
+  },
+  {
+   "id": "wd-Q18643672",
+   "name": "Jio",
+   "sector": "Telecommunications industry",
+   "city": "Navi Mumbai",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "telecommunications network in India",
+   "tags": [
+    "telecommunications industry",
+    "telecommunications",
+    "network",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18643672"
+   ]
+  },
+  {
+   "id": "wd-Q24050573",
+   "name": "Ringing Bells Private Limited",
+   "sector": "Telecommunications industry",
+   "city": "Noida",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian Company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24050573"
+   ]
+  },
+  {
+   "id": "wd-Q96381927",
+   "name": "Idea Cellular",
+   "sector": "Telecommunications industry",
+   "city": "Gandhinagar",
+   "founded": 1995,
+   "outcome": "shut down",
+   "description": "former Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "former",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q96381927"
+   ]
+  },
+  {
+   "id": "wd-Q278834",
+   "name": "Bharat Sanchar Nigam Limited",
+   "sector": "Telecommunications industry",
+   "city": "New Delhi",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian central public sector undertaking",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "central",
+    "public",
+    "sector",
+    "undertaking"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q278834"
+   ]
+  },
+  {
+   "id": "wd-Q729342",
+   "name": "Reliance Communications",
+   "sector": "Telecommunications industry",
+   "city": "Mumbai",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q729342"
+   ]
+  },
+  {
+   "id": "wd-Q854867",
+   "name": "Bharti Airtel",
+   "sector": "Telecommunications industry",
+   "city": "New Delhi",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "Indian multinational telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "multinational",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q854867"
+   ]
+  },
+  {
+   "id": "wd-Q1656673",
+   "name": "Vodafone Idea",
+   "sector": "Telecommunications industry",
+   "city": "Mumbai",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1656673"
+   ]
+  },
+  {
+   "id": "wd-Q2151534",
+   "name": "Tata Teleservices",
+   "sector": "Telecommunications industry",
+   "city": "Mumbai",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2151534"
+   ]
+  },
+  {
+   "id": "wd-Q2328981",
+   "name": "Loop Mobile",
+   "sector": "Telecommunications industry",
+   "city": "Mumbai",
+   "founded": 1994,
+   "outcome": "shut down",
+   "description": "Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2328981"
+   ]
+  },
+  {
+   "id": "wd-Q2719715",
+   "name": "Vodafone India",
+   "sector": "Telecommunications industry",
+   "city": "Mumbai",
+   "founded": 1992,
+   "outcome": "shut down",
+   "description": "former Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "former",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2719715"
+   ]
+  },
+  {
+   "id": "wd-Q3358931",
+   "name": "Telenor India",
+   "sector": "Telecommunications industry",
+   "city": "Gurgaon",
+   "founded": 2009,
+   "outcome": "shut down",
+   "description": "Indian telecommunication company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunication",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3358931"
+   ]
+  },
+  {
+   "id": "wd-Q3518849",
+   "name": "Tata DoCoMo",
+   "sector": "Telecommunications industry",
+   "city": "New Delhi",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian telecommunication company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunication",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3518849"
+   ]
+  },
+  {
+   "id": "wd-Q3533647",
+   "name": "Aircel",
+   "sector": "Telecommunications industry",
+   "city": "Chennai",
+   "founded": 1999,
+   "outcome": "shut down",
+   "description": "Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3533647"
+   ]
+  },
+  {
+   "id": "wd-Q3537575",
+   "name": "Spice Telecom",
+   "sector": "Telecommunications industry",
+   "city": "Mohali",
+   "founded": 1997,
+   "outcome": "shut down",
+   "description": "former Indian telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "former",
+    "indian",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q3537575"
+   ]
+  },
+  {
+   "id": "wd-Q4112076",
+   "name": "YOU Broadband",
+   "sector": "Telecommunications industry",
+   "city": "Andheri",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian Internet Service Provider",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "internet",
+    "service",
+    "provider"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4112076"
+   ]
+  },
+  {
+   "id": "wd-Q5270580",
+   "name": "Dialog",
+   "sector": "Telecommunications industry",
+   "city": "Colombo",
+   "founded": 1993,
+   "outcome": "unknown",
+   "description": "Sri Lankan telecommunications company",
+   "tags": [
+    "telecommunications industry",
+    "lankan",
+    "telecommunications",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5270580"
+   ]
+  },
+  {
+   "id": "wd-Q6027444",
+   "name": "Indus Towers",
+   "sector": "Telecommunications industry",
+   "city": "New Delhi",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian telecommunications tower company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "telecommunications",
+    "tower",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6027444"
+   ]
+  },
+  {
+   "id": "wd-Q6839659",
+   "name": "Micromax",
+   "sector": "Telecommunications industry",
+   "city": "Gurgaon",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian multinational electronics company",
+   "tags": [
+    "telecommunications industry",
+    "indian",
+    "multinational",
+    "electronics",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6839659"
+   ]
+  },
+  {
+   "id": "wd-Q5104279",
+   "name": "Cholamandalam MS General Insurance",
+   "sector": "Insurance industry",
+   "city": "Chennai",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian assurance firm",
+   "tags": [
+    "insurance industry",
+    "indian",
+    "assurance",
+    "firm"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5104279"
+   ]
+  },
+  {
+   "id": "wd-Q5969602",
+   "name": "ICICI Life Insurance",
+   "sector": "Insurance industry",
+   "city": "Mumbai",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "life insurance company in India",
+   "tags": [
+    "insurance industry",
+    "life",
+    "insurance",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5969602"
+   ]
+  },
+  {
+   "id": "wd-Q28172726",
+   "name": "Apollo Munich Health Insurance",
+   "sector": "Insurance industry",
+   "city": "",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "Indian insurance company",
+   "tags": [
+    "insurance industry",
+    "indian",
+    "insurance",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28172726"
+   ]
+  },
+  {
+   "id": "wd-Q55643321",
+   "name": "Policybazaar",
+   "sector": "Insurance industry",
+   "city": "Gurgaon",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian insurance aggregator",
+   "tags": [
+    "insurance industry",
+    "indian",
+    "insurance",
+    "aggregator"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q55643321"
+   ]
+  },
+  {
+   "id": "wd-Q27958088",
+   "name": "Weekend Blockbusters",
+   "sector": "Malayalam cinema",
+   "city": "",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "Malayalam cinema",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q27958088"
+   ]
+  },
+  {
+   "id": "wd-Q98525422",
+   "name": "Skyroot Aerospace",
+   "sector": "Space industry",
+   "city": "Hyderabad",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "Indian spaceflight company",
+   "tags": [
+    "space industry",
+    "indian",
+    "spaceflight",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q98525422"
+   ]
+  },
+  {
+   "id": "wd-Q104879236",
+   "name": "AgniKul Cosmos",
+   "sector": "Space industry",
+   "city": "Chennai",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Indian spaceflight company",
+   "tags": [
+    "space industry",
+    "indian",
+    "spaceflight",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q104879236"
+   ]
+  },
+  {
+   "id": "wd-Q7691514",
+   "name": "Team Indus",
+   "sector": "Aerospace industry",
+   "city": "New Delhi",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "for-profit organization headquartered in New Delhi",
+   "tags": [
+    "aerospace industry",
+    "profit",
+    "organization",
+    "headquartered",
+    "delhi"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7691514"
+   ]
+  },
+  {
+   "id": "wd-Q139751043",
+   "name": "Tira",
+   "sector": "Personal care product",
+   "city": "Mumbai",
+   "founded": 2023,
+   "outcome": "unknown",
+   "description": "Indian beauty and personal care brand",
+   "tags": [
+    "personal care product",
+    "indian",
+    "beauty",
+    "personal",
+    "care",
+    "brand"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q139751043"
+   ]
+  },
+  {
+   "id": "wd-Q6429492",
+   "name": "Konkan Railway Corporation",
+   "sector": "Rail transport",
+   "city": "Navi Mumbai",
+   "founded": 1990,
+   "outcome": "unknown",
+   "description": "unit of Indian Railways",
+   "tags": [
+    "rail transport",
+    "unit",
+    "indian",
+    "railways"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6429492"
+   ]
+  },
+  {
+   "id": "wd-Q7283887",
+   "name": "Modern Coach Factory, Raebareli",
+   "sector": "Rail transport",
+   "city": "",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "rail coach manufacturing unit in Uttar Pradesh",
+   "tags": [
+    "rail transport",
+    "rail",
+    "coach",
+    "manufacturing",
+    "unit",
+    "uttar",
+    "pradesh"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7283887"
+   ]
+  },
+  {
+   "id": "wd-Q60754106",
+   "name": "Titagarh Rail Systems",
+   "sector": "Rail transport",
+   "city": "Kolkata",
+   "founded": 1997,
+   "outcome": "unknown",
+   "description": "rolling stock manufacturer",
+   "tags": [
+    "rail transport",
+    "rolling",
+    "stock",
+    "manufacturer"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q60754106"
+   ]
+  },
+  {
+   "id": "wd-Q4655232",
+   "name": "AZB & Partners",
+   "sector": "Practice of law",
+   "city": "India",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Indian corporate law firm",
+   "tags": [
+    "practice of law",
+    "indian",
+    "corporate",
+    "firm"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4655232"
+   ]
+  },
+  {
+   "id": "wd-Q16951625",
+   "name": "Sufi Comics",
+   "sector": "Publishing",
+   "city": "Bengaluru",
+   "founded": 2009,
+   "outcome": "unknown",
+   "description": "Indian comic book publisher",
+   "tags": [
+    "publishing",
+    "indian",
+    "comic",
+    "book",
+    "publisher"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16951625"
+   ]
+  },
+  {
+   "id": "wd-Q16957687",
+   "name": "Next Gen Publishing",
+   "sector": "Publishing",
+   "city": "Mumbai",
+   "founded": 2005,
+   "outcome": "unknown",
+   "description": "Indian publishing company",
+   "tags": [
+    "publishing",
+    "indian",
+    "publishing",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16957687"
+   ]
+  },
+  {
+   "id": "wd-Q56120618",
+   "name": "Shubhapallaba",
+   "sector": "Publishing",
+   "city": "Bhadrak",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "Odia e-Magazine",
+   "tags": [
+    "publishing",
+    "odia",
+    "magazine"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q56120618"
+   ]
+  },
+  {
+   "id": "wd-Q96380208",
+   "name": "Hachette India",
+   "sector": "Publishing",
+   "city": "Gurgaon",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian subsidiary of the French book publisher",
+   "tags": [
+    "publishing",
+    "indian",
+    "subsidiary",
+    "french",
+    "book",
+    "publisher"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q96380208"
+   ]
+  },
+  {
+   "id": "wd-Q119304224",
+   "name": "Autumn Art",
+   "sector": "Publishing",
+   "city": "Patiala",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "publisher in Punjab, India",
+   "tags": [
+    "publishing",
+    "publisher",
+    "punjab",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q119304224"
+   ]
+  },
+  {
+   "id": "wd-Q24910061",
+   "name": "Paper Boat",
+   "sector": "Beverage industry",
+   "city": "",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Indian drink brand",
+   "tags": [
+    "beverage industry",
+    "indian",
+    "drink",
+    "brand"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24910061"
+   ]
+  },
+  {
+   "id": "wd-Q18636637",
+   "name": "Telangana Housing Board",
+   "sector": "Public housing",
+   "city": "Hyderabad",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "public housing agency in Telangana, India",
+   "tags": [
+    "public housing",
+    "public",
+    "housing",
+    "agency",
+    "telangana",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18636637"
+   ]
+  },
+  {
+   "id": "wd-Q138675594",
+   "name": "Plastpot",
+   "sector": "Plastics industry",
+   "city": "",
+   "founded": 2026,
+   "outcome": "unknown",
+   "description": "Plastic  Manufacturing company in India",
+   "tags": [
+    "plastics industry",
+    "plastic",
+    "manufacturing",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q138675594"
+   ]
+  },
+  {
+   "id": "wd-Q6934544",
+   "name": "Multi Commodity Exchange Of India Ltd.",
+   "sector": "Service",
+   "city": "Mumbai",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "commodity exchange located in Mumbai, India",
+   "tags": [
+    "service",
+    "commodity",
+    "exchange",
+    "located",
+    "mumbai",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6934544"
+   ]
+  },
+  {
+   "id": "wd-Q22251965",
+   "name": "IIFA Utsavam",
+   "sector": "Cinema of South India",
+   "city": "",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "Cinema of South India"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22251965"
+   ]
+  },
+  {
+   "id": "wd-Q65944364",
+   "name": "Swiggy",
+   "sector": "Food delivery",
+   "city": "Bengaluru",
+   "founded": 2014,
+   "outcome": "unknown",
+   "description": "Indian food delivery app",
+   "tags": [
+    "food delivery",
+    "indian",
+    "food",
+    "delivery"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q65944364"
+   ]
+  },
+  {
+   "id": "wd-Q102449800",
+   "name": "WhiteHat Jr",
+   "sector": "Education industry",
+   "city": "Mumbai",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "Indian education company",
+   "tags": [
+    "education industry",
+    "indian",
+    "education",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q102449800"
+   ]
+  },
+  {
+   "id": "wd-Q18345404",
+   "name": "Goonj",
+   "sector": "Clothing industry",
+   "city": "Delhi",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "non profit in India",
+   "tags": [
+    "clothing industry",
+    "profit",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18345404"
+   ]
+  },
+  {
+   "id": "wd-Q6733090",
+   "name": "Mahanadi Coalfields",
+   "sector": "Mining of coal",
+   "city": "Sambalpur",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "Indian coal company",
+   "tags": [
+    "mining of coal",
+    "indian",
+    "coal",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6733090"
+   ]
+  },
+  {
+   "id": "wd-Q28173116",
+   "name": "Odisha Coal and Power Limited",
+   "sector": "Mining of coal",
+   "city": "Bhubaneswar",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian coal-fired power station",
+   "tags": [
+    "mining of coal",
+    "indian",
+    "coal",
+    "fired",
+    "power",
+    "station"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28173116"
+   ]
+  },
+  {
+   "id": "wd-Q135901859",
+   "name": "Mrs. India Inc",
+   "sector": "Cosmetics industry",
+   "city": "Mumbai",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "Indian beauty pageant",
+   "tags": [
+    "cosmetics industry",
+    "indian",
+    "beauty",
+    "pageant"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q135901859"
+   ]
+  },
+  {
+   "id": "wd-Q65091087",
+   "name": "Parag Milk Foods",
+   "sector": "Dairy industry",
+   "city": "",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "dairy company (e. 1992)",
+   "tags": [
+    "dairy industry",
+    "dairy",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q65091087"
+   ]
+  },
+  {
+   "id": "wd-Q123014788",
+   "name": "Vijaya Telangana Mega Dairy",
+   "sector": "Dairy industry",
+   "city": "Ranga Reddy district",
+   "founded": 2023,
+   "outcome": "unknown",
+   "description": "Indian cooperative dairy company",
+   "tags": [
+    "dairy industry",
+    "indian",
+    "cooperative",
+    "dairy",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q123014788"
+   ]
+  },
+  {
+   "id": "wd-Q137376043",
+   "name": "Medline Academy",
+   "sector": "Nurse education",
+   "city": "Tiruvalla",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "NCLEX-RN coaching and nursing education institute based in Thiruvalla, Kerala, India, founded in 2016",
+   "tags": [
+    "nurse education",
+    "nclex",
+    "coaching",
+    "nursing",
+    "education",
+    "institute",
+    "based",
+    "thiruvalla",
+    "kerala",
+    "india",
+    "founded"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q137376043"
+   ]
+  },
+  {
+   "id": "wd-Q16311919",
+   "name": "Vasan Healthcare",
+   "sector": "Health care industry",
+   "city": "",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "healthcare company in India",
+   "tags": [
+    "health care industry",
+    "healthcare",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q16311919"
+   ]
+  },
+  {
+   "id": "wd-Q18109664",
+   "name": "Andhra Pradesh Grameena Vikas Bank",
+   "sector": "Regional Rural Bank",
+   "city": "Hanamkonda district",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "bank in India",
+   "tags": [
+    "Regional Rural Bank",
+    "bank",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q18109664"
+   ]
+  },
+  {
+   "id": "wd-Q29354979",
+   "name": "Credihealth",
+   "sector": "Health care industry",
+   "city": "Gurgaon",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Indian Healthcare website",
+   "tags": [
+    "health care industry",
+    "indian",
+    "healthcare",
+    "website"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q29354979"
+   ]
+  },
+  {
+   "id": "wd-Q4645930",
+   "name": "Club FM",
+   "sector": "Broadcasting",
+   "city": "",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Radio station in Kerala, India",
+   "tags": [
+    "broadcasting",
+    "radio",
+    "station",
+    "kerala",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4645930"
+   ]
+  },
+  {
+   "id": "wd-Q17093531",
+   "name": "TV Today Network",
+   "sector": "Broadcasting",
+   "city": "Delhi",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Indian television network",
+   "tags": [
+    "broadcasting",
+    "indian",
+    "television",
+    "network"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q17093531"
+   ]
+  },
+  {
+   "id": "wd-Q21503804",
+   "name": "Tez Tv",
+   "sector": "Broadcasting",
+   "city": "Noida",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Indian Hindi-language television news channel",
+   "tags": [
+    "broadcasting",
+    "indian",
+    "hindi",
+    "language",
+    "television",
+    "news",
+    "channel"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q21503804"
+   ]
+  },
+  {
+   "id": "wd-Q106455641",
+   "name": "CRED",
+   "sector": "Fintech",
+   "city": "Bengaluru",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "Indian financial services company",
+   "tags": [
+    "fintech",
+    "indian",
+    "financial",
+    "services",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q106455641"
+   ]
+  },
+  {
+   "id": "wd-Q122227227",
+   "name": "Sarvatra Technologies",
+   "sector": "Fintech",
+   "city": "Pune",
+   "founded": 2000,
+   "outcome": "unknown",
+   "description": "Indian fintech company",
+   "tags": [
+    "fintech",
+    "indian",
+    "fintech",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q122227227"
+   ]
+  },
+  {
+   "id": "wd-Q124625525",
+   "name": "LenDenClub",
+   "sector": "Fintech",
+   "city": "Mumbai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian P2P lending platform",
+   "tags": [
+    "fintech",
+    "indian",
+    "lending",
+    "platform"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q124625525"
+   ]
+  },
+  {
+   "id": "wd-Q130741763",
+   "name": "Lendbox",
+   "sector": "Fintech",
+   "city": "New Delhi",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian P2P lending platform",
+   "tags": [
+    "fintech",
+    "indian",
+    "lending",
+    "platform"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q130741763"
+   ]
+  },
+  {
+   "id": "wd-Q122333185",
+   "name": "Dhirubhai Ambani Green Energy Giga Complex",
+   "sector": "Solar industry",
+   "city": "",
+   "founded": 2021,
+   "outcome": "unknown",
+   "description": "renewable energy manufacturing complex",
+   "tags": [
+    "solar industry",
+    "renewable",
+    "energy",
+    "manufacturing",
+    "complex"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q122333185"
+   ]
+  },
+  {
+   "id": "wd-Q5972349",
+   "name": "INOX Leisure Limited",
+   "sector": "Entertainment industry",
+   "city": "Mumbai",
+   "founded": 1999,
+   "outcome": "unknown",
+   "description": "Indian multiplex cinema chain",
+   "tags": [
+    "entertainment industry",
+    "indian",
+    "multiplex",
+    "cinema",
+    "chain"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5972349"
+   ]
+  },
+  {
+   "id": "wd-Q30325120",
+   "name": "ALTT",
+   "sector": "Entertainment industry",
+   "city": "Mumbai",
+   "founded": 2017,
+   "outcome": "unknown",
+   "description": "Defunct subscription based video-on-demand platform",
+   "tags": [
+    "entertainment industry",
+    "defunct",
+    "subscription",
+    "based",
+    "video",
+    "demand",
+    "platform"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q30325120"
+   ]
+  },
+  {
+   "id": "wd-Q56275266",
+   "name": "Rhythm Boyz Entertainment",
+   "sector": "Entertainment industry",
+   "city": "Amritsar",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Indian film production and distribution company",
+   "tags": [
+    "entertainment industry",
+    "indian",
+    "film",
+    "production",
+    "distribution",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q56275266"
+   ]
+  },
+  {
+   "id": "wd-Q85783035",
+   "name": "Maddock Films",
+   "sector": "Entertainment industry",
+   "city": "Mumbai",
+   "founded": 2010,
+   "outcome": "unknown",
+   "description": "Indian film production company",
+   "tags": [
+    "entertainment industry",
+    "indian",
+    "film",
+    "production",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q85783035"
+   ]
+  },
+  {
+   "id": "wd-Q6008783",
+   "name": "InMobi",
+   "sector": "Advertising industry",
+   "city": "San Francisco",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "Indian technology company",
+   "tags": [
+    "advertising industry",
+    "indian",
+    "technology",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6008783"
+   ]
+  },
+  {
+   "id": "wd-Q140676",
+   "name": "Rediff",
+   "sector": "Online service",
+   "city": "Mumbai",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Indian news and entertainment website",
+   "tags": [
+    "online service",
+    "indian",
+    "news",
+    "entertainment",
+    "website"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q140676"
+   ]
+  },
+  {
+   "id": "wd-Q1402563",
+   "name": "Suzlon Energy",
+   "sector": "Renewable energy industry",
+   "city": "Pune",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "Indian wind turbine company",
+   "tags": [
+    "renewable energy industry",
+    "indian",
+    "wind",
+    "turbine",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1402563"
+   ]
+  },
+  {
+   "id": "wd-Q7072722",
+   "name": "OMICS Publishing Group",
+   "sector": "Predatory publishing",
+   "city": "Hyderabad",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "discredited academic publishing company",
+   "tags": [
+    "predatory publishing",
+    "discredited",
+    "academic",
+    "publishing",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7072722"
+   ]
+  },
+  {
+   "id": "wd-Q83473736",
+   "name": "Adani Green Energy",
+   "sector": "Renewable energy industry",
+   "city": "Ahmedabad",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian renewable energy company",
+   "tags": [
+    "renewable energy industry",
+    "indian",
+    "renewable",
+    "energy",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q83473736"
+   ]
+  },
+  {
+   "id": "wd-Q6110251",
+   "name": "Jabong.com",
+   "sector": "Internet industry",
+   "city": "Gurgaon",
+   "founded": 2012,
+   "outcome": "unknown",
+   "description": "Indian fashion and lifestyle e-commerce portal",
+   "tags": [
+    "Internet industry",
+    "indian",
+    "fashion",
+    "lifestyle",
+    "commerce",
+    "portal"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6110251"
+   ]
+  },
+  {
+   "id": "wd-Q26973069",
+   "name": "Housejoy",
+   "sector": "Internet industry",
+   "city": "Bengaluru",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "On demand services",
+   "tags": [
+    "Internet industry",
+    "demand",
+    "services"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q26973069"
+   ]
+  },
+  {
+   "id": "wd-Q60740702",
+   "name": "The Better India",
+   "sector": "Media industry",
+   "city": "Bengaluru",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian digital media platform focused on positive and solutions-oriented journalism",
+   "tags": [
+    "media industry",
+    "indian",
+    "digital",
+    "media",
+    "platform",
+    "focused",
+    "positive",
+    "solutions",
+    "oriented",
+    "journalism"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q60740702"
+   ]
+  },
+  {
+   "id": "wd-Q120748078",
+   "name": "Tata Sky",
+   "sector": "Media industry",
+   "city": "",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "",
+   "tags": [
+    "media industry"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q120748078"
+   ]
+  },
+  {
+   "id": "wd-Q137826422",
+   "name": "Haier India",
+   "sector": "Home appliance industry",
+   "city": "New Delhi",
+   "founded": 2004,
+   "outcome": "unknown",
+   "description": "Indian manufacturer of household appliances and consumer electronics",
+   "tags": [
+    "home appliance industry",
+    "indian",
+    "manufacturer",
+    "household",
+    "appliances",
+    "consumer",
+    "electronics"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q137826422"
+   ]
+  },
+  {
+   "id": "wd-Q2040323",
+   "name": "IndusInd Bank",
+   "sector": "Financial sector",
+   "city": "Mumbai",
+   "founded": 1994,
+   "outcome": "unknown",
+   "description": "Indian private sector bank",
+   "tags": [
+    "financial sector",
+    "indian",
+    "private",
+    "sector",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2040323"
+   ]
+  },
+  {
+   "id": "wd-Q2040394",
+   "name": "Yes Bank",
+   "sector": "Financial sector",
+   "city": "Mumbai",
+   "founded": 2003,
+   "outcome": "unknown",
+   "description": "Indian private sector bank",
+   "tags": [
+    "financial sector",
+    "indian",
+    "private",
+    "sector",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2040394"
+   ]
+  },
+  {
+   "id": "wd-Q15176716",
+   "name": "Bhartiya Mahila Bank",
+   "sector": "Financial sector",
+   "city": "New Delhi",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "Indian financial services banking company",
+   "tags": [
+    "financial sector",
+    "indian",
+    "financial",
+    "services",
+    "banking",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15176716"
+   ]
+  },
+  {
+   "id": "wd-Q19882235",
+   "name": "Bandhan Bank",
+   "sector": "Financial sector",
+   "city": "Kolkata",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Indian private sector bank",
+   "tags": [
+    "financial sector",
+    "indian",
+    "private",
+    "sector",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19882235"
+   ]
+  },
+  {
+   "id": "wd-Q22031467",
+   "name": "IDFC FIRST Bank",
+   "sector": "Financial sector",
+   "city": "Mumbai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "Indian banking company",
+   "tags": [
+    "financial sector",
+    "indian",
+    "banking",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q22031467"
+   ]
+  },
+  {
+   "id": "wd-Q28153901",
+   "name": "Edelweiss Group",
+   "sector": "Financial sector",
+   "city": "Mumbai",
+   "founded": 2016,
+   "outcome": "unknown",
+   "description": "leading non-bank financial company in India",
+   "tags": [
+    "financial sector",
+    "leading",
+    "bank",
+    "financial",
+    "company",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28153901"
+   ]
+  },
+  {
+   "id": "wd-Q29467249",
+   "name": "Equitas Small Finance Bank",
+   "sector": "Financial sector",
+   "city": "",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "small finance bank",
+   "tags": [
+    "financial sector",
+    "small",
+    "finance",
+    "bank"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q29467249"
+   ]
+  },
+  {
+   "id": "wd-Q15658392",
+   "name": "Prabhasakshi",
+   "sector": "",
+   "city": "New Delhi",
+   "founded": 2001,
+   "outcome": "unknown",
+   "description": "Prabhasakshi is a digital-only Hindi news website that has been in operation since 2001. It is committed to delivering reliable, fact-based journalism, avoiding sensationalism and focusing on in depth news coverage.",
+   "tags": [
+    "",
+    "prabhasakshi",
+    "digital",
+    "only",
+    "hindi",
+    "news",
+    "website",
+    "that",
+    "been",
+    "operation",
+    "since",
+    "committed"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q15658392"
+   ]
+  },
+  {
+   "id": "wd-Q24589909",
+   "name": "LYF",
+   "sector": "Consumer electronics industry",
+   "city": "Mumbai",
+   "founded": 2015,
+   "outcome": "unknown",
+   "description": "mobile handset company in India, subsidiary of Jio",
+   "tags": [
+    "consumer electronics industry",
+    "mobile",
+    "handset",
+    "company",
+    "india",
+    "subsidiary"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q24589909"
+   ]
+  },
+  {
+   "id": "wd-Q25303337",
+   "name": "CREO",
+   "sector": "Consumer electronics industry",
+   "city": "Bengaluru",
+   "founded": 2013,
+   "outcome": "unknown",
+   "description": "it is an Indian technology company based in Bangalore that designs, develops and sells consumer electronics and is in the business of licensing operating systems",
+   "tags": [
+    "consumer electronics industry",
+    "indian",
+    "technology",
+    "company",
+    "based",
+    "bangalore",
+    "that",
+    "designs",
+    "develops",
+    "sells",
+    "consumer",
+    "electronics"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q25303337"
+   ]
+  },
+  {
+   "id": "wd-Q28134128",
+   "name": "SimplyMarry",
+   "sector": "Online matrimony industry",
+   "city": "",
+   "founded": 2006,
+   "outcome": "shut down",
+   "description": "",
+   "tags": [
+    "online matrimony industry"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q28134128"
+   ]
+  },
+  {
+   "id": "wd-Q7271957",
+   "name": "Quikr",
+   "sector": "Media & entertainment industry",
+   "city": "Mumbai",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian online marketplace company",
+   "tags": [
+    "media & entertainment industry",
+    "indian",
+    "online",
+    "marketplace",
+    "company"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q7271957"
+   ]
+  },
+  {
+   "id": "wd-Q142331117",
+   "name": "Flipkart Minutes",
+   "sector": "Q-commerce",
+   "city": "Bengaluru",
+   "founded": 2024,
+   "outcome": "unknown",
+   "description": "Indian quick-commerce and hyperlocal rapid-delivery business",
+   "tags": [
+    "Q-commerce",
+    "indian",
+    "quick",
+    "commerce",
+    "hyperlocal",
+    "rapid",
+    "delivery",
+    "business"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q142331117"
+   ]
+  },
+  {
+   "id": "wd-Q1156897",
+   "name": "Royal Challengers Bengaluru",
+   "sector": "Sporting activities",
+   "city": "",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "sports club in Bengaluru",
+   "tags": [
+    "sporting activities",
+    "sports",
+    "club",
+    "bengaluru"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1156897"
+   ]
+  },
+  {
+   "id": "wd-Q1181758",
+   "name": "Deccan Chargers",
+   "sector": "Sporting activities",
+   "city": "",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "former cricket franchise in the Indian Premier League",
+   "tags": [
+    "sporting activities",
+    "former",
+    "cricket",
+    "franchise",
+    "indian",
+    "premier",
+    "league"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q1181758"
+   ]
+  },
+  {
+   "id": "wd-Q4041387",
+   "name": "infoobox",
+   "sector": "Web technology",
+   "city": "Gurgaon",
+   "founded": 2020,
+   "outcome": "unknown",
+   "description": "media organization",
+   "tags": [
+    "web technology",
+    "media",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q4041387"
+   ]
+  },
+  {
+   "id": "wd-Q65091744",
+   "name": "Kochi Blue Spikers",
+   "sector": "Sporting activities",
+   "city": "Kochi",
+   "founded": 2018,
+   "outcome": "unknown",
+   "description": "men's Pro Volleyball team, India",
+   "tags": [
+    "sporting activities",
+    "volleyball",
+    "team",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q65091744"
+   ]
+  },
+  {
+   "id": "wd-Q2374898",
+   "name": "Wildlife Trust of India",
+   "sector": "Environment",
+   "city": "Noida",
+   "founded": 1998,
+   "outcome": "unknown",
+   "description": "conservation organisation based in New Delhi, India",
+   "tags": [
+    "environment",
+    "conservation",
+    "organisation",
+    "based",
+    "delhi",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q2374898"
+   ]
+  },
+  {
+   "id": "wd-Q6980907",
+   "name": "Nature Conservation Foundation",
+   "sector": "Environment",
+   "city": "Mysore",
+   "founded": 1996,
+   "outcome": "unknown",
+   "description": "Non-governmental organization, involved in conducting wildlife research and conservation mainly in India",
+   "tags": [
+    "environment",
+    "governmental",
+    "organization",
+    "involved",
+    "conducting",
+    "wildlife",
+    "research",
+    "conservation",
+    "mainly",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q6980907"
+   ]
+  },
+  {
+   "id": "wd-Q19891288",
+   "name": "Delhi Greens",
+   "sector": "Environment",
+   "city": "New Delhi",
+   "founded": 2007,
+   "outcome": "unknown",
+   "description": "organization",
+   "tags": [
+    "environment",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q19891288"
+   ]
+  },
+  {
+   "id": "wd-Q25303065",
+   "name": "Wildlife SOS",
+   "sector": "Environment",
+   "city": "New Delhi",
+   "founded": 1995,
+   "outcome": "unknown",
+   "description": "organization",
+   "tags": [
+    "environment",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q25303065"
+   ]
+  },
+  {
+   "id": "wd-Q31708704",
+   "name": "Greenpeace India",
+   "sector": "Environment",
+   "city": "",
+   "founded": 2002,
+   "outcome": "unknown",
+   "description": "Indian non-governmental organisation",
+   "tags": [
+    "environment",
+    "indian",
+    "governmental",
+    "organisation"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q31708704"
+   ]
+  },
+  {
+   "id": "wd-Q108740203",
+   "name": "Legal Initiative for Forest and Environment",
+   "sector": "Environment",
+   "city": "New Delhi",
+   "founded": 2008,
+   "outcome": "unknown",
+   "description": "Indian environmental activism organization",
+   "tags": [
+    "environment",
+    "indian",
+    "environmental",
+    "activism",
+    "organization"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q108740203"
+   ]
+  },
+  {
+   "id": "wd-Q973031",
+   "name": "Gulabi Gang",
+   "sector": "International activities",
+   "city": "",
+   "founded": 2006,
+   "outcome": "unknown",
+   "description": "women's group in India",
+   "tags": [
+    "international activities",
+    "women",
+    "group",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q973031"
+   ]
+  },
+  {
+   "id": "wd-Q5968851",
+   "name": "IBM India Private Limited",
+   "sector": "Computer hardware industry",
+   "city": "Bengaluru",
+   "founded": 1992,
+   "outcome": "unknown",
+   "description": "company in Bengaluru, India",
+   "tags": [
+    "computer hardware industry",
+    "company",
+    "bengaluru",
+    "india"
+   ],
+   "sources": [
+    "http://www.wikidata.org/entity/Q5968851"
+   ]
+  }
+ ]
+}

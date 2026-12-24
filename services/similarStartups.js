@@ -25,6 +25,10 @@ const SYN = { uav: 'drone', uavs: 'drone', drones: 'drone', quadcopter: 'drone',
   deliveries: 'delivery', delivering: 'delivery', subscriptions: 'subscription', spraying: 'spray', sprays: 'spray', pesticide: 'spray',
   students: 'student', colleges: 'college', campus: 'college', buses: 'bus', commuters: 'commute', commuting: 'commute' };
 
+// Places say where, not what: a match on "hyderabad" alone is not a similar startup
+const PLACES = new Set('india indian hyderabad telangana bengaluru bangalore karnataka mumbai maharashtra delhi ncr gurugram gurgaon noida chennai tamil nadu kolkata bengal pune ahmedabad gujarat kerala kochi jaipur rajasthan lucknow pradesh uttar andhra vizag visakhapatnam bihar patna odisha bhubaneswar punjab chandigarh indore bhopal madhya goa assam guwahati secunderabad'.split(' '));
+// Words too broad to make two businesses alike on their own
+const GENERIC = new Set('home software app company business service industry selling sell product online platform private limited based people help'.split(' '));
 const stem = w => SYN[w] || (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? (SYN[w.slice(0, -1)] || w.slice(0, -1)) : w);
 function tokens(text) {
   return String(text || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/[\s-]+/)
@@ -40,8 +44,10 @@ function docText(c) {
 function load() {
   const read = f => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')).companies || []; } catch { return []; } };
   const curated = read('companies.json').map(c => ({ ...c, curated: true }));
-  const seen = new Set(curated.map(c => c.name.toLowerCase().split(' (')[0]));
-  const imported = read('companies-wikidata.json').filter(c => !seen.has(c.name.toLowerCase()));
+  // The same company in both files: keep the cited story ("Zoho (started as AdventNet)" = "Zoho Corporation")
+  const first = n => n.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ')[0];
+  const seen = new Set(curated.map(c => first(c.name)));
+  const imported = read('companies-wikidata.json').filter(c => !seen.has(first(c.name)));
   const companies = [...curated, ...imported];
   const docs = companies.map(c => tokens(docText(c)));
   const df = new Map();
@@ -82,7 +88,7 @@ function find({ text, track, sector } = {}, { limit = 5, failures = 2 } = {}) {
     if (sector && c.sector && tokens(c.sector).some(t => tokens(sector).includes(t))) score += 0.08;
     if (c.curated) score += 0.02; // a cited story is worth more than a one-line import
     return { c, score, shared };
-  }).filter(x => x.shared.length && x.score > 0.06).sort((a, b) => b.score - a.score);
+  }).filter(x => x.shared.some(t => !PLACES.has(t) && !GENERIC.has(t)) && x.score > 0.06).sort((a, b) => b.score - a.score);
   const out = x => ({
     id: x.c.id, name: x.c.name, sector: x.c.sector, city: x.c.city, founded: x.c.founded, outcome: x.c.outcome || 'unknown',
     summary: x.c.summary || x.c.description, started: x.c.started || null, firstCustomers: x.c.firstCustomers || null,
