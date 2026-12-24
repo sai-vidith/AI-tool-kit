@@ -98,6 +98,7 @@ app.use('/api/workspaces', require('./routes/workspaces'));
 app.use('/api/journey', require('./routes/journey').router);
 app.use('/api/chat-links', require('./routes/bots').links);
 app.use('/api/founder-tools', require('./routes/founderTools'));
+app.use('/api/account', require('./routes/account'));
 app.use('/files', require('./routes/journey').files);   // signed 24-hour download links for the chat bot
 app.use('/api/deployments', require('./routes/deployments'));
 app.use('/runner-api', require('./routes/runner'));

@@ -78,3 +78,13 @@ Most early founders can't or don't want to pay a CA for every filing. Founder to
   calculator (compound, monthly rests, 3x the RBI bank rate), and the ODR/TReDS steps.
 - Help near me: CSC, DIC, MSME Champions, Startup India, incubators, TReDS, plus a one-page brief PDF
   (`documents.brief`) so one visit or one paid hour goes further.
+
+## Your data and backups
+
+- `GET /api/account/export`: everything held about the signed-in user (every collection with a
+  `userId` or `createdBy` field, found automatically), with passwords, tokens and keys removed.
+- `DELETE /api/account` with the password and `confirm: "DELETE"`: erases the account and all of
+  that data, and unlinks chats. The Account page in the app does both (DPDP Act, 2023).
+- `scripts/backup.js`: all collections to a gzipped JSON-lines file on the machine that runs it.
+  Atlas free clusters have no backups, so run it on your own computer on a schedule. Never put the
+  file in the repository or a public CI artifact: it holds user data.

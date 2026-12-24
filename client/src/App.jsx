@@ -9,7 +9,8 @@ import Metrics from './pages/Metrics';
 import Ideas from './pages/Ideas';
 import Workspace from './pages/Workspace';
 import ChatSettings from './pages/ChatSettings';
-import { LogoMark, IdeaIcon, WebsiteIcon, MetricsIcon, LogoutIcon, ChatIcon } from './components/Icons';
+import Account from './pages/Account';
+import { LogoMark, IdeaIcon, WebsiteIcon, MetricsIcon, LogoutIcon, ChatIcon, UserIcon } from './components/Icons';
 
 export function Brand() {
   return (
@@ -31,6 +32,7 @@ function Sidebar() {
         <NavLink to="/app/sites" className={({ isActive }) => (isActive || /^#\/app\/(sites\/|new)/.test(window.location.hash) ? 'active' : '')}><WebsiteIcon /> Websites</NavLink>
         <NavLink to="/app/chat"><ChatIcon /> Chat</NavLink>
         <NavLink to="/app/metrics"><MetricsIcon /> Metrics</NavLink>
+        <NavLink to="/app/account"><UserIcon /> Account</NavLink>
       </nav>
       <div className="side-foot">
         {user && <div className="side-user"><span className="avatar">{(user.name || '?').slice(0, 1).toUpperCase()}</span><span>{user.name}</span></div>}
@@ -58,6 +60,7 @@ export default function App() {
         <Route path="/app/new" element={<Private><NewSite /></Private>} />
         <Route path="/app/sites/:id" element={<Private><SiteView /></Private>} />
         <Route path="/app/chat" element={<Private><ChatSettings /></Private>} />
+        <Route path="/app/account" element={<Private><Account /></Private>} />
         <Route path="/app/metrics" element={<Private><Metrics /></Private>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

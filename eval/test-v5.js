@@ -342,6 +342,29 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
   for (let i = 0; i < 32 && !limitedHit; i++) { t = await tg(`hi ${i}`, { chatId: 8000000 + RUN }); limitedHit = /Too many messages/.test(textOf(t.out)); }
   check('per-chat rate limit', limitedHit);
 
+  // 12. Your data: export and erase (DPDP)
+  {
+    const mine = token;
+    const email = `erase-${RUN}@test.local`;
+    const reg = await call('/api/auth/register', { method: 'POST', headers: { noauth: true }, body: { name: 'Erase Me', email, password: 'erase-pass-1' } });
+    token = reg.data.token;
+    await call('/api/ideas', { method: 'POST', body: { text: 'A mobile bicycle repair van for apartment complexes in Kukatpally' } });
+    r = await call('/api/account/export', { raw: true });
+    const ex = JSON.parse(r.buf.toString());
+    check('export has my ideas and no password', ex.data?.Idea?.length === 1 && !('password' in (ex.user || {})) && !/erase-pass-1/.test(r.buf.toString()));
+    r = await call('/api/account', { method: 'DELETE', body: { password: 'wrong', confirm: 'DELETE' } });
+    check('delete needs the password', r.status === 403);
+    r = await call('/api/account', { method: 'DELETE', body: { password: 'erase-pass-1', confirm: 'nope' } });
+    check('delete needs DELETE typed', r.status === 400);
+    r = await call('/api/account', { method: 'DELETE', body: { password: 'erase-pass-1', confirm: 'DELETE' } });
+    check('account and data erased', r.data?.deleted && r.data.removed?.Idea === 1);
+    r = await call('/api/auth/login', { method: 'POST', headers: { noauth: true }, body: { email, password: 'erase-pass-1' } });
+    check('erased account can no longer log in', r.status >= 400);
+    token = mine;
+    r = await call('/api/ideas');
+    check('other accounts are untouched', Array.isArray(r.data?.ideas || r.data) && (r.data.ideas || r.data).length >= 3);
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   fake.close();
   process.exit(failed ? 1 : 0);
