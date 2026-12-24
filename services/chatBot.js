@@ -7,6 +7,7 @@ const journeyService = require('./journeyService');
 const documents = require('./documents');
 const ideaService = require('./ideaService');
 const { generateJSON } = require('./llm');
+const similar = require('./similarStartups');
 
 /**
  * The founder's workspace in a chat (Telegram or WhatsApp): no laptop, no files to carry.
@@ -49,6 +50,7 @@ const HELP = `Here is what you can send:
 • posters: where to get your posters
 • enquiries: the latest customer enquiries
 • stages: where you are in the journey
+• similar: startups like yours, and what they did
 • go / pivot / stop: decide at a checkpoint
 • ideas: list your ideas, then "use 2" to switch
 • idea <text>: start a new idea
@@ -82,7 +84,7 @@ async function answerQuestion(idea, journey, question) {
   return `I couldn't reach the AI just now. Your next step is: ${journeyService.nextStep(journey).text}\nSend "help" for everything I can do.`;
 }
 
-async function handle({ channel, from, name, text }) {
+async function handleOnce({ channel, from, name, text }) {
   const msg = String(text || '').trim();
   if (!msg) return [];
   if (limited(`${channel}:${from}`)) return [{ text: 'Too many messages. Wait a minute and try again.' }];
@@ -192,6 +194,13 @@ async function handle({ channel, from, name, text }) {
     const v = journeyService.view(journey);
     return [{ text: `${name_} · ${v.trackLabel}\n` + v.stages.map(s => `${s.status === 'done' ? '✓' : s.status === 'active' ? '▶' : s.status === 'skipped' ? '–' : '○'} ${s.label} (${s.done}/${s.total})`).join('\n') }];
   }
+  if (['similar', 'like', 'examples', 'startups'].includes(word)) {
+    const r = similar.forIdea(idea, journey);
+    if (!r.matches.length && !r.failures.length) return [{ text: 'No close matches in our cited stories yet. The library grows as people add stories.' }];
+    const fmt = m => `• ${m.name} (${[m.sector, m.city, m.founded].filter(Boolean).join(', ')})${m.started ? `\n  Started: ${m.started}` : m.summary ? `\n  ${m.summary}` : ''}${m.lessons[0] ? `\n  Lesson: ${m.lessons[0]}` : ''}\n  ${m.sources[0] || ''}`;
+    return [{ text: [r.matches.length && `Startups like yours:\n${r.matches.slice(0, 3).map(fmt).join('\n')}`,
+      r.failures.length && `Ones that failed, to learn from:\n${r.failures.map(fmt).join('\n')}`].filter(Boolean).join('\n\n').slice(0, 3900) }];
+  }
   if (['go', 'pivot', 'stop'].includes(word)) {
     if (next.kind !== 'checkpoint') return [{ text: `Finish this stage first. ${stepText(next, name_)}` }];
     journeyService.decide(journey, next.stage, word, msg.slice(word.length).trim());
@@ -201,6 +210,11 @@ async function handle({ channel, from, name, text }) {
   }
 
   return [{ text: await answerQuestion(idea, journey, msg) }];
+}
+
+// A journey changed by the web app at the same moment raises a VersionError: read again and retry once
+async function handle(m) {
+  try { return await handleOnce(m); } catch (e) { if (e.name === 'VersionError') return handleOnce({ ...m, retry: true }); throw e; }
 }
 
 module.exports = { handle, newCode, HELP, baseUrl };

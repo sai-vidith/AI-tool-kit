@@ -33,5 +33,29 @@ Telegram (webhook or long polling) and WhatsApp Cloud API share one handler. See
 
 ## Tests
 
-`eval/test-v5.js`: 54 end-to-end checks against a real server and MongoDB, with a mock LLM and a
+`eval/test-v5.js`: 71 end-to-end checks against a real server and MongoDB, with a mock LLM and a
 fake Telegram/WhatsApp API. `eval/test-v4.js` (38) and `npm run test:rules` (24) still pass.
+
+## Startups like yours (services/similarStartups.js)
+
+Retrieval over a cited library, not prediction. `data/companies.json` holds hand-written summaries
+(how they started, first customers, lessons, outcome) where every entry links its sources;
+`scripts/import-wikidata.js` adds Indian companies from Wikidata (CC0) for breadth. Ranking is
+TF-IDF with cosine similarity, a small synonym table (UAV → drone, kirana → grocery) and boosts for
+the same track and sector. Each match says which words it shares. Failures come back in their own
+list. Data we do not use: Crunchbase (no redistribution) and non-commercial datasets.
+
+## Founder tools (services/founderTools.js, routes/founderTools.js)
+
+- Costs: a template per track; official fees pre-filled with their source (patent ₹1,600 and
+  examination ₹4,000 for startups, trademark ₹4,500 per class, DGCA Form D-1 ₹100, Udyam free).
+  The AI fills only blank amounts and marks them as estimates. Runway = (cash − one-time) ÷ monthly.
+- Co-founders: weighted scores (time, role, risk, capital, expertise, network, idea) → a suggested
+  split, plus vesting advice and a founders' agreement checklist.
+- Running the company: compliance calendar for private limited companies, LLPs and
+  proprietorships, plus GST, TDS, advance tax, EPF (20+ staff) and ESI (10+ staff), each with its law.
+- Mergers: fast-track (s.233), regular (s.230-232), share purchase and asset transfer, and a
+  readiness checklist.
+- Latest updates (services/lawWatch.js): official pages are fetched once a day (LAW_WATCH=1),
+  their visible text hashed (dates and counters stripped), and changes recorded. Journey links to a
+  changed page show "Updated <date>". Nothing is rewritten automatically; a person reviews it.

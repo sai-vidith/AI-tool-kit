@@ -33,11 +33,13 @@ async function until(fn, ms = 60000, every = 500) {
 
 // ---- fake Telegram + WhatsApp Graph API: records what the bot sends ----
 const sent = [];
+let lawFee = '1600';
 const fake = http.createServer((req, res) => {
   const chunks = [];
   req.on('data', c => chunks.push(c));
   req.on('end', () => {
     const raw = Buffer.concat(chunks);
+    if (req.url.startsWith('/law/')) { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(`<html><body><h1>Fees</h1><p>Filing fee ${lawFee}</p><p>Visitors: ${Math.floor(Math.random() * 100000)}</p></body></html>`); }
     let json = null; try { json = JSON.parse(raw.toString()); } catch {}
     sent.push({ url: req.url, json, raw: raw.toString('latin1') });
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -146,6 +148,52 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
   r = await call('/api/journey');
   check('next step for every idea', r.data?.journeys?.length === 3 && r.data.journeys.every(j => j.next?.text));
 
+  // 6b. Startups like yours
+  r = await call(`/api/journey/${drone}/similar`);
+  check('similar startups: drone idea finds Garuda Aerospace first, with sources and reasons',
+    r.data?.matches?.[0]?.name === 'Garuda Aerospace' && r.data.matches[0].sources.length > 0 && r.data.matches[0].why.includes('drone'), r.data?.matches?.map(m => m.name).join(', '));
+  r = await call(`/api/journey/${bakery}/similar`);
+  check('similar startups returns a shape even for thin matches', Array.isArray(r.data?.matches) && Array.isArray(r.data?.failures));
+
+  // 6c. Founder tools
+  r = await call(`/api/journey/${drone}/tasks/ideation.exists/draft`, { method: 'POST' });
+  check('"already exists?" check drafts from the similar-startups library', r.data?.task?.status === 'done' && !!r.data.task.output);
+  r = await call(`/api/journey/${drone}/costs`);
+  const tmpl = r.data?.items || [];
+  check('cost template for hardware with official fees pre-filled', tmpl.some(x => /provisional patent/i.test(x.label) && x.amount === 1600 && x.by === 'official') && tmpl.some(x => x.amount === null));
+  tmpl.forEach((x, i) => { if (x.amount === null && i < 3) x.amount = 50000; });
+  r = await call(`/api/journey/${drone}/costs`, { method: 'PUT', body: { items: tmpl, cash: 500000 } });
+  check('costs saved and summed', r.data?.summary?.oneTime > 50000 && r.data.summary.cash === 500000, JSON.stringify(r.data?.summary));
+  const before = r.data.summary.missing;
+  r = await call(`/api/journey/${drone}/costs/estimate`, { method: 'POST' });
+  check('AI fills only blank amounts, marked as AI estimates', r.data?.estimated > 0 && r.data.summary.missing < before && r.data.items.filter(x => x.by === 'ai').every(x => /AI estimate/.test(x.note)) && r.data.items.some(x => x.by === 'official'), `${before} -> ${r.data?.summary?.missing}`);
+  check('runway computed', Number.isInteger(r.data?.summary?.runwayMonths));
+  r = await call(`/api/journey/${drone}/founders`, { method: 'PUT', body: { founders: [
+    { name: 'Asha', scores: { time: 5, role: 5, risk: 5, capital: 2, expertise: 5, network: 2, idea: 5 } },
+    { name: 'Ravi', scores: { time: 2, role: 3, risk: 1, capital: 5, expertise: 3, network: 4, idea: 0 } }] } });
+  const sp = r.data?.split?.result || [];
+  check('co-founder split adds to 100 and favours the full-time founder', sp.length === 2 && Math.abs(sp[0].percent + sp[1].percent - 100) < 0.01 && sp[0].percent > sp[1].percent, sp.map(x => `${x.name} ${x.percent}%`).join(', '));
+  check('split comes with vesting advice and an agreement checklist', r.data.split.notes.some(n => /vesting/i.test(n)) && r.data.split.agreement.length >= 5);
+  r = await call(`/api/journey/${drone}/founders`, { method: 'PUT', body: { founders: [{ name: 'Solo' }] } });
+  check('split needs two founders', r.status === 400);
+  r = await call('/api/founder-tools/compliance?entity=pvt&gst=1&staff=25');
+  check('compliance calendar: company filings, GST and PF/ESI for 25 staff, each with its law', r.data?.items?.some(x => /AOC-4/.test(x.what)) && r.data.items.some(x => /GSTR-3B/.test(x.what)) && r.data.items.some(x => /EPF/.test(x.what)) && r.data.items.every(x => x.law));
+  r = await call('/api/founder-tools/compliance?entity=llp&gst=0&staff=0');
+  check('LLP calendar without GST or staff', r.data?.items?.some(x => /Form 11/.test(x.what)) && !r.data.items.some(x => /GSTR|EPF/.test(x.what)));
+  r = await call('/api/founder-tools/mergers');
+  check('mergers guide includes the fast-track route', r.data?.routes?.some(x => /233/.test(x.name)));
+  // Law watch against a fake official page
+  await call('/api/founder-tools/updates/check', { method: 'POST' });
+  let up = await until(async () => { const u = (await call('/api/founder-tools/updates')).data; return u?.sources?.length && u.sources[0].lastChecked && u; }, 15000);
+  check('law watch checks the official pages', up?.sources?.[0]?.lastStatus === 200 && !up.sources[0].lastChanged, JSON.stringify(up?.sources?.[0]?.lastStatus));
+  await call('/api/founder-tools/updates/check', { method: 'POST' }); await sleep(1500);
+  up = (await call('/api/founder-tools/updates')).data;
+  check('a page that only changes its visitor counter is not a change', !up.sources[0].lastChanged);
+  lawFee = '2000';
+  await call('/api/founder-tools/updates/check', { method: 'POST' }); await sleep(1500);
+  up = (await call('/api/founder-tools/updates')).data;
+  check('a real change on the page is flagged', !!up.sources[0].lastChanged && up.sources[0].changes === 1);
+
   // 7. Documents
   let f = await call(`/api/journey/${drone}/documents/deck`, { raw: true });
   check('pitch deck is a real .pptx', f.status === 200 && f.buf.slice(0, 2).toString() === 'PK' && f.buf.length > 20000 && /\.pptx"/.test(f.headers.get('content-disposition')), `${f.buf.length} bytes`);
@@ -199,6 +247,8 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
   check('go before the checkpoint is refused', /Finish this stage first/.test(textOf(t.out)));
   t = await tg('How do I protect my drone design?');
   check('free question answered from the idea (LLM)', /Mock mentor answer/.test(textOf(t.out)));
+  t = await tg('similar');
+  check('similar startups over Telegram', /Garuda Aerospace/.test(textOf(t.out)));
   t = await tg('site');
   check('site without a website explains', /No website yet/.test(textOf(t.out)));
   t = await tg('hello group', { chatId: -100200, type: 'group' });

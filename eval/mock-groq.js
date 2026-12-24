@@ -38,7 +38,9 @@ http.createServer((req, res) => {
     const r = rnd();
     setTimeout(() => {
       if (r < 0.08) { res.writeHead(500, { 'content-type': 'application/json' }); return res.end('{"error":"mock 500"}'); }
-      let content = prompt.includes('Return {"items"') ? JSON.stringify({ items: ['Mock item one for this idea', 'Mock item two', 'Mock item three'] })
+      const ids = [...prompt.matchAll(/^(c\d+): /gm)].map(m => m[1]);
+      let content = prompt.includes('Return {"estimates"') ? JSON.stringify({ estimates: ids.map((id, i) => ({ id, amount: i === 0 ? null : 10000 + i * 1000, note: 'mock estimate' })) })
+        : prompt.includes('Return {"items"') ? JSON.stringify({ items: ['Mock item one for this idea', 'Mock item two', 'Mock item three'] })
         : prompt.includes('Return {"tasks"') ? JSON.stringify({ tasks: [{ stage: 'research', title: 'Visit 3 nearby offices at lunch time', why: 'Mock tailored task' }, { stage: 'nowhere', title: 'Ignored' }] })
         : prompt.includes('Return {"answer"') ? JSON.stringify({ answer: 'Mock mentor answer: start with the provisional patent and check the official IP India page.' })
         : prompt.includes('marketing plan') ? JSON.stringify(marketingJSON()) : JSON.stringify(websiteJSON(prompt));

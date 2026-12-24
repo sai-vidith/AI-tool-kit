@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, download } from '../api';
+import SimilarStartups from './SimilarStartups';
 
 // The journey of one idea: seven stages from ideation to growing into an MSME.
 // The next step is always at the top; each stage ends with a checkpoint (go on, change course, stop).
@@ -26,7 +27,7 @@ export function NextStep({ next, onDraft, onDone, busy }) {
   );
 }
 
-export default function Journey({ ideaId }) {
+export default function Journey({ ideaId, onTool }) {
   const [j, setJ] = useState(null);
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState('');
@@ -104,7 +105,8 @@ export default function Journey({ ideaId }) {
               <div className="task-body">
                 <div className="task-title">{t.title} {t.who === 'agent' && <span className="badge info">Agent</span>} {t.custom && <span className="badge">For this idea</span>}</div>
                 {t.why && <div className="dim task-why">{t.why}</div>}
-                {t.links?.length > 0 && <div className="links">{t.links.map(l => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label}</a>)}</div>}
+                {t.links?.length > 0 && <div className="links">{t.links.map(l => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label}{l.updatedAt && <span className="badge warn" title="This official page changed recently: check it">Updated {new Date(l.updatedAt).toLocaleDateString()}</span>}</a>)}</div>}
+                {t.tool && onTool && <button className="btn btn-ghost btn-sm" style={{ marginTop: 6 }} onClick={() => onTool(t.tool)}>Open Founder tools</button>}
                 {t.output && <pre className="task-out">{t.output}{t.outputSource === 'llm' ? '\n\nAI draft: check it before you rely on it.' : ''}</pre>}
                 {t.gen && stage.status !== 'locked' && <button className="btn btn-ghost btn-sm" style={{ marginTop: 6 }} disabled={!!busy} onClick={() => draft(t.key)}>{busy === t.key ? 'Drafting…' : t.output ? 'Draft again' : 'Let the agent draft it'}</button>}
               </div>
@@ -124,6 +126,8 @@ export default function Journey({ ideaId }) {
           </div>
         )}
       </div>
+
+      {['ideation', 'research'].includes(stage.key) && <SimilarStartups ideaId={ideaId} track={j.track} />}
 
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Evidence log</h3>

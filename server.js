@@ -65,7 +65,8 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-busine
 .then(async () => {
   console.log('✅ MongoDB connected successfully');
   require('./services/ideaService').start(); // background idea analysis (picks up queued ideas after a restart)
-  require('./routes/bots').startPolling();    // Telegram long polling when TELEGRAM_POLLING=1
+  require('./routes/bots').startPolling();
+  require('./services/lawWatch').start();      // daily check of official pages when LAW_WATCH=1    // Telegram long polling when TELEGRAM_POLLING=1
 
   // Initialize stock images
   const stockImageService = require('./services/stockImageService');
@@ -95,6 +96,7 @@ app.use('/api/site-api', require('./routes/siteApi'));
 app.use('/api/workspaces', require('./routes/workspaces'));
 app.use('/api/journey', require('./routes/journey').router);
 app.use('/api/chat-links', require('./routes/bots').links);
+app.use('/api/founder-tools', require('./routes/founderTools'));
 app.use('/files', require('./routes/journey').files);   // signed 24-hour download links for the chat bot
 app.use('/api/deployments', require('./routes/deployments'));
 app.use('/runner-api', require('./routes/runner'));

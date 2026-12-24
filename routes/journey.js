@@ -5,6 +5,10 @@ const Website = require('../models/Website');
 const WebsiteContext = require('../models/WebsiteContext');
 const journeyService = require('../services/journeyService');
 const documents = require('../services/documents');
+const similar = require('../services/similarStartups');
+const founderTools = require('../services/founderTools');
+const lawWatch = require('../services/lawWatch');
+const { generateJSON } = require('../services/llm');
 const { moduleStates } = require('./workspaces');
 
 // The journey of each idea (stages, tasks, checkpoints, evidence) and the documents built from it.
@@ -23,12 +27,19 @@ async function load(userId, ideaId) {
   }
   return { idea, journey };
 }
+// If another request changed the journey between our read and our save (Mongoose VersionError),
+// read it again and apply the change once more.
 const wrap = fn => async (req, res) => {
-  try {
-    const { idea, journey } = await load(req.user.id, req.params.ideaId);
-    if (!idea) return res.status(404).json({ message: 'Idea not found' });
-    await fn(req, res, idea, journey);
-  } catch (e) { res.status(e.status || 500).json({ message: e.message }); }
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const { idea, journey } = await load(req.user.id, req.params.ideaId);
+      if (!idea) return res.status(404).json({ message: 'Idea not found' });
+      return await fn(req, res, idea, journey);
+    } catch (e) {
+      if (e.name === 'VersionError' && attempt < 3 && !res.headersSent) continue;
+      return res.status(e.status || 500).json({ message: e.status ? e.message : 'Something went wrong. Try again.' });
+    }
+  }
 };
 
 // Next step for every idea of this user: the home screen and the chat bot use this
@@ -47,7 +58,11 @@ router.get('/:ideaId', auth, wrap(async (req, res, idea, journey) => {
   if (journey.tailored === 'none' && idea.status !== 'queued' && idea.status !== 'analyzing') {
     journeyService.tailor(idea, journey).catch(e => console.warn('[journey] tailor:', e.message)); // in the background
   }
-  res.json({ journey: journeyService.view(journey) });
+  // Mark steps whose official page changed recently, so nobody relies on an old fee or rule unknowingly
+  const v = journeyService.view(journey);
+  const changed = await lawWatch.changedMap().catch(() => new Map());
+  if (changed.size) for (const s of v.stages) for (const t of s.tasks) for (const l of t.links || []) if (changed.get(l.url)) l.updatedAt = changed.get(l.url);
+  res.json({ journey: v });
 }));
 
 // Change the track (hardware, software, local, msme) or where you start
@@ -100,6 +115,67 @@ router.post('/:ideaId/stages/:stage/decision', auth, wrap(async (req, res, idea,
 router.post('/:ideaId/reopen', auth, wrap(async (req, res, idea, journey) => {
   journeyService.reopen(journey); await journey.save();
   res.json({ journey: journeyService.view(journey) });
+}));
+
+// Startups like yours: closest cited companies, plus failures to learn from
+router.get('/:ideaId/similar', auth, wrap(async (req, res, idea, journey) => {
+  res.json(similar.forIdea(idea, journey));
+}));
+
+// ---- Costs: one-time and monthly items, with runway ----
+const costView = j => {
+  const items = j.costs?.items?.length ? j.costs.items.map(x => x.toObject ? x.toObject() : x) : founderTools.costTemplate(j.track).map(x => ({ ...x, by: x.known ? 'official' : undefined }));
+  return { items, cash: j.costs?.cash || 0, summary: founderTools.costSummary(items, j.costs?.cash || 0), updatedAt: j.costs?.updatedAt || null };
+};
+router.get('/:ideaId/costs', auth, wrap(async (req, res, idea, journey) => res.json(costView(journey))));
+router.put('/:ideaId/costs', auth, wrap(async (req, res, idea, journey) => {
+  const items = (Array.isArray(req.body?.items) ? req.body.items : []).slice(0, 60).map((x, i) => ({
+    id: String(x.id || `u${i}`).slice(0, 20), label: String(x.label || '').slice(0, 160), kind: x.kind === 'monthly' ? 'monthly' : 'one-time',
+    amount: x.amount === null || x.amount === '' || x.amount === undefined ? null : Math.max(0, Math.min(1e11, Number(x.amount) || 0)),
+    note: String(x.note || '').slice(0, 300), source: x.source ? String(x.source).slice(0, 300) : null,
+    by: ['official', 'you', 'ai'].includes(x.by) ? x.by : 'you'
+  })).filter(x => x.label);
+  journey.costs = { items, cash: Math.max(0, Number(req.body?.cash) || 0), updatedAt: new Date() };
+  journey.version += 1;
+  await journey.save();
+  res.json(costView(journey));
+}));
+// The AI fills only the blank amounts, as ranges' midpoints, marked "ai" so the founder replaces them with quotes
+router.post('/:ideaId/costs/estimate', auth, wrap(async (req, res, idea, journey) => {
+  const view = costView(journey);
+  const blanks = view.items.filter(x => x.amount === null || x.amount === undefined);
+  if (!blanks.length) return res.json({ ...view, estimated: 0 });
+  const r = await generateJSON({
+    task: 'cost-estimate', temperature: 0.3, maxTokens: 900, requiredKeys: ['estimates'],
+    system: 'You estimate start-up costs in India in rupees for a first-time founder. Give a realistic midpoint for a small, lean start in the city given. If you cannot estimate an item sensibly, return null for it. Return JSON only.',
+    prompt: `${journeyService.ideaBrief(idea, journey)}\n\nItems to estimate (id: label, one-time or monthly):\n${blanks.map(b => `${b.id}: ${b.label} (${b.kind})`).join('\n')}\n\nReturn {"estimates":[{"id":"","amount":number|null,"note":"what this assumes, under 15 words"}]}`
+  });
+  let n = 0;
+  if (r.ok && Array.isArray(r.data.estimates)) {
+    for (const e of r.data.estimates) {
+      const it = view.items.find(x => x.id === e.id && (x.amount === null || x.amount === undefined));
+      if (it && Number.isFinite(Number(e.amount)) && e.amount !== null && Number(e.amount) >= 0) {
+        it.amount = Math.round(Number(e.amount)); it.by = 'ai'; it.note = `AI estimate: ${String(e.note || '').slice(0, 120)}. Replace with a real quote.`; n++;
+      }
+    }
+  }
+  journey.costs = { items: view.items, cash: view.cash, updatedAt: new Date() };
+  journey.version += 1;
+  await journey.save();
+  res.json({ ...costView(journey), estimated: n, aiAvailable: r.ok });
+}));
+
+// ---- Co-founders: suggested split with reasons ----
+router.get('/:ideaId/founders', auth, wrap(async (req, res, idea, journey) => {
+  const founders = (journey.founders || []).map(f => ({ name: f.name, scores: f.scores }));
+  res.json({ factors: founderTools.FACTORS, founders, split: founders.length >= 2 ? founderTools.split(founders) : null });
+}));
+router.put('/:ideaId/founders', auth, wrap(async (req, res, idea, journey) => {
+  const split = founderTools.split(Array.isArray(req.body?.founders) ? req.body.founders : []);
+  journey.founders = (req.body.founders || []).slice(0, 6).map((f, i) => ({ name: split.result[i].name, scores: Object.fromEntries(founderTools.FACTORS.map(x => [x.key, Number(f.scores?.[x.key] ?? f[x.key]) || 0])) }));
+  journey.version += 1;
+  await journey.save();
+  res.json({ factors: founderTools.FACTORS, founders: journey.founders, split });
 }));
 
 // Documents: download now, or get a signed link to share (valid 24 hours)

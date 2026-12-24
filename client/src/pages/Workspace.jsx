@@ -8,6 +8,7 @@ import Deploy from '../components/Deploy';
 import Assistant from '../components/Assistant';
 import ApiPanel from '../components/ApiPanel';
 import Journey from '../components/Journey';
+import FounderTools from '../components/FounderTools';
 import { ExternalIcon } from '../components/Icons';
 
 // v4 workspace: one tab per business idea across the top, and inside it one tab per module.
@@ -20,6 +21,7 @@ const saveOpen = l => localStorage.setItem(OPEN_KEY, JSON.stringify(l.slice(-8))
 const MODULE_TABS = [
   ['overview', 'Overview'],
   ['journey', 'Journey'],
+  ['tools', 'Founder tools'],
   ['website', 'Website', 'website'],
   ['marketing', 'Marketing', 'marketing'],
   ['campaigns', 'Campaigns'],
@@ -69,6 +71,7 @@ export default function Workspace() {
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
   const [picked, setPicked] = useState(false);
+  const [toolSec, setToolSec] = useState('costs');
 
   // Keep this idea in the open tabs
   useEffect(() => { const l = openList().filter(x => x !== id); saveOpen([...l, id]); setTab('overview'); setPicked(false); setSite(null); setDetails(null); setWs(null); }, [id]);
@@ -154,14 +157,15 @@ export default function Workspace() {
       {error && <div className="error">{error}</div>}
 
       <div className="tabs" style={{ marginBottom: 16, flexWrap: 'wrap' }}>
-        {MODULE_TABS.filter(([k]) => k === 'overview' || (k === 'journey' && ws && !['queued', 'analyzing'].includes(ws.status) && ws.status !== 'failed') || wid).map(([k, l, mod]) => (
+        {MODULE_TABS.filter(([k]) => k === 'overview' || (['journey', 'tools'].includes(k) && ws && !['queued', 'analyzing'].includes(ws.status) && ws.status !== 'failed') || wid).map(([k, l, mod]) => (
           <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
             {mod && m[mod] && <Dot state={m[mod].state} />} {l}
           </button>
         ))}
       </div>
 
-      {tab === 'journey' && <Journey ideaId={id} />}
+      {tab === 'journey' && <Journey ideaId={id} onTool={k => { setToolSec(k); setTab('tools'); }} />}
+      {tab === 'tools' && <FounderTools ideaId={id} section={toolSec} onSection={setToolSec} />}
       {tab === 'overview' && <IdeaView ideaId={id} embedded onBuilt={() => setTick(x => x + 1)} />}
 
       {tab === 'website' && (

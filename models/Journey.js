@@ -10,6 +10,7 @@ const taskSchema = new mongoose.Schema({
   why: String,
   who: { type: String, enum: ['you', 'agent'], default: 'you' },
   gen: String,                                       // for agent tasks: which generator drafts it
+  tool: String,                                      // opens this founder tool (costs, founders, company)
   module: String,                                    // done automatically when this workspace module is done
   links: [{ label: String, url: String }],          // official sources (IP India, DGCA, MSME...)
   status: { type: String, enum: ['todo', 'done', 'skipped'], default: 'todo' },
@@ -41,6 +42,14 @@ const journeySchema = new mongoose.Schema({
     at: { type: Date, default: Date.now }
   }],
   tailored: { type: String, enum: ['none', 'llm', 'rules'], default: 'none' },
+  // Founder tools: cost estimate and co-founder split (shapes in services/founderTools.js)
+  costs: {
+    items: [{ id: String, label: String, kind: { type: String, enum: ['one-time', 'monthly'] }, amount: Number, note: String, source: String,
+      by: { type: String, enum: ['official', 'you', 'ai'] } }],
+    cash: Number,
+    updatedAt: Date
+  },
+  founders: [{ name: String, scores: mongoose.Schema.Types.Mixed }],
   version: { type: Number, default: 1 }
 }, { timestamps: true });
 

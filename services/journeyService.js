@@ -53,13 +53,15 @@ const COMMON = {
   ideation: [
     T('ideation.problem', 'Write the problem in one sentence: who has it and what it costs them today', 'Everything later is checked against this sentence.'),
     A('ideation.angles', 'Draft 10 different angles on the idea', 'The first version of an idea is rarely the best one.', 'angles'),
-    A('ideation.alternatives', 'List what people use today instead', 'Your real competitor is often a habit, a notebook or WhatsApp.', 'alternatives')
+    A('ideation.alternatives', 'List what people use today instead', 'Your real competitor is often a habit, a notebook or WhatsApp.', 'alternatives'),
+    A('ideation.exists', 'Check whether it already exists, and what happened to those who tried', 'If others did it, learn from them; if they failed, know why before you start.', 'exists')
   ],
   research: [
     A('research.assumptions', 'Rank your riskiest assumptions', 'Test the one that kills the idea first, not the easiest one.', 'assumptions'),
     A('research.script', 'Write an interview script for possible customers', 'Ask about their past behaviour, not whether they like your idea.', 'interviewScript'),
     T('research.interviews', 'Talk to 10 possible customers and log what you learn', 'Ten honest conversations beat any report. Add each one to the evidence log.'),
-    A('research.market', 'Size the market from the bottom up', 'Customers you can reach × what they would pay × how often.', 'marketSize')
+    A('research.market', 'Size the market from the bottom up', 'Customers you can reach × what they would pay × how often.', 'marketSize'),
+    T('research.costs', 'Estimate what it costs to start and how long your money lasts', 'Use Founder tools → Costs. Fill the blanks with real quotes.', { tool: 'costs' })
   ],
   validate: [
     T('validate.page', 'Put up a landing page with one clear offer', 'Visits and enquiries are cheap, honest signals.', { module: 'website' }),
@@ -67,6 +69,7 @@ const COMMON = {
     T('validate.log', 'Record the results in the evidence log and decide', 'The checkpoint at the end of this stage is the most important one.')
   ],
   protect: [
+    T('protect.founders', 'Agree the co-founder split and sign a founders\' agreement', 'Use Founder tools → Co-founders. Settle it before there is money to argue about.', { tool: 'founders' }),
     T('protect.entity', 'Choose and register the business form (proprietorship, LLP or private limited)', 'It decides tax, liability and whether investors can come in.', { links: [LINKS.mca] }),
     T('protect.udyam', 'Get Udyam registration', 'Free, online, and the key to most MSME schemes and loans.', { links: [LINKS.udyam] }),
     T('protect.gst', 'Check whether you need GST registration', 'Needed above the turnover limit, and for most online selling.', { links: [LINKS.gst] }),
@@ -83,6 +86,7 @@ const COMMON = {
     A('grow.schemes', 'Find the schemes and loans you qualify for', 'Many founders never claim support that is theirs.', 'schemes', { links: [LINKS.pmegp, LINKS.cgtmse, LINKS.msmeSchemes] }),
     A('grow.hiring', 'Plan your first 3 hires', 'Hire for the work you do most, not the title.', 'hiring'),
     A('grow.finance', 'Set up a monthly finance view', 'Revenue, costs, cash in the bank and months of runway, every month.', 'finance'),
+    T('grow.compliance', 'Set up your compliance calendar (ROC, GST, TDS, PF and ESI)', 'Use Founder tools → Running the company. Late filings cost fees and block funding.', { tool: 'company' }),
     T('grow.sops', 'Write down how the repeated work is done (SOPs)', 'So the business runs when you are away.'),
     T('grow.api', 'Connect your other apps (API and alerts)', 'Enquiries reach you on Slack, Discord or Telegram.', { module: 'api' })
   ]
@@ -278,6 +282,12 @@ function ideaBrief(idea, journey) {
 }
 
 const GEN = {
+  exists: { ask: 'Using the similar companies listed above (from our cited library) and your own knowledge of types of businesses, say whether this idea already exists, in what forms, and what this founder must do differently. Do not invent company names that are not in the list above; describe types instead.',
+    context: (idea, journey) => {
+      const r = require('./similarStartups').forIdea(idea, journey);
+      return [...r.matches.slice(0, 3), ...r.failures.slice(0, 2)].map(m => `${m.name} (${m.sector}, ${m.outcome}): ${m.started || m.summary || ''} Lesson: ${m.lessons[0] || '-'}`);
+    },
+    rules: ctx => ctx?.length ? [...ctx, 'Open "Startups like yours" below for the full stories and sources.'] : ['No close match in our cited library yet. Search Google, Play Store and IndiaMART for your idea in your city, and note who does it today.'] },
   angles: { ask: 'Give 10 genuinely different angles on this idea (different customer, channel, pricing model or format). One line each.',
     rules: () => ['Sell to businesses instead of consumers (or the reverse)', 'A subscription instead of one-off sales', 'Start online only, then open a physical spot',
       'A premium version for a small group', 'A budget version for many', 'Rent or lease instead of selling', 'Serve one neighbourhood or niche first',
@@ -325,12 +335,13 @@ async function draft(idea, journey, taskKey) {
   if (!task) throw Object.assign(new Error('Task not found'), { status: 404 });
   const g = GEN[task.gen];
   if (!g) throw Object.assign(new Error('This task is yours to do; mark it done when it is.'), { status: 400 });
+  const ctx = g.context ? g.context(idea, journey) : null;
   const r = await generateJSON({
     task: `journey-${task.gen}`, temperature: 0.6, maxTokens: 900, requiredKeys: ['items'],
     system: 'You help founders in India take the next step on an idea. Be specific to this idea. Never invent statistics, prices, laws or company names; if a number is needed, leave a blank for the founder. Return JSON only.',
-    prompt: `${ideaBrief(idea, journey)}\n\nTask: ${task.title}\n${g.ask}\n\nReturn {"items":["..."]}`
+    prompt: `${ideaBrief(idea, journey)}${ctx?.length ? `\n\nSimilar companies from our library:\n${ctx.join('\n')}` : ''}\n\nTask: ${task.title}\n${g.ask}\n\nReturn {"items":["..."]}`
   });
-  const items = r.ok && Array.isArray(r.data.items) ? r.data.items.map(x => String(typeof x === 'string' ? x : Object.values(x).join(' - ')).slice(0, 400)).slice(0, 12) : g.rules();
+  const items = r.ok && Array.isArray(r.data.items) ? r.data.items.map(x => String(typeof x === 'string' ? x : Object.values(x).join(' - ')).slice(0, 400)).slice(0, 12) : g.rules(ctx);
   task.output = items.map(x => `• ${x}`).join('\n');
   task.outputSource = r.ok ? 'llm' : 'rules';
   task.status = 'done'; task.doneAt = new Date();
@@ -346,17 +357,22 @@ async function tailor(idea, journey) {
     system: 'You add idea-specific steps to a founder journey in India. Only add steps that are clearly needed for THIS idea and are not generic. Never invent laws or fees. Return JSON only.',
     prompt: `${ideaBrief(idea, journey)}\n\nStages: ${STAGE_KEYS.join(', ')}.\nReturn {"tasks":[{"stage":"one of the stages","title":"short imperative","why":"one sentence"}]} with at most 8 tasks, at most 2 per stage.`
   });
+  // Written with atomic updates, not journey.save(): the founder may be ticking tasks off while
+  // this call runs, and a whole-document save would clash with (or undo) their changes.
+  const Journey = require('../models/Journey');
+  let tailored = 'rules';
   if (r.ok && Array.isArray(r.data.tasks)) {
     const per = {};
     for (const t of r.data.tasks) {
-      const s = journey.stages.find(x => x.key === t.stage);
-      if (!s || !t.title || (per[t.stage] = (per[t.stage] || 0) + 1) > 2) continue;
-      s.tasks.push({ key: `${t.stage}.x${per[t.stage]}`, title: String(t.title).slice(0, 160), why: String(t.why || '').slice(0, 300), who: 'you', custom: true, links: [] });
+      if (!STAGE_KEYS.includes(t.stage) || !t.title || (per[t.stage] = (per[t.stage] || 0) + 1) > 2) continue;
+      const task = { key: `${t.stage}.x${per[t.stage]}`, title: String(t.title).slice(0, 160), why: String(t.why || '').slice(0, 300), who: 'you', custom: true, links: [], status: 'todo' };
+      await Journey.updateOne({ _id: journey._id, 'stages.key': t.stage, 'stages.tasks.key': { $ne: task.key } },
+        { $push: { 'stages.$.tasks': task } });
     }
-    journey.tailored = 'llm';
-  } else journey.tailored = 'rules';
-  journey.version += 1;
-  return journey.save();
+    tailored = 'llm';
+  }
+  await Journey.updateOne({ _id: journey._id }, { $set: { tailored }, $inc: { version: 1 } });
+  return Journey.findById(journey._id);
 }
 
 function view(journey) {

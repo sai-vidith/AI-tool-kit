@@ -479,3 +479,19 @@ footer.foot .container { display: flex; justify-content: space-between; gap: 16p
   .stepper { grid-template-columns: repeat(2, 1fr); }
   .ev-form, .grid-2 { grid-template-columns: 1fr; }
 }
+.sims { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.sim { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; }
+.sim.fail { border-color: var(--red-soft); background: #fffafa; }
+.sim p { margin-top: 6px; font-size: 14px; color: var(--text); }
+.sim-lessons { margin: 6px 0 0 18px; font-size: 13.5px; color: var(--muted); }
+.sim a { color: var(--blue); margin-left: 4px; }
+.cost-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.cost-table th, .cost-table td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.cost-table th { font-size: 12px; color: var(--dim); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.cost-table .input, .cost-table .select { height: 34px; min-width: 70px; }
+.cost-table a { color: var(--blue); font-size: 12px; }
+.cost-table .badge { margin-left: 6px; }
+.stat-row .card h3 { margin-top: 4px; font-size: 22px; }
+.split-bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; margin-top: 16px; font-size: 13px; font-weight: 700; color: #fff; }
+.split-bar .seg { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; overflow: hidden; }
+.split-bar .s0 { background: var(--brand); } .split-bar .s1 { background: #14213d; } .split-bar .s2 { background: #c98a00; } .split-bar .s3 { background: #1c5cc8; }
