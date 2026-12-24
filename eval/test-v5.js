@@ -273,6 +273,62 @@ async function wa(text, from = `9190${RUN}`, secret = 'wa-secret') {
   f = await call(d.document.link.replace('http://localhost:5055', ''), { raw: true, headers: { noauth: true } });
   check('the WhatsApp document link downloads the deck', f.status === 200 && f.buf.slice(0, 2).toString() === 'PK');
 
+  // 9b. Do it yourself: guides, due dates, filed references, interest, brief, reminders
+  r = await call('/api/founder-tools/diy');
+  check('DIY guide list has labels', r.data?.guides?.length >= 10 && r.data.guides.some(g => g.label === 'diy') && r.data.guides.some(g => g.label === 'pro'));
+  r = await call('/api/founder-tools/diy/udyam');
+  check('Udyam guide lists documents and the official portal', r.data?.documents?.length >= 4 && r.data.portal === 'https://udyamregistration.gov.in/' && /free/i.test(r.data.fee));
+  r = await call('/api/founder-tools/diy/nope');
+  check('unknown guide is 404', r.status === 404);
+  r = await call(`/api/journey/${drone}/filing`, { method: 'PUT', body: { entity: 'pvt', gst: 'monthly', staff: 25, tds: true, remind: true } });
+  check('filing profile saved', r.data?.profile?.entity === 'pvt' && r.data.profile.remind === true);
+  check('due dates follow the profile', r.data.due.some(d => /GSTR-3B/.test(d.what)) && r.data.due.some(d => /EPF/.test(d.what)) && r.data.due.some(d => /TDS/.test(d.what)));
+  const first = r.data.due[0];
+  r = await call(`/api/journey/${drone}/filing/done`, { method: 'POST', body: { key: first.key, ref: 'AA3612240001234' } });
+  check('a filing is marked done with its reference', r.data?.due.find(d => d.key === first.key)?.done && r.data.filed.some(x => x.ref === 'AA3612240001234'));
+  await call(`/api/journey/${drone}/filing/done`, { method: 'POST', body: { key: first.key, ref: 'again' } });
+  r = await call(`/api/journey/${drone}/filing`);
+  check('marking the same filing twice keeps one record', r.data.filed.filter(x => x.key === first.key).length === 1);
+  r = await call(`/api/journey/${drone}/filing/done`, { method: 'POST', body: { key: 'junk' } });
+  check('a bad filing key is refused', r.status === 400);
+  r = await call('/api/founder-tools/late-interest', { method: 'POST', body: { amount: 100000, dueDate: '2026-01-01', paidDate: '2026-07-01', bankRate: 5.5 } });
+  check('late-payment interest: compound monthly at 3x bank rate', r.data?.annualRate === 16.5 && r.data.interest > 8000 && r.data.interest < 8600, JSON.stringify(r.data));
+  r = await call('/api/founder-tools/late-interest', { method: 'POST', body: { amount: 0 } });
+  check('late-payment interest needs inputs', r.status === 400);
+  r = await call('/api/founder-tools/invoice-clause?udyam=UDYAM-TS-02-0001234');
+  check('invoice clause carries the Udyam number and 45 days', /UDYAM-TS-02-0001234/.test(r.data?.text) && /45 days/.test(r.data.text));
+  r = await call('/api/founder-tools/help');
+  check('help near me lists CSC and DIC', r.data?.some(h => /CSC/.test(h.name)) && r.data.some(h => /DIC/.test(h.name)));
+  f = await call(`/api/journey/${drone}/documents/brief`, { raw: true });
+  check('one-page brief downloads as PDF', f.status === 200 && f.buf.slice(0, 4).toString() === '%PDF');
+  t = await tg('ideas');
+  const droneNow = textOf(t.out).split('\n').findIndex(l => /drone|spray/i.test(l)) + 1;
+  t = await tg(`use ${droneNow}`);
+  t = await tg('due');
+  check('chat "due" lists the dates', /Due for/.test(textOf(t.out)) && /GSTR|TDS|EPF|ESI/.test(textOf(t.out)));
+  t = await tg('guide udyam');
+  check('chat "guide udyam" gives the steps', /Udyam/.test(textOf(t.out)) && /Keep ready/.test(textOf(t.out)));
+  t = await tg('guide');
+  check('chat "guide" lists the guides', /gstNil/.test(textOf(t.out)));
+  t = await tg('filed ARN123');
+  check('chat "filed" marks the next one done', /Marked done/.test(textOf(t.out)) && /ARN123/.test(textOf(t.out)));
+  t = await tg('brief');
+  check('chat "brief" sends the PDF', t.out.some(o => /sendDocument/.test(o.url) && /brief\.pdf/.test(o.raw)));
+  {
+    // Run the reminder job in this process against the same database, one day before the next pending filing
+    const mongoose = require('mongoose');
+    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-business-toolkit');
+    const reminders = require('../services/dueReminders');
+    r = await call(`/api/journey/${drone}/filing`);
+    const nextDue = r.data.due.find(d => !d.done);
+    const now = new Date(Date.parse(nextDue.date) - 86400000);
+    const got = [];
+    const first = await reminders.runOnce(now, async (link, replies) => got.push({ link, text: replies[0].text }));
+    const second = await reminders.runOnce(now, async (link, replies) => got.push({ link, text: replies[0].text }));
+    check('due reminders reach the linked chats once', first > 0 && second === 0 && /Tomorrow/.test(got[0]?.text) && got[0].text.includes(nextDue.what), JSON.stringify({ first, second, t: got[0]?.text }));
+    await mongoose.disconnect();
+  }
+
   // 10. Linked chats in the app, unlink
   r = await call('/api/chat-links');
   check('app lists both linked chats', r.data?.chats?.length === 2 && r.data.telegram.enabled && r.data.whatsapp.enabled);

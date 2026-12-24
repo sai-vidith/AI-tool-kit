@@ -119,6 +119,46 @@ function plan(idea, journey) {
   });
 }
 
+// One page to carry to a CA, CSC or DIC: who you are, what is filed, what is due, what to ask.
+function brief(idea, journey) {
+  const f = facts(idea, journey);
+  const diy = require('./diyGuides');
+  const fl = journey.filing || {};
+  const ENT = { proprietorship: 'Proprietorship', llp: 'LLP', pvt: 'Private limited company' };
+  const GST = { none: 'Not registered', monthly: 'Monthly returns', qrmp: 'Quarterly (QRMP)' };
+  const due = require('./dueReminders').pending(journey).slice(0, 8);
+  const tasks = (journey.stages || []).flatMap(s => s.tasks);
+  const open = tasks.filter(t => t.status !== 'done' && ['protect', 'launch', 'grow'].includes(t.key.split('.')[0])).slice(0, 6);
+  const cost = journey.costs?.items?.length ? require('./founderTools').costSummary(journey.costs.items, journey.costs.cash) : null;
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `${f.name}: brief` } });
+    const chunks = [];
+    doc.on('data', c => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject);
+    doc.rect(0, 0, doc.page.width, 6).fill(`#${PERSIMMON}`);
+    doc.fillColor(`#${NAVY}`).font('Helvetica-Bold').fontSize(20).text(`${f.name}: brief for an adviser`, 48, 36);
+    doc.fillColor(`#${DIM}`).font('Helvetica').fontSize(10).text(new Date().toISOString().slice(0, 10));
+    const h = s => { doc.moveDown(0.6); doc.fillColor(`#${NAVY}`).font('Helvetica-Bold').fontSize(12).text(s); doc.moveDown(0.2); doc.fillColor(`#${INK}`).font('Helvetica').fontSize(10); };
+    h('The business');
+    doc.text(`${f.solution}`.slice(0, 400));
+    if (f.location) doc.text(`Location: ${f.location}`);
+    doc.text(`Form: ${ENT[fl.entity] || ENT.proprietorship} · GST: ${GST[fl.gst] || GST.none} · Staff: ${fl.staff || 0}${fl.tds ? ' · Deducts TDS' : ''}`);
+    h('Filed so far');
+    const done = fl.done || [];
+    if (!done.length) doc.text('Nothing recorded yet.');
+    for (const d of done.slice(-8)) doc.text(`• ${d.key.split('|')[1] || d.key} (${d.key.split('|')[0]})${d.ref ? `: ref ${d.ref}` : ''}`);
+    h('Due next');
+    if (!due.length) doc.text('Nothing in the next month.');
+    for (const d of due) doc.text(`• ${d.date}: ${d.what}`);
+    h('Still to do');
+    for (const t of open) doc.text(`• ${t.title}`);
+    if (cost) { h('Money'); doc.text(`One-time ₹${cost.oneTime.toLocaleString('en-IN')} · Monthly ₹${cost.monthly.toLocaleString('en-IN')}${cost.runwayMonths != null ? ` · Runway ${cost.runwayMonths} months` : ''}`); }
+    h('Questions for you');
+    doc.text('1. Is my business form right for the next year?\n2. Which of the due filings above can I keep doing myself?\n3. Anything I have missed for my sector or state?\n4. ________________________________________');
+    doc.moveDown(1).fillColor(`#${DIM}`).fontSize(8).text(`From AI Business Toolkit. Due dates are worked out from the profile above and the official sources the app lists (checked ${diy.CHECKED}); confirm before relying on them.`);
+    doc.end();
+  });
+}
+
 // ---- signed download links ----
 const secret = () => process.env.FILE_LINK_SECRET || process.env.JWT_SECRET || 'dev-only-key';
 function sign(userId, ideaId, kind, ttlMs = 86400000) {
@@ -139,9 +179,10 @@ function verify(token) {
 
 const KINDS = {
   deck: { ext: 'pptx', type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', make: deck },
-  plan: { ext: 'pdf', type: 'application/pdf', make: plan }
+  plan: { ext: 'pdf', type: 'application/pdf', make: plan },
+  brief: { ext: 'pdf', type: 'application/pdf', make: brief }
 };
-const fileName = (name, kind) => `${String(name).replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'business'}-${kind === 'deck' ? 'pitch-deck' : 'plan'}.${KINDS[kind].ext}`;
+const fileName = (name, kind) => `${String(name).replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'business'}-${kind === 'deck' ? 'pitch-deck' : kind}.${KINDS[kind].ext}`;
 
 async function build(kind, idea, journey, website) {
   const k = KINDS[kind];
@@ -150,4 +191,4 @@ async function build(kind, idea, journey, website) {
   return { buffer, filename: fileName(facts(idea, journey).name, kind), type: k.type };
 }
 
-module.exports = { deck, plan, build, sign, verify, KINDS, facts };
+module.exports = { deck, plan, brief, build, sign, verify, KINDS, facts };

@@ -178,6 +178,40 @@ router.put('/:ideaId/founders', auth, wrap(async (req, res, idea, journey) => {
   res.json({ factors: founderTools.FACTORS, founders: journey.founders, split });
 }));
 
+// ---- Do it yourself: business profile, due dates, filed references ----
+const diy = require('../services/diyGuides');
+const dueReminders = require('../services/dueReminders');
+const filingView = j => {
+  const f = j.filing || {};
+  const done = new Set((f.done || []).map(d => d.key));
+  return {
+    profile: { entity: f.entity || 'proprietorship', gst: f.gst || 'none', staff: f.staff || 0, tds: !!f.tds, remind: !!f.remind },
+    due: diy.dueDates(f, new Date(), 90).map(d => ({ ...d, key: `${d.date}|${d.what}`, done: done.has(`${d.date}|${d.what}`) })),
+    filed: (f.done || []).slice(-30)
+  };
+};
+router.get('/:ideaId/filing', auth, wrap(async (req, res, idea, journey) => res.json(filingView(journey))));
+router.put('/:ideaId/filing', auth, wrap(async (req, res, idea, journey) => {
+  const b = req.body || {};
+  const f = journey.filing || (journey.filing = {});
+  if (['proprietorship', 'llp', 'pvt'].includes(b.entity)) f.entity = b.entity;
+  if (['none', 'monthly', 'qrmp'].includes(b.gst)) f.gst = b.gst;
+  if (b.staff != null) f.staff = Math.max(0, Math.min(100000, Number(b.staff) || 0));
+  if (b.tds != null) f.tds = !!b.tds;
+  if (b.remind != null) f.remind = !!b.remind;
+  journey.markModified('filing');
+  await journey.save();
+  res.json(filingView(journey));
+}));
+router.post('/:ideaId/filing/done', auth, wrap(async (req, res, idea, journey) => {
+  const key = String(req.body?.key || '').slice(0, 200);
+  if (!/^\d{4}-\d{2}-\d{2}\|.+/.test(key)) return res.status(400).json({ message: 'Pick a due item.' });
+  const ref = String(req.body?.ref || '').trim().slice(0, 60);
+  await journey.constructor.updateOne({ _id: journey._id, 'filing.done.key': { $ne: key } }, { $push: { 'filing.done': { key, ref, at: new Date() } } });
+  const fresh = await journey.constructor.findById(journey._id);
+  res.json(filingView(fresh));
+}));
+
 // Documents: download now, or get a signed link to share (valid 24 hours)
 router.get('/:ideaId/documents/:kind', auth, wrap(async (req, res, idea, journey) => {
   const website = idea.websiteId ? await Website.findById(idea.websiteId, { status: 1 }).lean() : null;

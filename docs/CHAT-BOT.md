@@ -12,6 +12,10 @@ They ask for the next step, log what they learned, and say `deck` to get the pit
 | `done [note]` | Marks that step done and shows the one after |
 | `draft` | The agent drafts the next agent task (angles, assumptions, interview script, BOM...) |
 | `log yes: ...` / `log no: ...` / `log ...` | Adds a finding to the evidence log (supports / goes against / unclear) |
+| `due` | Filings due in the next month, worked out from the business profile (form, GST, staff, TDS) |
+| `guide [name]` | Do-it-yourself steps for a filing: documents to keep ready, steps, mistakes, official portal |
+| `filed <reference>` | Marks the next due filing done and keeps its ARN/SRN |
+| `brief` | A one-page PDF to take to a CA, CSC or DIC |
 | `deck` | Pitch deck as a .pptx file, built from the idea, journey and evidence |
 | `plan` | One-page plan as a PDF |
 | `site`, `posters`, `enquiries`, `stages` | Website link, where posters are, latest enquiries, journey summary |

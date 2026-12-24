@@ -59,3 +59,22 @@ list. Data we do not use: Crunchbase (no redistribution) and non-commercial data
 - Latest updates (services/lawWatch.js): official pages are fetched once a day (LAW_WATCH=1),
   their visible text hashed (dates and counters stripped), and changes recorded. Journey links to a
   changed page show "Updated <date>". Nothing is rewritten automatically; a person reviews it.
+
+## Do it yourself (v5.2)
+
+Most early founders can't or don't want to pay a CA for every filing. Founder tools now opens on
+**Do it yourself**:
+
+- `services/diyGuides.js`: 12 filing guides (Udyam, GST registration, nil GST return by SMS, GST
+  returns, provisional patent, trademark, FSSAI, ITR, DIR-3 KYC, delayed-payment claim, company
+  incorporation, audit). Each lists every document up front, the steps on the official portal, time,
+  fee, common mistakes, what reference to save, and a label: safe to do yourself, do it carefully,
+  or get a professional (incorporation and the statutory audit).
+- Due dates are worked out from the journey's `filing` profile (form, GST scheme, staff, TDS) for
+  the next 90 days. Founders mark each one filed with its ARN/SRN.
+- `services/dueReminders.js` (DUE_REMINDERS=1): once a day, pushes filings due in 3 days or tomorrow to
+  every linked Telegram/WhatsApp chat; each reminder is sent once.
+- Get paid: the MSMED Act 45-day invoice clause with the Udyam number, the section 16 interest
+  calculator (compound, monthly rests, 3x the RBI bank rate), and the ODR/TReDS steps.
+- Help near me: CSC, DIC, MSME Champions, Startup India, incubators, TReDS, plus a one-page brief PDF
+  (`documents.brief`) so one visit or one paid hour goes further.

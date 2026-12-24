@@ -50,6 +50,16 @@ const journeySchema = new mongoose.Schema({
     updatedAt: Date
   },
   founders: [{ name: String, scores: mongoose.Schema.Types.Mixed }],
+  // Do it yourself: the business profile that decides which filings are due, and what was filed
+  filing: {
+    entity: { type: String, enum: ['proprietorship', 'llp', 'pvt'], default: 'proprietorship' },
+    gst: { type: String, enum: ['none', 'monthly', 'qrmp'], default: 'none' },
+    staff: { type: Number, default: 0 },
+    tds: { type: Boolean, default: false },
+    remind: { type: Boolean, default: false },              // push due dates to linked Telegram/WhatsApp chats
+    done: [{ key: String, ref: String, at: Date }],         // key = date|what; ref = ARN/SRN the founder saved
+    sent: [String]                                          // reminder keys already pushed (date|what|days)
+  },
   version: { type: Number, default: 1 }
 }, { timestamps: true });
 

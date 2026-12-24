@@ -495,3 +495,4 @@ footer.foot .container { display: flex; justify-content: space-between; gap: 16p
 .split-bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; margin-top: 16px; font-size: 13px; font-weight: 700; color: #fff; }
 .split-bar .seg { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; overflow: hidden; }
 .split-bar .s0 { background: var(--brand); } .split-bar .s1 { background: #14213d; } .split-bar .s2 { background: #c98a00; } .split-bar .s3 { background: #1c5cc8; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--brand-ink); text-decoration: underline; cursor: pointer; font: inherit; }

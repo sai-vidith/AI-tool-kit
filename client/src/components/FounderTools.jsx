@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { api, download } from '../api';
 
 // Founder tools: what it costs to start, how to split equity, how to run the company and how
 // mergers work, and which official pages changed recently.
 const rupees = n => (n == null ? '—' : `₹${Math.round(n).toLocaleString('en-IN')}`);
-const SECTIONS = [['costs', 'Costs'], ['founders', 'Co-founders'], ['company', 'Running the company'], ['mergers', 'Mergers and sale'], ['updates', 'Latest updates']];
+const SECTIONS = [['diy', 'Do it yourself'], ['paid', 'Get paid'], ['help', 'Help near me'], ['costs', 'Costs'], ['founders', 'Co-founders'], ['company', 'Running the company'], ['mergers', 'Mergers and sale'], ['updates', 'Latest updates']];
 
 function Costs({ ideaId }) {
   const [c, setC] = useState(null);
@@ -162,6 +162,138 @@ function Updates() {
   );
 }
 
+const LABEL_CLASS = { diy: 'ok', care: 'warn', pro: 'bad' };
+
+function Guide({ k, onBack }) {
+  const [g, setG] = useState(null);
+  useEffect(() => { api(`/api/founder-tools/diy/${k}`).then(setG).catch(() => {}); }, [k]);
+  if (!g) return null;
+  return (
+    <div className="card">
+      <button className="btn btn-ghost btn-sm" onClick={onBack}>Back to all filings</button>
+      <h3 style={{ marginTop: 10 }}>{g.title} <span className={`badge ${LABEL_CLASS[g.label]}`}>{g.labelText}</span></h3>
+      <p className="dim">{g.time} · {g.fee}</p>
+      {g.why && <p><b>Why a professional:</b> {g.why}</p>}
+      <h4>Keep these ready before you start</h4>
+      <ul className="sim-lessons">{g.documents.map(x => <li key={x}>{x}</li>)}</ul>
+      <h4>Steps</h4>
+      <ol className="sim-lessons">{g.steps.map(x => <li key={x}>{x}</li>)}</ol>
+      {g.mistakes.length > 0 && <><h4>Common mistakes</h4><ul className="sim-lessons">{g.mistakes.map(x => <li key={x}>{x}</li>)}</ul></>}
+      <p><b>Save afterwards:</b> {g.save}</p>
+      <p>{g.portal && g.portal.startsWith('http') ? <a href={g.portal} target="_blank" rel="noreferrer">Official portal</a> : g.portal}{g.guide && <> · <a href={g.guide} target="_blank" rel="noreferrer">Official guide</a></>}</p>
+      <p className="dim" style={{ fontSize: 13 }}>Summary of the official pages, checked {g.checked}. The portal's own instructions win if they differ.</p>
+    </div>
+  );
+}
+
+function Diy({ ideaId }) {
+  const [list, setList] = useState(null);
+  const [f, setF] = useState(null);
+  const [open, setOpen] = useState('');
+  const [refs, setRefs] = useState({});
+  const [error, setError] = useState('');
+  useEffect(() => {
+    api('/api/founder-tools/diy').then(setList).catch(e => setError(e.message));
+    api(`/api/journey/${ideaId}/filing`).then(setF).catch(e => setError(e.message));
+  }, [ideaId]);
+  const save = async patch => { try { setF(await api(`/api/journey/${ideaId}/filing`, { method: 'PUT', body: { ...f.profile, ...patch } })); } catch (e) { setError(e.message); } };
+  const done = async key => { try { setF(await api(`/api/journey/${ideaId}/filing/done`, { method: 'POST', body: { key, ref: refs[key] || '' } })); } catch (e) { setError(e.message); } };
+  if (open) return <Guide k={open} onBack={() => setOpen('')} />;
+  if (!list || !f) return error ? <div className="error">{error}</div> : null;
+  const p = f.profile;
+  return (
+    <>
+      {error && <div className="error">{error}</div>}
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Your due dates</h3>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <select className="select" style={{ width: 'auto' }} aria-label="Business form" value={p.entity} onChange={e => save({ entity: e.target.value })}>
+            <option value="proprietorship">Sole proprietorship</option><option value="llp">LLP</option><option value="pvt">Private limited company</option>
+          </select>
+          <select className="select" style={{ width: 'auto' }} aria-label="GST" value={p.gst} onChange={e => save({ gst: e.target.value })}>
+            <option value="none">No GST</option><option value="monthly">GST, monthly returns</option><option value="qrmp">GST, quarterly (QRMP)</option>
+          </select>
+          <label className="row dim">Employees <input className="input" style={{ width: 80 }} type="number" min="0" defaultValue={p.staff} onBlur={e => save({ staff: Number(e.target.value) || 0 })} /></label>
+          <label className="row dim"><input type="checkbox" checked={p.tds} onChange={e => save({ tds: e.target.checked })} /> I deduct TDS</label>
+          <label className="row dim"><input type="checkbox" checked={p.remind} onChange={e => save({ remind: e.target.checked })} /> Remind me on Telegram/WhatsApp</label>
+        </div>
+        <table className="cost-table">
+          <thead><tr><th>Date</th><th>What</th><th>Reference after filing</th><th></th></tr></thead>
+          <tbody>{f.due.length === 0 ? <tr><td colSpan="4" className="dim">Nothing due in the next 90 days for this profile.</td></tr> : f.due.map(d => (
+            <tr key={d.key}><td>{d.date}</td><td>{d.what}{d.guide && <> · <button className="link-btn" onClick={() => setOpen(d.guide)}>how to</button></>}</td>
+              <td>{d.done ? <span className="badge ok">Filed</span> : <input className="input" style={{ width: 160 }} placeholder="ARN / SRN" aria-label={`Reference for ${d.what}`} value={refs[d.key] || ''} onChange={e => setRefs({ ...refs, [d.key]: e.target.value })} />}</td>
+              <td>{!d.done && <button className="btn btn-ghost btn-sm" onClick={() => done(d.key)}>Mark filed</button>}</td></tr>
+          ))}</tbody>
+        </table>
+        <div className="row" style={{ marginTop: 10 }}>
+          <button className="btn btn-ghost btn-sm" onClick={() => download(`/api/journey/${ideaId}/documents/brief`, 'brief.pdf')}>Download a one-page brief for your CA, CSC or DIC</button>
+        </div>
+        <p className="dim" style={{ fontSize: 13 }}>Worked out from your profile. Some dates depend on your turnover or state; the item says so.</p>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginTop: 0 }}>Filings you can do yourself</h3>
+        <ul className="sims">{list.guides.map(g => (
+          <li key={g.key} className="sim"><b>{g.title}</b> <span className={`badge ${LABEL_CLASS[g.label]}`}>{g.labelText}</span>
+            <p className="dim">{g.time} · {g.fee}</p><button className="btn btn-ghost btn-sm" onClick={() => setOpen(g.key)}>Steps and documents</button></li>
+        ))}</ul>
+      </div>
+    </>
+  );
+}
+
+function Paid() {
+  const [q, setQ] = useState({ amount: '', dueDate: '', paidDate: '', bankRate: '' });
+  const [r, setR] = useState(null);
+  const [udyam, setUdyam] = useState('');
+  const [clause, setClause] = useState('');
+  const [error, setError] = useState('');
+  async function calc() { setError(''); try { setR(await api('/api/founder-tools/late-interest', { method: 'POST', body: q })); } catch (e) { setError(e.message); setR(null); } }
+  useEffect(() => { api(`/api/founder-tools/invoice-clause?udyam=${encodeURIComponent(udyam)}`).then(x => setClause(x.text)).catch(() => {}); }, [udyam]);
+  return (
+    <>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Put this on every invoice</h3>
+        <label className="row dim">Your Udyam number <input className="input" style={{ width: 220 }} value={udyam} onChange={e => setUdyam(e.target.value)} placeholder="UDYAM-TS-00-0000000" /></label>
+        <p style={{ background: 'var(--surface-2, #f4f4f6)', padding: 12, borderRadius: 8 }}>{clause}</p>
+        <button className="btn btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(clause)}>Copy</button>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginTop: 0 }}>Interest a late buyer owes you</h3>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <label className="row dim">Amount ₹ <input className="input" style={{ width: 120 }} type="number" value={q.amount} onChange={e => setQ({ ...q, amount: e.target.value })} /></label>
+          <label className="row dim">Was due <input className="input" type="date" value={q.dueDate} onChange={e => setQ({ ...q, dueDate: e.target.value })} /></label>
+          <label className="row dim">Paid (blank = today) <input className="input" type="date" value={q.paidDate} onChange={e => setQ({ ...q, paidDate: e.target.value })} /></label>
+          <label className="row dim">RBI bank rate % <input className="input" style={{ width: 80 }} type="number" step="0.01" value={q.bankRate} onChange={e => setQ({ ...q, bankRate: e.target.value })} /></label>
+          <button className="btn btn-sm" onClick={calc}>Calculate</button>
+        </div>
+        {error && <div className="error">{error}</div>}
+        {r && <p><b>{r.daysLate} days late.</b> Interest {rupees(r.interest)}, total {rupees(r.total)} at {r.annualRate}% a year. <span className="dim">{r.note}</span> <a href={r.source} target="_blank" rel="noreferrer">Section 16</a></p>}
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginTop: 0 }}>If they still don't pay</h3>
+        <ol className="sim-lessons">
+          <li>Check that your Udyam registration is dated before the supply. Claims are rejected otherwise.</li>
+          <li>Collect the purchase order, invoices, delivery proof, the payment ledger and your reminders.</li>
+          <li>File on the <a href="https://odr.msme.gov.in/" target="_blank" rel="noreferrer">MSME ODR portal</a> (it replaced Samadhaan for new claims). It starts with conciliation.</li>
+          <li>If your buyer has a turnover above ₹250 crore or is a central public sector enterprise, they must be on TReDS: ask to be paid through it and get your money early without collateral.</li>
+        </ol>
+      </div>
+    </>
+  );
+}
+
+function Help() {
+  const [d, setD] = useState(null);
+  useEffect(() => { api('/api/founder-tools/help').then(setD).catch(() => {}); }, []);
+  if (!d) return null;
+  return (
+    <div className="card">
+      <p style={{ marginTop: 0 }}>You don't need a CA for most early filings. When you do want help, these are free or cheap. Take the one-page brief from "Do it yourself" so one visit or one paid hour goes further.</p>
+      <ul className="sims">{d.map(h => <li key={h.name} className="sim"><b>{h.name}</b><p>{h.for}</p><a href={h.find} target="_blank" rel="noreferrer">Find one</a></li>)}</ul>
+    </div>
+  );
+}
+
 export default function FounderTools({ ideaId, section, onSection }) {
   const [sec, setSec] = useState(section || 'costs');
   useEffect(() => { if (section) setSec(section); }, [section]);
@@ -169,6 +301,9 @@ export default function FounderTools({ ideaId, section, onSection }) {
   return (
     <>
       <div className="tabs" style={{ marginBottom: 14, flexWrap: 'wrap' }}>{SECTIONS.map(([k, l]) => <button key={k} className={`tab ${sec === k ? 'active' : ''}`} onClick={() => pick(k)}>{l}</button>)}</div>
+      {sec === 'diy' && <Diy ideaId={ideaId} />}
+      {sec === 'paid' && <Paid />}
+      {sec === 'help' && <Help />}
       {sec === 'costs' && <Costs ideaId={ideaId} />}
       {sec === 'founders' && <Founders ideaId={ideaId} />}
       {sec === 'company' && <Company />}

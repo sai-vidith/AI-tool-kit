@@ -86,7 +86,7 @@ const COMMON = {
     A('grow.schemes', 'Find the schemes and loans you qualify for', 'Many founders never claim support that is theirs.', 'schemes', { links: [LINKS.pmegp, LINKS.cgtmse, LINKS.msmeSchemes] }),
     A('grow.hiring', 'Plan your first 3 hires', 'Hire for the work you do most, not the title.', 'hiring'),
     A('grow.finance', 'Set up a monthly finance view', 'Revenue, costs, cash in the bank and months of runway, every month.', 'finance'),
-    T('grow.compliance', 'Set up your compliance calendar (ROC, GST, TDS, PF and ESI)', 'Use Founder tools → Running the company. Late filings cost fees and block funding.', { tool: 'company' }),
+    T('grow.compliance', 'Set up your compliance calendar (ROC, GST, TDS, PF and ESI)', 'Use Founder tools → Do it yourself: your due dates, step-by-step guides and reminders. Late filings cost fees and block funding.', { tool: 'diy' }),
     T('grow.sops', 'Write down how the repeated work is done (SOPs)', 'So the business runs when you are away.'),
     T('grow.api', 'Connect your other apps (API and alerts)', 'Enquiries reach you on Slack, Discord or Telegram.', { module: 'api' })
   ]

@@ -66,7 +66,8 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-busine
   console.log('✅ MongoDB connected successfully');
   require('./services/ideaService').start(); // background idea analysis (picks up queued ideas after a restart)
   require('./routes/bots').startPolling();
-  require('./services/lawWatch').start();      // daily check of official pages when LAW_WATCH=1    // Telegram long polling when TELEGRAM_POLLING=1
+  require('./services/lawWatch').start();      // daily check of official pages when LAW_WATCH=1
+  require('./services/dueReminders').start();  // due-date reminders to linked chats when DUE_REMINDERS=1
 
   // Initialize stock images
   const stockImageService = require('./services/stockImageService');

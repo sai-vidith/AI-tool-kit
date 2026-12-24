@@ -8,6 +8,8 @@ const documents = require('./documents');
 const ideaService = require('./ideaService');
 const { generateJSON } = require('./llm');
 const similar = require('./similarStartups');
+const diy = require('./diyGuides');
+const dueReminders = require('./dueReminders');
 
 /**
  * The founder's workspace in a chat (Telegram or WhatsApp): no laptop, no files to carry.
@@ -51,6 +53,10 @@ const HELP = `Here is what you can send:
 • enquiries: the latest customer enquiries
 • stages: where you are in the journey
 • similar: startups like yours, and what they did
+• due: filings due in the next month
+• guide <name>: how to file it yourself (send "guide" for the list)
+• filed <reference>: mark the next due filing done
+• brief: one page to take to a CA, CSC or DIC (PDF)
 • go / pivot / stop: decide at a checkpoint
 • ideas: list your ideas, then "use 2" to switch
 • idea <text>: start a new idea
@@ -167,12 +173,26 @@ async function handleOnce({ channel, from, name, text }) {
     return [{ text: `Logged (${result}). ${journey.evidence.length} findings so far. They go into your pitch deck's evidence slide.` }];
   }
 
-  if (['deck', 'ppt', 'pptx', 'pitch', 'slides', 'presentation'].includes(word) || ['plan', 'pdf'].includes(word)) {
-    const kind = ['plan', 'pdf'].includes(word) ? 'plan' : 'deck';
+  if (word === 'due') {
+    const due = dueReminders.pending(journey).slice(0, 8);
+    if (!due.length) return [{ text: 'Nothing due in the next month for your profile. Set your business form, GST and staff in the app (Founder tools → Do it yourself) so I can work out your dates.' }];
+    return [{ text: `Due for ${name_}:\n${due.map(d => `• ${d.date}: ${d.what}${d.guide ? ` (guide ${d.guide})` : ''}`).join('\n')}\n\nAfter filing, send "filed <reference number>".` }];
+  }
+  if (word === 'filed') {
+    const next = dueReminders.pending(journey)[0];
+    if (!next) return [{ text: 'Nothing is due right now.' }];
+    const ref = msg.replace(/^\/?filed\s*/i, '').trim().slice(0, 60);
+    const key = `${next.date}|${next.what}`;
+    await journey.constructor.updateOne({ _id: journey._id, 'filing.done.key': { $ne: key } }, { $push: { 'filing.done': { key, ref, at: new Date() } } });
+    return [{ text: `Marked done: ${next.what} (${next.date})${ref ? `, reference ${ref}` : ''}. Keep the reference to track it on the portal.` }];
+  }
+
+  if (['deck', 'ppt', 'pptx', 'pitch', 'slides', 'presentation', 'brief'].includes(word) || ['plan', 'pdf'].includes(word)) {
+    const kind = ['plan', 'pdf'].includes(word) ? 'plan' : word === 'brief' ? 'brief' : 'deck';
     const website = idea.websiteId ? await Website.findById(idea.websiteId, { status: 1 }).lean() : null;
     const doc = await documents.build(kind, idea, journey, website);
     const url = baseUrl() ? `${baseUrl()}/files/${documents.sign(link.userId, idea._id, kind)}` : null;
-    return [{ document: doc, url, caption: kind === 'deck' ? `${name_}: pitch deck. Fill the [add] parts, then ask again any time; it updates from your journey.` : `${name_}: one-page plan` }];
+    return [{ document: doc, url, caption: kind === 'deck' ? `${name_}: pitch deck. Fill the [add] parts, then ask again any time; it updates from your journey.` : kind === 'brief' ? `${name_}: one-page brief to take to a CA, CSC or DIC` : `${name_}: one-page plan` }];
   }
 
   if (['site', 'website', 'link'].includes(word)) {
@@ -193,6 +213,16 @@ async function handleOnce({ channel, from, name, text }) {
   if (['stages', 'stage', 'status', 'journey'].includes(word)) {
     const v = journeyService.view(journey);
     return [{ text: `${name_} · ${v.trackLabel}\n` + v.stages.map(s => `${s.status === 'done' ? '✓' : s.status === 'active' ? '▶' : s.status === 'skipped' ? '–' : '○'} ${s.label} (${s.done}/${s.total})`).join('\n') }];
+  }
+  if (word === 'guide' || word === 'guides') {
+    const key = cmd.split(/\s+/)[1];
+    const g = key && (diy.get(key) || diy.list().map(x => diy.get(x.key)).find(x => x.title.toLowerCase().includes(cmd.slice(6).trim())));
+    if (!g) return [{ text: 'Guides:\n' + diy.list().map(x => `• ${x.key}: ${x.title} (${x.labelText})`).join('\n') + '\n\nSend "guide udyam", for example.' }];
+    return [{ text: [`${g.title}`, `${g.labelText} · ${g.time} · ${g.fee}`, g.why ? `Why: ${g.why}` : null,
+      `Keep ready:\n${g.documents.map(d => `• ${d}`).join('\n')}`,
+      `Steps:\n${g.steps.map((x, n) => `${n + 1}. ${x}`).join('\n')}`,
+      g.mistakes.length ? `Avoid:\n${g.mistakes.map(d => `• ${d}`).join('\n')}` : null,
+      `Save: ${g.save}`, `Official: ${g.portal && g.portal.startsWith('http') ? g.portal : g.source}`].filter(Boolean).join('\n\n') }];
   }
   if (['similar', 'like', 'examples', 'startups'].includes(word)) {
     const r = similar.forIdea(idea, journey);
